@@ -6,9 +6,14 @@ import numpy as np
 from stable_baselines3.common.env_checker import check_env
 
 from experiments.smoke_phase1 import check_restitution, check_scripted_catch
+from src.controllers.cascade_controller import (
+    PHASE3_FLIGHT_TIME, PHASE3_LANE_OFFSET_M, PHASE3_PATTERN, predict_landing,
+)
+from src.controllers.g1_kinematics import WORKSPACE
 from src.envs.juggling_env import (
     ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, RESIDUAL_LIMIT_M,
     PHASE2_RESET_POSITION_NOISE_M, PHASE2_RESET_VELOCITY_NOISE_MPS,
+    PHASE3_INITIAL_XY_NOISE_M,
 )
 from src.eval import EVAL_SEEDS, _passed, _summary
 
@@ -97,6 +102,37 @@ def check_handoffs() -> None:
     print("Phase 2: real contacts confirm same-hand and opposite-hand catch classification/reward.")
 
 
+def check_phase3_opening() -> None:
+    with gym.make(ENV_ID, phase=3) as wrapped:
+        env = wrapped.unwrapped
+        wrapped.reset(seed=100)
+        np.testing.assert_array_equal(env.ball_velocities[0], np.zeros(3))
+        lane_offset = PHASE3_LANE_OFFSET_M * np.array([1.0, -1.0])
+        np.testing.assert_allclose(PHASE3_PATTERN.catch[:, 1], WORKSPACE[:, 1] + lane_offset)
+        nominal_release_y = WORKSPACE[:, 1] + 0.16 * (WORKSPACE[::-1, 1] - WORKSPACE[:, 1])
+        np.testing.assert_allclose(PHASE3_PATTERN.release[:, 1], nominal_release_y - lane_offset)
+        np.testing.assert_allclose(PHASE3_PATTERN.initial_ages, PHASE3_FLIGHT_TIME * np.array([2, 1]) / 3)
+        arrivals = []
+        for ball, receiver in ((1, 1), (2, 0)):
+            catch = PHASE3_PATTERN.catch[receiver]
+            landing, remaining = predict_landing(
+                env.ball_positions[ball], env.ball_velocities[ball], catch[2], env.gravity,
+            )
+            np.testing.assert_allclose(landing[:2], catch[:2], atol=PHASE3_INITIAL_XY_NOISE_M)
+            arrivals.append(remaining)
+        np.testing.assert_allclose(arrivals, PHASE3_FLIGHT_TIME * np.array([1, 2]) / 3)
+        for first, second in env.ball_pairs:
+            assert np.linalg.norm(env.ball_positions[first] - env.ball_positions[second]) > 2 * env.ball_radius
+
+        residuals = np.array([0.01, -0.01, 0.0, -0.01, 0.01, 0.0], dtype=np.float32)
+        _, _, terminated, truncated, info = wrapped.step(residuals)
+        assert not terminated and not truncated
+        np.testing.assert_allclose(
+            info["target_xyz_m"] - info["prior_target_xyz_m"], residuals.reshape(2, 3),
+        )
+    print("Phase 3: outside catches, inside releases, evenly staggered flight ages, and both residuals passed.")
+
+
 def check_ball_collision() -> None:
     with gym.make(ENV_ID, phase=3) as wrapped:
         env = wrapped.unwrapped
@@ -108,10 +144,11 @@ def check_ball_collision() -> None:
         env.ball_velocities[1][:] = [0.0, -1.0, 0.0]
         assert env._air_reward([None, None, None]) < before
         mujoco.mj_forward(env.model, env.data)
-        _, reward, _, _, info = wrapped.step(np.zeros(6, dtype=np.float32))
-        assert np.isfinite(reward)
-        assert info["air_collision_steps"] == 1 and info["cascade_steps"] == 0
-    print("Phase 3: proximity shaping and actual airborne collision detection passed.")
+        _, reward, terminated, truncated, info = wrapped.step(np.zeros(6, dtype=np.float32))
+        assert reward == -5.0 and terminated and not truncated
+        assert not info["dropped"] and info["air_collision_steps"] == 1 and info["cascade_steps"] == 0
+        assert np.isclose(env.data.time, env.dt)
+    print("Phase 3: actual airborne contact ended the episode on the first physics substep with -5.0.")
 
 
 def check_acceptance_thresholds() -> None:
@@ -138,5 +175,6 @@ if __name__ == "__main__":
     check_scripted_catch()
     check_restitution()
     check_handoffs()
+    check_phase3_opening()
     check_ball_collision()
     check_acceptance_thresholds()

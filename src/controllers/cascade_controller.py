@@ -7,7 +7,7 @@ import mujoco
 import numpy as np
 
 
-from .g1_kinematics import G1Kinematics, MODEL_PATH, Palm, smoothstep
+from .g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, Palm, smoothstep
 GRAVITY = 9.81
 BEAT = 0.29414819091454625
 FLIGHT_TIME = 2.0 * BEAT
@@ -28,6 +28,48 @@ RELEASE = np.array([[0.25053020177507296, 0.05314749575447827, 0.978910314797341
 DOWN = np.array([0.0, 0.0, -GRAVITY])
 ZERO = np.zeros(3)
 STOP_ACCELERATION = np.array([0.0, 0.0, -32.0])
+
+
+@dataclass(frozen=True)
+class CascadePattern:
+    catch: np.ndarray
+    release: np.ndarray
+    flight_time: float
+    catch_to_release: float
+    recovery_time: float
+    first_release: float
+    initial_settle: float
+    low_y: float
+    initial_ages: tuple[float, float]
+
+
+DEMO_PATTERN = CascadePattern(
+    CATCH, RELEASE, FLIGHT_TIME, BEAT, BEAT - 0.055, FIRST_RELEASE, 0.0, LOW_Y,
+    (FLIGHT_TIME - FIRST_RELEASE, FLIGHT_TIME - (FIRST_RELEASE + BEAT)),
+)
+
+PHASE3_LANE_OFFSET_M = 0.035
+PHASE3_FLIGHT_TIME = float(np.sqrt(8.0 * 0.55 / GRAVITY))
+# Catch outside the home palms and release inside the single-ball release lane.
+# The forward release waypoint also separates the rising and falling trajectories.
+_phase3_outward = PHASE3_LANE_OFFSET_M * np.array([1.0, -1.0])
+_phase3_catch = WORKSPACE.copy()
+_phase3_catch[:, 0] = 0.235
+_phase3_catch[:, 1] += _phase3_outward
+_phase3_release = WORKSPACE + 0.16 * (WORKSPACE[::-1] - WORKSPACE) + [0.0, 0.0, 0.065]
+_phase3_release[:, 0] = 0.270
+_phase3_release[:, 1] -= _phase3_outward
+PHASE3_PATTERN = CascadePattern(
+    catch=_phase3_catch,
+    release=_phase3_release,
+    flight_time=PHASE3_FLIGHT_TIME,
+    catch_to_release=0.341,
+    recovery_time=0.181,
+    first_release=0.299,
+    initial_settle=0.017,
+    low_y=0.107,
+    initial_ages=(2 * PHASE3_FLIGHT_TIME / 3, PHASE3_FLIGHT_TIME / 3),
+)
 
 
 def predict_landing(
@@ -165,17 +207,24 @@ class Hand:
 class CascadeController:
     """Target the hands only, and observe catches and releases from contact."""
 
-    def __init__(self) -> None:
-        self.model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
-        self.data = mujoco.MjData(self.model)
+    def __init__(
+        self, kinematics: G1Kinematics | None = None, *, pattern: CascadePattern = DEMO_PATTERN,
+    ) -> None:
+        if kinematics is None:
+            model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
+            self.kin = G1Kinematics(model, mujoco.MjData(model))
+        else:
+            self.kin = kinematics
+        self.model, self.data = self.kin.model, self.kin.data
+        self.pattern = pattern
         self.dt = float(self.model.opt.timestep)
         self.ball_qpos = [self.data.joint(f"ball_{i}_free").qpos for i in range(3)]
         self.ball_qvel = [self.data.joint(f"ball_{i}_free").qvel for i in range(3)]
         self.ball_geoms = {self.model.geom(f"ball_{i}_geom").id: i for i in range(3)}
-        self.kin = G1Kinematics(self.model, self.data)
         self.hand_geoms = self.kin.contacts
         self.floor = self.model.geom("floor").id
-        self.reset()
+        if kinematics is None:
+            self.reset()
 
     @property
     def active_balls(self) -> int:
@@ -185,12 +234,12 @@ class CascadeController:
     def continuous_time(self) -> float:
         return self.data.time if self.failure_time is None else self.failure_time
 
-    def reset(self) -> None:
+    def reset(self, xy_offsets: np.ndarray | None = None) -> None:
         mujoco.mj_resetData(self.model, self.data)
         self.kin.enable_balls(3)
         self.hands = [Hand(palm) for palm in self.kin.palms]
         for i, hand in enumerate(self.hands):
-            self.kin.place(hand.palm, CATCH[i])
+            self.kin.place(hand.palm, self.pattern.catch[i])
         self.flights: dict[int, Flight] = {}
         self.dropped: set[int] = set()
         self.failure_time: float | None = None
@@ -209,15 +258,20 @@ class CascadeController:
         # These are the only writes to ball position and velocity.
         self.ball_qpos[0][:3] = self.data.site_xpos[self.hands[0].palm.site]
         self.ball_qpos[0][2] += 0.001
-        for ball, launcher, arrival in ((1, 0, FIRST_RELEASE), (2, 1, FIRST_RELEASE + BEAT)):
-            receiver = 1 - launcher
-            age = FLIGHT_TIME - arrival
-            velocity = launch_velocity(RELEASE[launcher], CATCH[receiver], FLIGHT_TIME)
-            self.ball_qpos[ball][:3] = RELEASE[launcher] + age * velocity + 0.5 * age**2 * DOWN
+        for launcher, age in enumerate(self.pattern.initial_ages):
+            ball, receiver = launcher + 1, 1 - launcher
+            origin = self.pattern.release[launcher]
+            velocity = launch_velocity(origin, self.pattern.catch[receiver], self.pattern.flight_time)
+            self.ball_qpos[ball][:3] = origin + age * velocity + 0.5 * age**2 * DOWN
             self.ball_qvel[ball][:3] = velocity + age * DOWN
-            self.flights[ball] = Flight(receiver, arrival)
+            self.flights[ball] = Flight(receiver, self.pattern.flight_time - age)
+        if xy_offsets is not None:
+            for ball, offset in enumerate(xy_offsets):
+                self.ball_qpos[ball][:2] += offset
         mujoco.mj_forward(self.model, self.data)
-        self._begin_scoop(0, 0, FIRST_RELEASE, None)
+        self.first_release_pending = self.pattern.initial_settle > 0.0
+        if not self.first_release_pending:
+            self._begin_scoop(0, 0, self.pattern.first_release, None)
 
     def _begin_scoop(self, side: int, ball: int, release: float, flight: Flight | None) -> None:
         hand = self.hands[side]
@@ -233,23 +287,23 @@ class CascadeController:
 
         position = self.data.site_xpos[hand.palm.site].copy()
         velocity = self.kin.palm_velocity(hand.palm)
-        planned_release = RELEASE[side].copy()
+        planned_release = self.pattern.release[side].copy()
         # Aim for the physical cradle below the preview plane.
-        aim = CATCH[1 - side] - np.array([0.0, 0.0, RELEASE_AIM_DEPTH])
-        hand.desired_velocity = launch_velocity(planned_release, aim, FLIGHT_TIME)
+        aim = self.pattern.catch[1 - side] - np.array([0.0, 0.0, RELEASE_AIM_DEPTH])
+        hand.desired_velocity = launch_velocity(planned_release, aim, self.pattern.flight_time)
         throw_start = release - THROW_STROKE
         inward = -1.0 if side == 0 else 1.0
         command_velocity = hand.desired_velocity + RELEASE_VELOCITY_CORRECTION * [1.0, inward, 1.0]
-        x_shift = SCOOP_FORE_AFT * (planned_release[0] - CATCH[side, 0])
-        low = CATCH[side] + [x_shift, inward * LOW_Y, -LOW_Z]
+        x_shift = SCOOP_FORE_AFT * (planned_release[0] - self.pattern.catch[side, 0])
+        low = self.pattern.catch[side] + [x_shift, inward * self.pattern.low_y, -LOW_Z]
         hand.load = ScoopArc(self.data.time, throw_start, position, velocity, low)
         hand.throw = Quintic.between(
             throw_start, release, low, ZERO, ZERO, planned_release,
             command_velocity, STOP_ACCELERATION,
         )
         hand.recover = Quintic.between(
-            release, release + BEAT - 0.055, planned_release, command_velocity,
-            STOP_ACCELERATION, CATCH[side], ZERO, ZERO,
+            release, release + self.pattern.recovery_time, planned_release, command_velocity,
+            STOP_ACCELERATION, self.pattern.catch[side], ZERO, ZERO,
         )
         hand.catch_offset[:] = 0.0
 
@@ -273,12 +327,12 @@ class CascadeController:
         t = hand.separated_at
         if self.last_throw is not None:
             previous_time, previous_side = self.last_throw
-            if side == previous_side or abs(t - previous_time - BEAT) > 0.055:
+            if side == previous_side or abs(t - previous_time - self.pattern.catch_to_release) > 0.055:
                 self.rhythm_misses += 1
         self.last_throw = (t, side)
         self.releases += 1
         self.flights[hand.ball] = Flight(
-            1 - side, hand.release_time + FLIGHT_TIME, t,
+            1 - side, hand.release_time + self.pattern.flight_time, t,
             hand.separated_palm_z, float(self.ball_qpos[hand.ball][2]),
         )
         hand.ball = None
@@ -318,7 +372,7 @@ class CascadeController:
             tilt = (1.0 - recovery) * FLICK_WRIST * [-inward, 1.0, inward]
         else:
             hand.phase = HandPhase.CATCH
-            position, velocity, acceleration = CATCH[side].copy(), ZERO.copy(), ZERO.copy()
+            position, velocity, acceleration = self.pattern.catch[side].copy(), ZERO.copy(), ZERO.copy()
             tilt = ZERO.copy()
 
         incoming = min(
@@ -334,12 +388,12 @@ class CascadeController:
             v = self.ball_qvel[ball][:3]
             if v[2] < 0.0:
                 distance = float(np.linalg.norm(p - self.data.site_xpos[hand.palm.site]))
-                preview = predict_landing(p, v, CATCH[side, 2])
+                preview = predict_landing(p, v, self.pattern.catch[side, 2])
                 if preview is not None and preview[1] < 0.28:
                     landing, eta = preview
                     tangential_capture = -0.65 * v[:2] * eta * smoothstep(1.0 - eta / 0.063)
                     goal[:2] = np.clip(
-                        landing[:2] - CATCH[side, :2] + tangential_capture, -0.105, 0.105
+                        landing[:2] - self.pattern.catch[side, :2] + tangential_capture, -0.105, 0.105
                     )
                     goal[2] = -CATCH_SINK * smoothstep(1.0 - eta / 0.057)
                     # Tilt the normal slightly upstream along the incoming tangent.
@@ -358,10 +412,18 @@ class CascadeController:
         tilt[:2] += hand.catch_tilt
         return position, velocity, acceleration, tilt, distance
 
-    def _command(self) -> None:
+    def command(self, residuals: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+        if self.first_release_pending and self.data.time >= self.pattern.initial_settle:
+            self.first_release_pending = False
+            self._begin_scoop(0, 0, self.pattern.first_release, None)
         self.kin.qacc[:] = 0.0
+        references, targets = np.empty((2, 3)), np.empty((2, 3))
         for side, hand in enumerate(self.hands):
             target, velocity, acceleration, tilt, distance = self._target(side)
+            references[side] = target
+            if residuals is not None:
+                target = target + residuals[side]
+            targets[side] = target
             impact_time = self.data.time - hand.catch_since
             if hand.phase == HandPhase.LOAD:
                 self.kin.fingers(hand.palm, "cradle", (impact_time - 0.023) / 0.067)
@@ -388,6 +450,7 @@ class CascadeController:
                 and impact_time < 0.035,
             )
         self.kin.write_arm_torques()
+        return references, targets
 
     def _contacts(self, descending: list[bool]) -> None:
         supported: set[tuple[int, int]] = set()
@@ -450,14 +513,17 @@ class CascadeController:
                 flight.arrival - 0.16 <= now <= flight.arrival + 0.13 and descending[ball]
                 and np.linalg.norm(self.ball_qpos[ball][:3] - self.data.site_xpos[hand.palm.site]) < 0.090
             ):
-                self._begin_scoop(side, ball, flight.arrival + BEAT, flight)
+                self._begin_scoop(side, ball, flight.arrival + self.pattern.catch_to_release, flight)
                 del self.flights[ball]
 
-    def step(self) -> None:
-        descending = [qvel[2] < -0.15 for qvel in self.ball_qvel]
-        self._command()
-        mujoco.mj_step(self.model, self.data)
-        mujoco.mj_forward(self.model, self.data)
+    def observe_contacts(self, descending: list[bool]) -> None:
         for ball, flight in self.flights.items():
             flight.max_ball_z = max(flight.max_ball_z, float(self.ball_qpos[ball][2]))
         self._contacts(descending)
+
+    def step(self) -> None:
+        descending = [qvel[2] < -0.15 for qvel in self.ball_qvel]
+        self.command()
+        mujoco.mj_step(self.model, self.data)
+        mujoco.mj_forward(self.model, self.data)
+        self.observe_contacts(descending)

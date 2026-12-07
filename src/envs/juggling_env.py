@@ -13,11 +13,11 @@ from gymnasium import spaces
 
 if __package__ == "src.envs":
     from ..controllers.single_ball_prior import SingleBallPrior
-    from ..controllers.cascade_controller import predict_landing
+    from ..controllers.cascade_controller import CascadeController, PHASE3_PATTERN, predict_landing
     from ..controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 else:
     from controllers.single_ball_prior import SingleBallPrior
-    from controllers.cascade_controller import predict_landing
+    from controllers.cascade_controller import CascadeController, PHASE3_PATTERN, predict_landing
     from controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 
 
@@ -31,6 +31,8 @@ PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_DROP_Z = 0.72
 PHASE2_RESET_POSITION_NOISE_M = 0.02
 PHASE2_RESET_VELOCITY_NOISE_MPS = 0.05
+PHASE3_INITIAL_XY_NOISE_M = 0.0003
+PHASE3_AIR_COLLISION_REWARD = -5.0
 RESIDUAL_LIMIT_M = 0.05
 RESIDUAL_L2_WEIGHT = 0.1
 CATCH_HOLD_SECONDS = 0.05
@@ -80,6 +82,9 @@ class JugglingEnv(gym.Env):
         self.dt = self.model.opt.timestep
 
         self.kin = G1Kinematics(self.model, self.data)
+        self.cascade_prior = (
+            CascadeController(self.kin, pattern=PHASE3_PATTERN) if self.phase == 3 else None
+        )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
         self.arm_dofs = np.concatenate([p.dofs for p in self.kin.palms])
         self.arm_actuators = np.concatenate([p.motors for p in self.kin.palms])
@@ -112,46 +117,30 @@ class JugglingEnv(gym.Env):
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         super().reset(seed=seed)
-        mujoco.mj_resetData(self.model, self.data)
-        self.kin.enable_balls(self.active_ball_count)
-        for palm, target in zip(self.kin.palms, WORKSPACE):
-            self.kin.place(palm, target)
+        if self.cascade_prior is not None:
+            # Horizontal scatter preserves the prescribed ballistic ages and arrival spacing.
+            xy_offsets = self.np_random.uniform(
+                -PHASE3_INITIAL_XY_NOISE_M, PHASE3_INITIAL_XY_NOISE_M, size=(3, 2),
+            )
+            self.cascade_prior.reset(xy_offsets)
+            self.flights = [BallFlight(owner=0, peak=float(self.ball_positions[0][2]))]
+            for ball in range(1, self.active_ball_count):
+                flight = self.cascade_prior.flights[ball]
+                position, velocity = self.ball_positions[ball], self.ball_velocities[ball]
+                peak = position[2] + velocity[2]**2 / (2.0 * self.gravity)
+                self.flights.append(BallFlight(source=1 - flight.receiver, peak=float(peak)))
+        else:
+            self._reset_single_ball()
         self.home_cups = self.data.site_xpos[self.cup_sites].copy()
         self.home_angles = self.data.qpos[self.arm_qpos].copy()
-        self.priors = [
-            SingleBallPrior(
-                self.home_cups[side], self.gravity, Z_BASE,
-                destination=self.home_cups[1 - side] if self.phase > 1 else None,
-            )
-            for side in range(self.controlled_arms)
-        ]
-        position = self.home_cups[0].copy()
-        position[2] += 0.002
-        if self.phase == 2:
-            position += self.np_random.uniform(
-                -PHASE2_RESET_POSITION_NOISE_M, PHASE2_RESET_POSITION_NOISE_M, size=3,
-            )
-            self.ball_velocities[0][:] = self.np_random.uniform(
-                -PHASE2_RESET_VELOCITY_NOISE_MPS, PHASE2_RESET_VELOCITY_NOISE_MPS, size=3,
-            )
-        else:
-            position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
-        self.ball_positions[0][:] = position
-        self.flights = [BallFlight(owner=0, peak=float(position[2]))]
-        if self.phase == 3:
-            # Seed two flights with staggered apices/arrival times. After reset all
-            # motion follows MuJoCo dynamics and the agent's Cartesian commands.
-            for i, receiver, height, vz, vy in (
-                (1, 1, 0.23, 0.50, -0.30), (2, 0, 0.39, 1.25, 0.27)
-            ):
-                position = self.home_cups[receiver].copy()
-                position[0] += self.np_random.uniform(-0.012, 0.012)
-                position[1] -= np.sign(vy) * (0.08 if i == 1 else 0.12)
-                position[2] += height + self.np_random.uniform(-0.01, 0.01)
-                self.ball_positions[i][:] = position
-                self.ball_velocities[i][:] = (0.0, vy, vz)
-                self.flights.append(BallFlight(source=1 - receiver, peak=float(position[2])))
-        mujoco.mj_forward(self.model, self.data)
+        if self.cascade_prior is None:
+            self.priors = [
+                SingleBallPrior(
+                    self.home_cups[side], self.gravity, Z_BASE,
+                    destination=self.home_cups[1 - side] if self.phase == 2 else None,
+                )
+                for side in range(self.controlled_arms)
+            ]
 
         self.elapsed_steps = 0
         self.throws = self.active_ball_count - 1
@@ -170,7 +159,6 @@ class JugglingEnv(gym.Env):
         self.last_cross_catch: tuple[int, float] | None = None
         self.dropped = False
         self.dropped_balls = set()
-        self.had_air_collision = False
         self.continuous_time = 0.0
         self.episode_done = False
         self.support_times = [None, None]
@@ -180,6 +168,26 @@ class JugglingEnv(gym.Env):
         if self.render_mode == "human":
             self.render()
         return self._observation(), self._info()
+
+    def _reset_single_ball(self) -> None:
+        mujoco.mj_resetData(self.model, self.data)
+        self.kin.enable_balls(self.active_ball_count)
+        for palm, target in zip(self.kin.palms, WORKSPACE):
+            self.kin.place(palm, target)
+        position = self.data.site_xpos[self.cup_sites[0]].copy()
+        position[2] += 0.002
+        if self.phase == 2:
+            position += self.np_random.uniform(
+                -PHASE2_RESET_POSITION_NOISE_M, PHASE2_RESET_POSITION_NOISE_M, size=3,
+            )
+            self.ball_velocities[0][:] = self.np_random.uniform(
+                -PHASE2_RESET_VELOCITY_NOISE_MPS, PHASE2_RESET_VELOCITY_NOISE_MPS, size=3,
+            )
+        else:
+            position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
+        self.ball_positions[0][:] = position
+        self.flights = [BallFlight(owner=0, peak=float(position[2]))]
+        mujoco.mj_forward(self.model, self.data)
 
     def step(self, action):
         action = np.asarray(action, dtype=np.float64)
@@ -191,19 +199,24 @@ class JugglingEnv(gym.Env):
 
         event_reward = 0.0
         shaping = collision_cost = effort_cost = 0.0
-        air_collision = False
         for _ in range(self.frame_skip):
-            references, targets = self._control_both_palms(residuals)
+            if self.cascade_prior is None:
+                references, targets = self._control_both_palms(residuals)
+            else:
+                descending = [v[2] < -0.15 for v in self.ball_velocities]
+                references, targets = self.cascade_prior.command(residuals)
             torque = self.data.ctrl[self.arm_actuators]
             mujoco.mj_step(self.model, self.data)
             mujoco.mj_forward(self.model, self.data)
 
-            support, dropped, collided, unwanted_force = self._contacts()
+            support, dropped, air_collision, unwanted_force = self._contacts()
             self.ball_support = support
             self.dropped |= dropped
-            air_collision |= collided
-            self.had_air_collision |= collided
-            if not self.dropped and not self.had_air_collision:
+            if air_collision:
+                break
+            if self.cascade_prior is not None:
+                self.cascade_prior.observe_contacts(descending)
+            if not self.dropped:
                 self.continuous_time = self.data.time
             for arm in range(2):
                 if arm in support:
@@ -230,17 +243,18 @@ class JugglingEnv(gym.Env):
         self.elapsed_steps += 1
         self._update_streaks(support, air_collision)
         shaping -= 0.10 * collision_cost + 0.025 * effort_cost
-        truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
-        reward = event_reward + shaping / self.frame_skip
+        terminated = self.dropped or air_collision
+        truncated = not terminated and self.elapsed_steps >= self.max_episode_steps
+        reward = PHASE3_AIR_COLLISION_REWARD if air_collision else event_reward + shaping / self.frame_skip
         info = self._info()
         info["prior_target_xyz_m"] = references
         info["target_xyz_m"] = targets
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
         info["torque_cost"] = effort_cost / self.frame_skip
-        self.episode_done = self.dropped or truncated
+        self.episode_done = terminated or truncated
         if self.render_mode == "human":
             self.render()
-        return self._observation(), float(reward), self.dropped, truncated, info
+        return self._observation(), float(reward), terminated, truncated, info
 
     def get_prior_action(self, obs: np.ndarray) -> np.ndarray:
         """Return the left-palm reference for a raw Phase 1 observation."""
@@ -430,7 +444,11 @@ class JugglingEnv(gym.Env):
         if self.phase == 1 and self.ball_positions[0][2] < PHASE1_DROP_Z:
             self.dropped_balls.add(0)
             dropped = True
-        air_collision = any(support[a] is None and support[b] is None for a, b in ball_contacts)
+        air_collision = any(
+            support[a] is None and support[b] is None
+            and a not in self.dropped_balls and b not in self.dropped_balls
+            for a, b in ball_contacts
+        )
         return support, dropped, air_collision, forbidden_force
 
     def _update_ball(
