@@ -15,6 +15,9 @@ HAND_MESHES = (
     "FB_palm_ref.STL", "FB_palm_ref_MIR.STL", "wristmesh.STL",
     "idx-F1.STL", "idx-F2-Lg.STL", "idx-F2.STL",
     "thumb-F1.STL", "thumb-F1-MIR.STL", "thumb-F2-left.STL", "thumb-F2-right.STL",
+    "idx-F1-hull.STL", "idx-F2-hull.STL", "idx-F2-Lg-hull.STL",
+    "palm_hull.STL", "palm_hull_mir.STL",
+    "thumb-F1-hull.STL", "thumb-F1-MIR-hull.STL", "thumb-F2-hull.STL",
 )
 ROOT = Path(__file__).resolve().parents[1] / "src" / "assets" / "menagerie"
 
