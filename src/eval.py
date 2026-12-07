@@ -11,9 +11,9 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 if __package__:
-    from .envs.juggling_env import ENV_ID, PHASES
+    from .envs.juggling_env import ENV_ID, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 else:
-    from envs.juggling_env import ENV_ID, PHASES
+    from envs.juggling_env import ENV_ID, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 
 
 EVAL_SEEDS = (100, 101, 102, 103, 104, 105, 106, 107, 108, 109)
@@ -54,7 +54,7 @@ def _passed(phase: int, stats: dict) -> bool:
     if phase == 1:
         error = stats["error"]
         return (
-            peak is not None and peak >= 0.65
+            peak is not None and peak >= PHASE1_EVAL_APEX_Z
             and error is not None and error <= 0.05
             and stats["drop_rate"] <= 0.10 and stats["streak"] >= 5
         )
@@ -73,18 +73,22 @@ def markdown(phase: int, episodes: list[dict]) -> str:
 
     def row(label: str, steps: str, stats: dict) -> str:
         verdict = "PASS" if _passed(phase, stats) else "FAIL"
+        peak = stats["peak"]
+        if phase == 1 and peak is not None:
+            peak -= Z_BASE
         return (
-            f"| {label} | {steps} | {fmt(stats['peak'], '.3f')} | "
+            f"| {label} | {steps} | {fmt(peak, '.3f')} | "
             f"{fmt(stats['error'], '.3f')} | {stats['holds']} | "
             f"{stats['drop_rate']:.0%} | {stats['streak']} | "
             f"{fmt(stats['cross_rate'] if phase > 1 else None, '.1%')} | "
             f"{stats['cascade']} | {stats['collisions']} | {verdict} |"
         )
 
+    peak_header = "Mean apex Δz (m, baseline 0.922)" if phase == 1 else "Mean apex (m)"
     lines = [
         f"## Phase {phase} evaluation",
         "",
-        "| Seed | Steps | Mean apex (m) | Mean landing error (m) | Catch hold (steps) | "
+        f"| Seed | Steps | {peak_header} | Mean landing error (m) | Catch hold (steps) | "
         "Drop rate | Catch streak | Alternating catch % | Collision-free cascade (steps) | "
         "Air collision steps | Result |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
