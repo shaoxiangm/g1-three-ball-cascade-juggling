@@ -14,7 +14,7 @@ ENV_ID = "ThreeBallJuggling-v1"
 PHASES = (1, 2, 3)
 EPISODE_STEPS = 500
 FRAME_SKIP = 10
-MODEL_PATH = Path(__file__).resolve().parents[1] / "assets" / "juggler.xml"
+MODEL_PATH = Path(__file__).resolve().parents[1] / "assets" / "juggler_curriculum.xml"
 SIDES = ("left", "right")
 JOINT_NAMES = (
     "shoulder_yaw", "shoulder_pitch", "upper_roll", "elbow_pitch",

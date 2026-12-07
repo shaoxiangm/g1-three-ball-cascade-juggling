@@ -26,3 +26,4 @@ ppo_phase*.zip
 wandb/
 runs/
 refs/*.pdf
+MUJOCO_LOG.TXT
