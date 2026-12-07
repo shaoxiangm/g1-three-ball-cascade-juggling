@@ -1,0 +1,174 @@
+<mujoco model="three_ball_cascade_phase1">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
+  <default>
+    <joint damping="0.45" armature="0.013"/>
+    <default class="arm_link">
+      <geom type="capsule" rgba="0.23 0.30 0.38 1" friction="0.8 0.01 0.001"/>
+    </default>
+    <!-- Sliding, torsional and rolling friction, respectively. Overdamped normal contact. -->
+    <default class="sand_contact">
+      <geom condim="6" priority="1" friction="1.2 0.025 0.004"
+        solref="0.012 1.5" solimp="0.95 0.99 0.001"/>
+    </default>
+  </default>
+  <asset>
+    <!-- A convex wall segment. Twelve rotated segments form an open, concave funnel. -->
+    <mesh name="funnel_wall" vertex="0.05119407 -0.01371741 0.008 0.05119407 0.01371741 0.008 0.06085333 -0.01630560 0.008 0.06085333 0.01630560 0.008
+      0.09659258 -0.02588190 0.08 0.09659258 0.02588190 0.08 0.10625184 -0.02847009 0.08 0.10625184 0.02847009 0.08"
+      face="0 1 3 0 3 2  4 6 7 4 7 5  0 2 6 0 6 4  1 5 7 1 7 3  0 4 5 0 5 1  2 3 7 2 7 6"/>
+  </asset>
+  <worldbody>
+    <geom name="floor" class="sand_contact" type="plane" size="2 2 0.05" rgba="0.76 0.79 0.81 1"/>
+    <body name="left_base" pos="0 0.26 0">
+      <geom name="left_pedestal" type="cylinder" size="0.075 0.175" pos="0 0 0.175" rgba="0.18 0.22 0.28 1"/>
+      <body name="left_shoulder_yaw_link" pos="0 0 0.365">
+        <joint name="left_shoulder_yaw" axis="0 0 1" range="-1.9 1.9"/>
+        <geom class="arm_link" fromto="0 0 0 0 0 0.059" size="0.034" mass="0.48"/>
+        <body name="left_shoulder_pitch_link" pos="0 0 0.070">
+          <joint name="left_shoulder_pitch" axis="0 1 0" range="-1.9 1.4"/>
+          <geom class="arm_link" fromto="0 0 0 0.089 0 0" size="0.029" mass="0.62"/>
+          <body name="left_upper_roll_link" pos="0.100 0 0">
+            <joint name="left_upper_roll" axis="1 0 0" range="-2.5 2.5"/>
+            <geom class="arm_link" fromto="0 0 0 0.174 0 0" size="0.026" mass="0.55"/>
+            <body name="left_elbow_pitch_link" pos="0.185 0 0">
+              <joint name="left_elbow_pitch" axis="0 1 0" range="0.05 2.6"/>
+              <geom class="arm_link" fromto="0 0 0 0.182 0 0" size="0.024" mass="0.42"/>
+              <body name="left_forearm_roll_link" pos="0.195 0 0">
+                <joint name="left_forearm_roll" axis="1 0 0" range="-2.5 2.5"/>
+                <geom class="arm_link" fromto="0 0 0 0.040 0 0" size="0.022" mass="0.12"/>
+                <body name="left_wrist_pitch_link" pos="0.050 0 0">
+                  <joint name="left_wrist_pitch" axis="0 1 0" range="-1.7 1.7"/>
+                  <geom class="arm_link" fromto="0 0 0 0.038 0 0" size="0.019" mass="0.10"/>
+                  <body name="left_wrist_yaw_link" pos="0.049 0 0">
+                    <joint name="left_wrist_yaw" axis="0 0 1" range="-2.5 2.5"/>
+                    <geom class="arm_link" fromto="0 0 0 0.076 0 0" size="0.017" mass="0.10"/>
+                    <body name="left_funnel" pos="0.090 0 0.025">
+                      <site name="left_cup" pos="0 0 0.080" size="0.003" rgba="0.9 0.9 0.9 1"/>
+                      <geom name="left_cup_bottom" class="sand_contact" type="cylinder"
+                        pos="0 0 0.006" size="0.062 0.006" mass="0.10" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_01" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 0.00000000" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_02" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 0.52359878" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_03" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 1.04719755" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_04" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 1.57079633" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_05" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 2.09439510" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_06" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 2.61799388" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_07" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 3.14159265" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_08" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 3.66519143" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_09" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 4.18879020" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_10" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 4.71238898" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_11" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 5.23598776" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                      <geom name="left_cup_wall_12" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 5.75958653" mass="0.012" rgba="0.12 0.52 0.62 1"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_base" pos="0 -0.26 0">
+      <geom name="right_pedestal" type="cylinder" size="0.075 0.175" pos="0 0 0.175" rgba="0.18 0.22 0.28 1"/>
+      <body name="right_shoulder_yaw_link" pos="0 0 0.365">
+        <joint name="right_shoulder_yaw" axis="0 0 1" range="-1.9 1.9"/>
+        <geom class="arm_link" fromto="0 0 0 0 0 0.059" size="0.034" mass="0.48"/>
+        <body name="right_shoulder_pitch_link" pos="0 0 0.070">
+          <joint name="right_shoulder_pitch" axis="0 1 0" range="-1.9 1.4"/>
+          <geom class="arm_link" fromto="0 0 0 0.089 0 0" size="0.029" mass="0.62"/>
+          <body name="right_upper_roll_link" pos="0.100 0 0">
+            <joint name="right_upper_roll" axis="1 0 0" range="-2.5 2.5"/>
+            <geom class="arm_link" fromto="0 0 0 0.174 0 0" size="0.026" mass="0.55"/>
+            <body name="right_elbow_pitch_link" pos="0.185 0 0">
+              <joint name="right_elbow_pitch" axis="0 1 0" range="0.05 2.6"/>
+              <geom class="arm_link" fromto="0 0 0 0.182 0 0" size="0.024" mass="0.42"/>
+              <body name="right_forearm_roll_link" pos="0.195 0 0">
+                <joint name="right_forearm_roll" axis="1 0 0" range="-2.5 2.5"/>
+                <geom class="arm_link" fromto="0 0 0 0.040 0 0" size="0.022" mass="0.12"/>
+                <body name="right_wrist_pitch_link" pos="0.050 0 0">
+                  <joint name="right_wrist_pitch" axis="0 1 0" range="-1.7 1.7"/>
+                  <geom class="arm_link" fromto="0 0 0 0.038 0 0" size="0.019" mass="0.10"/>
+                  <body name="right_wrist_yaw_link" pos="0.049 0 0">
+                    <joint name="right_wrist_yaw" axis="0 0 1" range="-2.5 2.5"/>
+                    <geom class="arm_link" fromto="0 0 0 0.076 0 0" size="0.017" mass="0.10"/>
+                    <body name="right_funnel" pos="0.090 0 0.025">
+                      <site name="right_cup" pos="0 0 0.080" size="0.003" rgba="0.9 0.9 0.9 1"/>
+                      <geom name="right_cup_bottom" class="sand_contact" type="cylinder"
+                        pos="0 0 0.006" size="0.062 0.006" mass="0.10" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_01" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 0.00000000" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_02" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 0.52359878" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_03" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 1.04719755" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_04" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 1.57079633" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_05" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 2.09439510" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_06" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 2.61799388" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_07" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 3.14159265" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_08" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 3.66519143" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_09" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 4.18879020" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_10" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 4.71238898" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_11" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 5.23598776" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                      <geom name="right_cup_wall_12" class="sand_contact" type="mesh"
+                        mesh="funnel_wall" euler="0 0 5.75958653" mass="0.012" rgba="0.34 0.44 0.57 1"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="ball" pos="0.669 0.26 0.505">
+      <freejoint name="ball_free"/>
+      <geom name="ball_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.88 0.30 0.14 1"/>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="left_base" body2="left_shoulder_yaw_link"/>
+    <exclude body1="right_base" body2="right_shoulder_yaw_link"/>
+    <!-- Neighboring wrist support and attached funnel are a deliberate rigid assembly. -->
+    <exclude body1="left_wrist_pitch_link" body2="left_funnel"/>
+    <exclude body1="right_wrist_pitch_link" body2="right_funnel"/>
+  </contact>
+  <actuator>
+    <motor name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-50 50"/>
+    <motor name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-50 50"/>
+    <motor name="left_upper_roll_motor" joint="left_upper_roll" ctrlrange="-30 30"/>
+    <motor name="left_elbow_pitch_motor" joint="left_elbow_pitch" ctrlrange="-40 40"/>
+    <motor name="left_forearm_roll_motor" joint="left_forearm_roll" ctrlrange="-18 18"/>
+    <motor name="left_wrist_pitch_motor" joint="left_wrist_pitch" ctrlrange="-18 18"/>
+    <motor name="left_wrist_yaw_motor" joint="left_wrist_yaw" ctrlrange="-12 12"/>
+    <motor name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" ctrlrange="-50 50"/>
+    <motor name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" ctrlrange="-50 50"/>
+    <motor name="right_upper_roll_motor" joint="right_upper_roll" ctrlrange="-30 30"/>
+    <motor name="right_elbow_pitch_motor" joint="right_elbow_pitch" ctrlrange="-40 40"/>
+    <motor name="right_forearm_roll_motor" joint="right_forearm_roll" ctrlrange="-18 18"/>
+    <motor name="right_wrist_pitch_motor" joint="right_wrist_pitch" ctrlrange="-18 18"/>
+    <motor name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-12 12"/>
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0 -0.9 0 1.65 0 -0.75 0  0 -0.9 0 1.65 0 -0.75 0  0.49542261 0.26 0.56124667 1 0 0 0"/>
+  </keyframe>
+</mujoco>
