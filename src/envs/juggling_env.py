@@ -31,8 +31,9 @@ PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_DROP_Z = 0.72
 PHASE2_RESET_POSITION_NOISE_M = 0.02
 PHASE2_RESET_VELOCITY_NOISE_MPS = 0.05
-RESIDUAL_LIMIT_M = 0.05
+RESIDUAL_LIMIT_M = 0.12
 RESIDUAL_L2_WEIGHT = 0.1
+RESIDUAL_SMOOTHNESS_WEIGHT = 0.05
 CATCH_HOLD_SECONDS = 0.05
 MAX_CATCH_GAP_SECONDS = 1.5
 
@@ -166,6 +167,7 @@ class JugglingEnv(gym.Env):
         self.peaks: list[float] = []
         self.landing_errors: list[float] = []
         self.previous_positions = np.array(self.ball_positions)
+        self.previous_residuals = np.zeros((2, 3))
         self.previous_cups = self.home_cups.copy()
         self.last_cross_catch: tuple[int, float] | None = None
         self.dropped = False
@@ -187,9 +189,15 @@ class JugglingEnv(gym.Env):
             raise ValueError(f"action must contain {self.action_space.shape[0]} finite values")
         residuals = np.clip(action, -RESIDUAL_LIMIT_M, RESIDUAL_LIMIT_M).reshape(2, 3)
         if self.phase == 1:
-            return self._step_residual(residuals[0])
+            residuals[1] = 0.0
+        smoothness_penalty = RESIDUAL_SMOOTHNESS_WEIGHT * float(
+            np.square(residuals - self.previous_residuals).sum()
+        )
+        self.previous_residuals[:] = residuals
+        if self.phase == 1:
+            return self._step_residual(residuals[0], smoothness_penalty)
 
-        event_reward = 0.0
+        event_reward = -smoothness_penalty
         shaping = collision_cost = effort_cost = 0.0
         air_collision = False
         for _ in range(self.frame_skip):
@@ -233,6 +241,7 @@ class JugglingEnv(gym.Env):
         truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
         reward = event_reward + shaping / self.frame_skip
         info = self._info()
+        info["residual_smoothness_penalty"] = smoothness_penalty
         info["prior_target_xyz_m"] = references
         info["target_xyz_m"] = targets
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
@@ -250,8 +259,8 @@ class JugglingEnv(gym.Env):
         position, velocity = obs[start:start + 6].reshape(2, 3)
         return self.priors[0].reference(self.data.time, position, velocity, self.support_times[0])[0]
 
-    def _step_residual(self, residual: np.ndarray):
-        reward = -RESIDUAL_L2_WEIGHT * float(residual @ residual)
+    def _step_residual(self, residual: np.ndarray, smoothness_penalty: float):
+        reward = -RESIDUAL_L2_WEIGHT * float(residual @ residual) - smoothness_penalty
         for _ in range(self.frame_skip):
             descending = self.ball_velocities[0][2] < 0.0
             reference, target = self._control_residual(residual)
@@ -281,6 +290,7 @@ class JugglingEnv(gym.Env):
         truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
         self.episode_done = self.dropped or truncated
         info = self._info()
+        info["residual_smoothness_penalty"] = smoothness_penalty
         info["prior_target_xyz_m"] = np.vstack((reference, self.home_cups[1]))
         info["target_xyz_m"] = np.vstack((target, self.home_cups[1]))
         if self.render_mode == "human":
