@@ -9,12 +9,10 @@ from functools import partial
 from pathlib import Path
 
 import gymnasium as gym
-import numpy as np
 import torch
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.save_util import load_from_zip_file
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 
 if __package__:
@@ -116,22 +114,6 @@ class FixedSeedEvalCallback(EvalCallback):
         return keep_training
 
 
-def load_resumed_ppo(path: Path, env: VecNormalize, **model_args) -> PPO:
-    """Migrate the old six-axis metre limits without rescaling the learned policy."""
-    metadata, _, _ = load_from_zip_file(path, device="cpu")
-    prior = metadata["action_space"]
-    current = env.action_space
-    if (
-        isinstance(prior, gym.spaces.Box) and isinstance(current, gym.spaces.Box)
-        and prior.shape == current.shape == (6,) and prior.dtype == current.dtype
-        and np.all(prior.low == -0.05) and np.all(prior.high == 0.05)
-        and np.all(current.low == -0.12) and np.all(current.high == 0.12)
-    ):
-        print("Migrating the saved action-space limits from ±0.05 m to ±0.12 m.")
-        return PPO.load(path, env=env, custom_objects={"action_space": current}, **model_args)
-    return PPO.load(path, env=env, **model_args)
-
-
 def ensure_right_palm_exploration(model: PPO) -> dict:
     """Restore exploration on the previously masked axes only when it is too small."""
     with torch.no_grad():
@@ -207,9 +189,6 @@ def main(argv: list[str] | None = None) -> None:
                 if stats_path is None:
                     return VecNormalize(vector, norm_reward=False)
                 normalizer = VecNormalize.load(stats_path, vector)
-                if normalizer.action_space.shape != vector.action_space.shape:
-                    raise ValueError("Saved normalization has an incompatible action-space shape")
-                normalizer.action_space = vector.action_space
                 normalizer.training = True
                 normalizer.norm_reward = False
                 return normalizer
@@ -227,7 +206,7 @@ def main(argv: list[str] | None = None) -> None:
             "device": "cpu", "verbose": 1, "learning_rate": 3e-5,
         }
         if args.resume_from:
-            model = load_resumed_ppo(args.resume_from, train_env, **model_args)
+            model = PPO.load(args.resume_from, env=train_env, **model_args)
             print(f"Resuming from {args.resume_from} at {model.num_timesteps} transitions")
             if args.phase == 2:
                 exploration = ensure_right_palm_exploration(model)
