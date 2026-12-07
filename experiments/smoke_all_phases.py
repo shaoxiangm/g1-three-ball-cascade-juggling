@@ -8,6 +8,7 @@ from stable_baselines3.common.env_checker import check_env
 from experiments.smoke_phase1 import check_restitution, check_scripted_catch
 from src.envs.juggling_env import (
     ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, RESIDUAL_LIMIT_M,
+    PHASE2_RESET_POSITION_NOISE_M, PHASE2_RESET_VELOCITY_NOISE_MPS,
 )
 from src.eval import EVAL_SEEDS, _passed, _summary
 
@@ -37,7 +38,14 @@ def check_phase(phase: int) -> None:
             np.testing.assert_array_equal(obs[-2:], np.zeros(2))
             parked = np.array(env.ball_positions[1:])
             left_bottom = env.home_cups[0]
-            assert np.max(np.abs(obs[28:30] - left_bottom[:2])) <= 0.009001
+            if phase == 2:
+                offset = obs[28:31] - (left_bottom + [0.0, 0.0, 0.002])
+                assert np.all(np.abs(offset) <= PHASE2_RESET_POSITION_NOISE_M + 1e-6)
+                assert np.all(np.abs(obs[31:34]) <= PHASE2_RESET_VELOCITY_NOISE_MPS)
+                assert np.all(offset != 0.0) and np.all(obs[31:34] != 0.0)
+            else:
+                assert np.max(np.abs(obs[28:30] - left_bottom[:2])) <= 0.009001
+                np.testing.assert_array_equal(obs[31:34], np.zeros(3))
         else:
             assert obs[36] < obs[42]  # staggered initial height
             assert obs[39] < obs[45]  # staggered vertical velocity

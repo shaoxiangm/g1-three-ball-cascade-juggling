@@ -29,6 +29,8 @@ APEX_TARGET_M = 0.60
 Z_BASE = 0.922
 PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_DROP_Z = 0.72
+PHASE2_RESET_POSITION_NOISE_M = 0.02
+PHASE2_RESET_VELOCITY_NOISE_MPS = 0.05
 RESIDUAL_LIMIT_M = 0.05
 RESIDUAL_L2_WEIGHT = 0.1
 CATCH_HOLD_SECONDS = 0.05
@@ -124,8 +126,16 @@ class JugglingEnv(gym.Env):
             for side in range(self.controlled_arms)
         ]
         position = self.home_cups[0].copy()
-        position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
         position[2] += 0.002
+        if self.phase == 2:
+            position += self.np_random.uniform(
+                -PHASE2_RESET_POSITION_NOISE_M, PHASE2_RESET_POSITION_NOISE_M, size=3,
+            )
+            self.ball_velocities[0][:] = self.np_random.uniform(
+                -PHASE2_RESET_VELOCITY_NOISE_MPS, PHASE2_RESET_VELOCITY_NOISE_MPS, size=3,
+            )
+        else:
+            position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
         self.ball_positions[0][:] = position
         self.flights = [BallFlight(owner=0, peak=float(position[2]))]
         if self.phase == 3:
