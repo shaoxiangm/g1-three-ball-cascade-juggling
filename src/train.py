@@ -10,7 +10,7 @@ from pathlib import Path
 import gymnasium as gym
 import torch
 from stable_baselines3 import PPO
-from stable_baselines3.common.callbacks import BaseCallback, EvalCallback
+from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 
@@ -33,17 +33,6 @@ def make_episode_env(phase: int, monitor_path: Path | None = None):
     return Monitor(gym.make(ENV_ID, phase=phase), filename, info_keywords=MONITOR_METRICS)
 
 
-class SaveBestNormalization(BaseCallback):
-    def __init__(self, path: Path):
-        super().__init__()
-        self.path = path
-
-    def _on_step(self) -> bool:
-        # These are the exact statistics used to evaluate the winning checkpoint.
-        self.parent.eval_env.save(self.path)
-        return True
-
-
 class FixedSeedEvalCallback(EvalCallback):
     def __init__(
         self, eval_env: VecNormalize, phase: int, output_dir: Path, eval_every: int
@@ -54,15 +43,15 @@ class FixedSeedEvalCallback(EvalCallback):
             # Scheduling by collected transitions is handled in _on_step below.
             eval_freq=1,
             deterministic=True,
-            best_model_save_path=str(output_dir),
             log_path=str(output_dir),
-            callback_on_new_best=SaveBestNormalization(output_dir / BEST_STATS),
+            verbose=0,
         )
         self.phase = phase
         self.output_dir = output_dir
         self.eval_every = eval_every
         self.episodes = []
         self.last_eval_step = None
+        self.best_catch_key: tuple[float, float, float] | None = None
 
     def _on_training_start(self) -> None:
         super()._on_training_start()
@@ -94,6 +83,28 @@ class FixedSeedEvalCallback(EvalCallback):
         self.last_eval_step = self.num_timesteps
         report_path = self.output_dir / f"evaluation_{self.num_timesteps:09d}.md"
         report_path.write_text(markdown(self.phase, self.episodes) + "\n", encoding="utf-8")
+
+        mean_catches = sum(info["catches"] for info in self.episodes) / len(self.episodes)
+        drop_rate = sum(info["dropped"] for info in self.episodes) / len(self.episodes)
+        catch_key = (mean_catches, -drop_rate, self.last_mean_reward)
+        print(
+            f"Eval {self.num_timesteps}: mean catches {mean_catches:.2f}, "
+            f"drop rate {drop_rate:.0%}, mean reward {self.last_mean_reward:.3f}"
+        )
+        if self.best_catch_key is None or catch_key > self.best_catch_key:
+            self.model.save(self.output_dir / "best_model.zip")
+            self.eval_env.save(self.output_dir / BEST_STATS)
+            self.best_catch_key = catch_key
+            (self.output_dir / "best_selection.json").write_text(
+                json.dumps({
+                    "timesteps": self.num_timesteps,
+                    "mean_catches": mean_catches,
+                    "drop_rate": drop_rate,
+                    "mean_reward": self.last_mean_reward,
+                }, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            print("New best checkpoint by catches, drop rate, and reward.")
         return keep_training
 
 

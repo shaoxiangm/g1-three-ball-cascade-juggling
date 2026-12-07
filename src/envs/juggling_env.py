@@ -22,6 +22,13 @@ PHASES = (1, 2, 3)
 EPISODE_STEPS = 500
 FRAME_SKIP = 10
 APEX_TARGET_M = 0.60
+PHASE1_CATCH_APEX_M = 0.65
+PHASE1_APEX_REWARD_CAP_M = 0.70
+PHASE1_OVERHEIGHT_M = 0.85
+PHASE1_OVERHEIGHT_WEIGHT = 0.20
+PHASE1_CATCH_BONUS = 3.0
+PHASE1_DROP_PENALTY = 2.0
+PHASE1_ALIGNMENT_WEIGHT = 0.08
 ACTION_MIN_OFFSET = np.array([-0.075, -0.085, -0.065])
 ACTION_MAX_OFFSET = np.array([0.075, 0.085, 0.10])
 CATCH_HOLD_SECONDS = 0.05
@@ -191,7 +198,13 @@ class JugglingEnv(gym.Env):
             for i, side in enumerate(support):
                 event, alignment = self._update_ball(i, side, cups)
                 event_reward += event
-                shaping += 0.04 * alignment
+                if self.phase == 1:
+                    shaping += PHASE1_ALIGNMENT_WEIGHT * alignment
+                    if side is None and self.flights[i].source is not None:
+                        excess = max(0.0, self.ball_positions[i][2] - PHASE1_OVERHEIGHT_M)
+                        shaping -= PHASE1_OVERHEIGHT_WEIGHT * excess
+                else:
+                    shaping += 0.04 * alignment
             if self.phase == 3:
                 shaping += self._air_reward(support)
             self.previous_positions[:] = self.ball_positions
@@ -202,6 +215,8 @@ class JugglingEnv(gym.Env):
 
         self.elapsed_steps += 1
         self._update_streaks(support, air_collision)
+        if self.phase == 1 and self.dropped:
+            event_reward -= PHASE1_DROP_PENALTY
         truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
         reward = event_reward + (shaping - 0.10 * collision_cost - 0.025 * effort_cost) / (
             self.frame_skip
@@ -328,6 +343,12 @@ class JugglingEnv(gym.Env):
                 continue  # Contact between parked balls and their fixed tray.
             mujoco.mj_contactForce(self.model, self.data, i, self.contact_force)
             forbidden_force += max(0.0, float(self.contact_force[0]))
+        if self.phase == 1 and support[0] is None:
+            # Keep the whole commanded catch range available before declaring a miss.
+            catch_floor = self.home_cups[0, 2] + ACTION_MIN_OFFSET[2] - self.ball_radius
+            if self.ball_positions[0][2] < catch_floor and self.ball_velocities[0][2] < 0.0:
+                self.dropped_balls.add(0)
+                dropped = True
         air_collision = any(support[a] is None and support[b] is None for a, b in ball_contacts)
         return support, dropped, air_collision, forbidden_force
 
@@ -355,8 +376,12 @@ class JugglingEnv(gym.Env):
         event_reward = 0.0
         alignment = 0.0
         if not flight.apex_measured and ball_z > flight.peak:
-            event_reward = 0.2 * (ball_z - flight.peak) + 5.0 * (
-                max(0.0, ball_z - APEX_TARGET_M) - max(0.0, flight.peak - APEX_TARGET_M)
+            old_peak, new_peak = flight.peak, ball_z
+            if self.phase == 1:
+                old_peak = min(old_peak, PHASE1_APEX_REWARD_CAP_M)
+                new_peak = min(new_peak, PHASE1_APEX_REWARD_CAP_M)
+            event_reward = 0.2 * (new_peak - old_peak) + 5.0 * (
+                max(0.0, new_peak - APEX_TARGET_M) - max(0.0, old_peak - APEX_TARGET_M)
             )
             flight.peak = ball_z
         if velocity[2] <= 0.0 and not flight.apex_measured:
@@ -410,7 +435,7 @@ class JugglingEnv(gym.Env):
         if self.phase == 1:
             self.catch_streak = self.catch_streak + 1 if qualifying_height else 0
             self.longest_catch_streak = max(self.longest_catch_streak, self.catch_streak)
-            return 0.0
+            return PHASE1_CATCH_BONUS if flight.peak >= PHASE1_CATCH_APEX_M else 0.0
         if side != receiver:
             flight.last_cross_catch_time = None
             return -0.35
