@@ -149,11 +149,11 @@
       <freejoint name="ball_0_free"/>
       <geom name="ball_0_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.88 0.30 0.14 1"/>
     </body>
-    <body name="ball_1" pos="1.55 -0.11 0.334">
+    <body name="ball_1" pos="1.55 -0.11 0.334" gravcomp="1">
       <freejoint name="ball_1_free"/>
       <geom name="ball_1_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.33 0.58 0.20 1"/>
     </body>
-    <body name="ball_2" pos="1.55 0.11 0.334">
+    <body name="ball_2" pos="1.55 0.11 0.334" gravcomp="1">
       <freejoint name="ball_2_free"/>
       <geom name="ball_2_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.84 0.58 0.14 1"/>
     </body>

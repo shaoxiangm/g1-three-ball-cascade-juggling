@@ -103,9 +103,10 @@ class JugglingEnv(gym.Env):
             self.data.joint(f"ball_{i}_free").qvel[:3] for i in range(3)
         ]
         self.parking_welds = [self.model.eq(f"park_ball_{i}").id for i in (1, 2)]
-        if self.phase < 3:
+        if self.phase == 3:
             for i in (1, 2):
-                self.model.body(f"ball_{i}").gravcomp[:] = 1.0
+                body = self.model.body(f"ball_{i}").id
+                self.model.body_gravcomp[body] = 0.0
         self.floor_geom = self.model.geom("floor").id
         self.ball_radius = float(self.model.geom_size[self.ball_geom_ids[0], 0])
         self.gravity = -float(self.model.opt.gravity[2])
