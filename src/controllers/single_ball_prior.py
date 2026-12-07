@@ -1,4 +1,4 @@
-"""Physical Phase 1 catch preview and elliptical throw reference."""
+"""Per-palm ballistic catch preview and elliptical throw reference."""
 
 import numpy as np
 
@@ -13,10 +13,11 @@ ZERO = np.zeros(3)
 
 
 class SingleBallPrior:
-    def __init__(self, home, gravity, height_base):
+    def __init__(self, home, gravity, height_base, destination=None):
         self.home = home.copy()
         self.gravity = gravity
         self.height_base = height_base
+        self.destination = destination
         self.load: ScoopArc | None = None
         self.throw: Quintic | None = None
         self.recover: Quintic | None = None
@@ -31,7 +32,15 @@ class SingleBallPrior:
         low = self.home + [0.0, 0.025, -0.050]
         release = self.home + [0.0, 0.0, 0.074]
         apex = self.height_base + PLANNED_APEX_RISE_M
+        if self.destination is not None:
+            lateral_travel = self.destination[1] - self.home[1]
+            low[1] = self.home[1] + 0.25 * lateral_travel
+            release[1] = self.home[1] + 0.33 * lateral_travel
         launch = np.array([0.0, 0.0, np.sqrt(2.0 * self.gravity * (apex - release[2]))])
+        if self.destination is not None:
+            aim = self.destination[2] - CATCH_SINK_M
+            flight_time = (launch[2] + np.sqrt(2.0 * self.gravity * (apex - aim))) / self.gravity
+            launch[:2] = (self.destination[:2] - release[:2]) / flight_time
         brake = np.array([0.0, 0.0, -32.0])
         self.load = ScoopArc(now, now + 0.110, palm_position.copy(), palm_velocity, low)
         self.throw = Quintic.between(

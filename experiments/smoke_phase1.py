@@ -8,7 +8,7 @@ from src.envs.juggling_env import ENV_ID
 
 
 def check_scripted_catch():
-    action = np.zeros(3, dtype=np.float32)
+    action = np.zeros(6, dtype=np.float32)
     with gym.make(ENV_ID, phase=1) as wrapped:
         env = wrapped.unwrapped
         wrapped.reset(seed=100)

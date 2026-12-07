@@ -27,14 +27,10 @@ EPISODE_STEPS = 500
 FRAME_SKIP = 10
 APEX_TARGET_M = 0.60
 Z_BASE = 0.922
-LANDING_TARGET_RADIUS_M = 0.25
-LANDING_PENALTY_FREE_RADIUS_M = 0.10
 PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_DROP_Z = 0.72
 RESIDUAL_LIMIT_M = 0.05
 RESIDUAL_L2_WEIGHT = 0.1
-ACTION_MIN_OFFSET = np.array([-0.075, -0.085, -0.065])
-ACTION_MAX_OFFSET = np.array([0.075, 0.085, 0.10])
 CATCH_HOLD_SECONDS = 0.05
 MAX_CATCH_GAP_SECONDS = 1.5
 
@@ -54,7 +50,7 @@ class BallFlight:
 
 
 class JugglingEnv(gym.Env):
-    """Use a left-palm residual in Phase 1 and Cartesian targets in Phases 2–3."""
+    """Use the same two-palm residual action space throughout the curriculum."""
 
     metadata = {"render_modes": ["human"], "render_fps": 30}
 
@@ -107,10 +103,7 @@ class JugglingEnv(gym.Env):
         self.ball_pairs = tuple(combinations(range(self.active_ball_count), 2))
 
         self.contact_force = np.zeros(6)
-        if self.phase == 1:
-            self.action_space = spaces.Box(-RESIDUAL_LIMIT_M, RESIDUAL_LIMIT_M, (3,), np.float32)
-        else:
-            self.action_space = spaces.Box(-1.0, 1.0, (6,), np.float32)
+        self.action_space = spaces.Box(-RESIDUAL_LIMIT_M, RESIDUAL_LIMIT_M, (6,), np.float32)
         self.observation_space = spaces.Box(
             -np.inf, np.inf, shape=(2 * len(self.arm_qpos) + 18 + 2,), dtype=np.float32
         )
@@ -123,8 +116,13 @@ class JugglingEnv(gym.Env):
             self.kin.place(palm, target)
         self.home_cups = self.data.site_xpos[self.cup_sites].copy()
         self.home_angles = self.data.qpos[self.arm_qpos].copy()
-        if self.phase == 1:
-            self.prior = SingleBallPrior(self.home_cups[0], self.gravity, Z_BASE)
+        self.priors = [
+            SingleBallPrior(
+                self.home_cups[side], self.gravity, Z_BASE,
+                destination=self.home_cups[1 - side] if self.phase > 1 else None,
+            )
+            for side in range(self.controlled_arms)
+        ]
         position = self.home_cups[0].copy()
         position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
         position[2] += 0.002
@@ -177,33 +175,16 @@ class JugglingEnv(gym.Env):
         action = np.asarray(action, dtype=np.float64)
         if action.shape != self.action_space.shape or not np.all(np.isfinite(action)):
             raise ValueError(f"action must contain {self.action_space.shape[0]} finite values")
+        residuals = np.clip(action, -RESIDUAL_LIMIT_M, RESIDUAL_LIMIT_M).reshape(2, 3)
         if self.phase == 1:
-            return self._step_residual(np.clip(action, -RESIDUAL_LIMIT_M, RESIDUAL_LIMIT_M))
+            return self._step_residual(residuals[0])
 
-        fraction = (np.clip(action.reshape(2, 3), -1.0, 1.0) + 1.0) / 2.0
-        targets = self.home_cups + ACTION_MIN_OFFSET + fraction * (
-            ACTION_MAX_OFFSET - ACTION_MIN_OFFSET
-        )
-        target_clipped = False
-        landing_target_penalty = 0.0
-        if self.active_ball_count == 1 and self.ball_velocities[0][2] < 0.0:
-            preview = self._landing_preview()
-            if preview is not None:
-                flight = self.flights[0]
-                receiver = (flight.owner or 0) if flight.source is None else 1 - flight.source
-                target_xy = targets[receiver, :2]
-                distance = float(np.linalg.norm(target_xy - preview))
-                landing_target_penalty = max(0.0, distance - LANDING_PENALTY_FREE_RADIUS_M)
-                bounded_xy = np.clip(target_xy, preview - LANDING_TARGET_RADIUS_M,
-                                     preview + LANDING_TARGET_RADIUS_M)
-                target_clipped = bool(np.any(bounded_xy != target_xy))
-                targets[receiver, :2] = bounded_xy
-
-        event_reward = -landing_target_penalty
+        event_reward = 0.0
         shaping = collision_cost = effort_cost = 0.0
         air_collision = False
         for _ in range(self.frame_skip):
-            torque = self._control(targets)
+            references, targets = self._control_both_palms(residuals)
+            torque = self.data.ctrl[self.arm_actuators]
             mujoco.mj_step(self.model, self.data)
             mujoco.mj_forward(self.model, self.data)
 
@@ -242,9 +223,8 @@ class JugglingEnv(gym.Env):
         truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
         reward = event_reward + shaping / self.frame_skip
         info = self._info()
-        info["target_xyz_m"] = targets.copy()
-        info["landing_target_clipped"] = target_clipped
-        info["landing_target_penalty"] = landing_target_penalty
+        info["prior_target_xyz_m"] = references
+        info["target_xyz_m"] = targets
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
         info["torque_cost"] = effort_cost / self.frame_skip
         self.episode_done = self.dropped or truncated
@@ -258,7 +238,7 @@ class JugglingEnv(gym.Env):
             raise ValueError("The single-ball prior is available in Phase 1")
         start = 2 * len(self.arm_qpos)
         position, velocity = obs[start:start + 6].reshape(2, 3)
-        return self.prior.reference(self.data.time, position, velocity, self.support_times[0])[0]
+        return self.priors[0].reference(self.data.time, position, velocity, self.support_times[0])[0]
 
     def _step_residual(self, residual: np.ndarray):
         reward = -RESIDUAL_L2_WEIGHT * float(residual @ residual)
@@ -291,27 +271,35 @@ class JugglingEnv(gym.Env):
         truncated = not self.dropped and self.elapsed_steps >= self.max_episode_steps
         self.episode_done = self.dropped or truncated
         info = self._info()
-        info["prior_target_xyz_m"] = reference
+        info["prior_target_xyz_m"] = np.vstack((reference, self.home_cups[1]))
         info["target_xyz_m"] = np.vstack((target, self.home_cups[1]))
         if self.render_mode == "human":
             self.render()
         return self._observation(), reward, self.dropped, truncated, info
 
-    def _control_residual(self, residual: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        left, right = self.kin.palms
-        now, held_since = self.data.time, self.support_times[0]
-        self.prior.update(now, self.data.site_xpos[left.site], self.kin.palm_velocity(left), held_since)
-        reference, velocity, acceleration, finger_phase, progress = self.prior.reference(
-            now, self.ball_positions[0], self.ball_velocities[0], held_since, track=True,
+    def _command_prior(self, arm: int, ball: int | None, residual: np.ndarray):
+        palm = self.kin.palms[arm]
+        prior = self.priors[arm]
+        now, held_since = self.data.time, self.support_times[arm]
+        prior.update(now, self.data.site_xpos[palm.site], self.kin.palm_velocity(palm), held_since)
+        position = self.ball_positions[ball] if ball is not None else self.home_cups[arm]
+        velocity = self.ball_velocities[ball] if ball is not None else self.control_zero
+        reference, speed, acceleration, finger_phase, progress = prior.reference(
+            now, position, velocity, held_since, track=True,
         )
         target = reference + residual
-        self.kin.fingers(left, finger_phase, progress)
-        self.kin.qacc[:] = 0.0
-        self.kin.qacc[left.dofs] = self.kin.cartesian_acceleration(
-            left, target, self.control_rotation, velocity, self.control_zero,
+        self.kin.fingers(palm, finger_phase, progress)
+        self.kin.qacc[palm.dofs] = self.kin.cartesian_acceleration(
+            palm, target, self.control_rotation, speed, self.control_zero,
             acceleration, self.control_zero,
             compliant=held_since is not None and now - held_since < 0.025,
         )
+        return reference, target
+
+    def _control_residual(self, residual: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        right = self.kin.palms[1]
+        self.kin.qacc[:] = 0.0
+        reference, target = self._command_prior(0, 0, residual)
         self.kin.qacc[right.dofs] = 175.0 * (
             self.home_angles[7:] - self.data.qpos[right.qpos]
         ) - 25.0 * self.data.qvel[right.dofs]
@@ -319,37 +307,34 @@ class JugglingEnv(gym.Env):
         self.kin.write_arm_torques()
         return reference, target
 
-    def _control(self, targets: np.ndarray) -> np.ndarray:
+    def _incoming_ball(self, arm: int) -> int | None:
+        if arm in self.ball_support:
+            return self.ball_support.index(arm)
+
+        earliest = (np.inf, None)
+        for ball, flight in enumerate(self.flights):
+            velocity = self.ball_velocities[ball]
+            if (
+                ball in self.dropped_balls or self.ball_support[ball] is not None
+                or flight.source != 1 - arm or velocity[2] >= 0.0
+            ):
+                continue
+            position = self.ball_positions[ball]
+            forecast = predict_landing(position, velocity, self.home_cups[arm, 2], self.gravity)
+            if forecast is not None and forecast[1] < earliest[0]:
+                earliest = (forecast[1], ball)
+            elif forecast is None and np.linalg.norm(position - self.home_cups[arm]) < 0.10:
+                earliest = (0.0, ball)
+        return earliest[1]
+
+    def _control_both_palms(self, residuals: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         self.kin.qacc[:] = 0.0
-        for arm, palm in enumerate(self.kin.palms):
-            held_since = self.support_times[arm]
-            distance = min(
-                (np.linalg.norm(pos - self.data.site_xpos[palm.site])
-                 for pos, vel in zip(self.ball_positions[:self.active_ball_count], self.ball_velocities)
-                 if vel[2] < 0.0), default=np.inf
-            )
-            if arm < self.controlled_arms:
-                velocity = self.kin.palm_velocity(palm)
-                releasing = held_since is not None and velocity[2] > 0.85
-                if releasing:
-                    self.kin.fingers(palm, "release", (velocity[2] - 0.85) / 1.4)
-                elif held_since is not None:
-                    self.kin.fingers(palm, "cradle", (self.data.time - held_since - 0.02) / 0.07)
-                else:
-                    self.kin.fingers(palm, "open" if distance < 0.25 else "rest")
-                self.kin.qacc[palm.dofs] = self.kin.cartesian_acceleration(
-                    palm, targets[arm], self.control_rotation, self.control_zero,
-                    self.control_zero, self.control_zero, self.control_zero,
-                    compliant=held_since is not None and self.data.time - held_since < 0.035,
-                )
-            else:
-                start = self.home_angles[7 * arm:7 * (arm + 1)]
-                self.kin.qacc[palm.dofs] = 175.0 * (
-                    start - self.data.qpos[palm.qpos]
-                ) - 25.0 * self.data.qvel[palm.dofs]
-                self.kin.fingers(palm, "rest")
+        references, targets = zip(*(
+            self._command_prior(arm, self._incoming_ball(arm), residual)
+            for arm, residual in enumerate(residuals)
+        ))
         self.kin.write_arm_torques()
-        return self.data.ctrl[self.arm_actuators]
+        return np.array(references), np.array(targets)
 
     def render(self):
         if self.render_mode != "human":
@@ -453,10 +438,10 @@ class JugglingEnv(gym.Env):
             if side is not None or flight.owner is None:
                 return 0.0, 0.0
             if self.phase == 1:
-                launch = self.prior.throw
+                launch = self.priors[0].throw
                 if (
                     launch is None or self.data.time < launch.start
-                    or self.data.time >= self.prior.recover.end
+                    or self.data.time >= self.priors[0].recover.end
                     or velocity[2] <= 0.85 or ball_z < cups[flight.owner, 2] - 0.025
                 ):
                     return 0.0, 0.0

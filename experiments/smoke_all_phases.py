@@ -7,7 +7,7 @@ from stable_baselines3.common.env_checker import check_env
 
 from experiments.smoke_phase1 import check_restitution, check_scripted_catch
 from src.envs.juggling_env import (
-    ACTION_MAX_OFFSET, ACTION_MIN_OFFSET, ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z,
+    ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, RESIDUAL_LIMIT_M,
 )
 from src.eval import EVAL_SEEDS, _passed, _summary
 
@@ -20,8 +20,9 @@ def check_phase(phase: int) -> None:
         same_obs, same_info = wrapped.reset(seed=100)
         np.testing.assert_array_equal(obs, same_obs)
         assert info == same_info
-        action_dim = 3 if phase == 1 else 6
-        assert obs.shape == (48,) and wrapped.action_space.shape == (action_dim,)
+        assert obs.shape == (48,) and wrapped.action_space.shape == (6,)
+        np.testing.assert_allclose(wrapped.action_space.low, -RESIDUAL_LIMIT_M)
+        np.testing.assert_allclose(wrapped.action_space.high, RESIDUAL_LIMIT_M)
         assert wrapped.observation_space.contains(obs)
         assert np.isclose(env.dt * env.frame_skip * EPISODE_STEPS, 10.0)
         assert env.model.nu == 28 and len(env.ball_geom_ids) == 3
@@ -60,8 +61,7 @@ def check_phase(phase: int) -> None:
 
 
 def check_handoffs() -> None:
-    neutral = 2 * (-ACTION_MIN_OFFSET) / (ACTION_MAX_OFFSET - ACTION_MIN_OFFSET) - 1
-    action = np.tile(neutral, 2).astype(np.float32)
+    action = np.zeros(6, dtype=np.float32)
     totals = []
     with gym.make(ENV_ID, phase=2) as wrapped:
         env = wrapped.unwrapped

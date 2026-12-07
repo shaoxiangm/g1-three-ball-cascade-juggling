@@ -188,22 +188,17 @@ def main(argv: list[str] | None = None) -> None:
         callback = FixedSeedEvalCallback(eval_env, args.phase, output_dir, args.eval_freq)
         model_args = {
             "seed": args.seed, "n_steps": args.n_steps, "batch_size": args.batch_size,
-            "device": "cpu", "verbose": 1,
+            "device": "cpu", "verbose": 1, "learning_rate": 3e-5,
         }
-        if args.phase == 1:
-            model_args["learning_rate"] = 3e-5
         if args.resume_from:
             model = PPO.load(args.resume_from, env=train_env, **model_args)
             print(f"Resuming from {args.resume_from} at {model.num_timesteps} transitions")
         else:
-            if args.phase == 1:
-                # PPO operates in metres. Begin with small exploration around the prior.
-                model_args["policy_kwargs"] = {"log_std_init": log(0.005)}
-            model = PPO("MlpPolicy", train_env, **model_args)
-            if args.phase == 1:
-                with torch.no_grad():
-                    model.policy.action_net.weight.zero_()
-                    model.policy.action_net.bias.zero_()
+            # PPO operates in metres. Begin with small exploration around the prior.
+            model = PPO("MlpPolicy", train_env, policy_kwargs={"log_std_init": log(0.005)}, **model_args)
+            with torch.no_grad():
+                model.policy.action_net.weight.zero_()
+                model.policy.action_net.bias.zero_()
         model.learn(
             total_timesteps=args.total_timesteps,
             reset_num_timesteps=args.resume_from is None,
