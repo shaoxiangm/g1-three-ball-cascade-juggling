@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from itertools import combinations
+import os
+from pathlib import Path
 import time
 
 import gymnasium as gym
@@ -57,6 +59,7 @@ class JugglingEnv(gym.Env):
             raise ValueError(f"Unsupported render mode {render_mode}")
         self.render_mode = render_mode
         self.viewer = None
+        self.hud_font = None
         self.phase = phase
         self.active_ball_count = 3 if phase == 3 else 1
         self.controlled_arms = 1 if phase == 1 else 2
@@ -254,19 +257,44 @@ class JugglingEnv(gym.Env):
                 self.model, self.data, show_right_ui=False,
             )
             front_camera(self.viewer, self.model)
+            try:
+                from PIL import ImageFont
+
+                font_path = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "msyh.ttc"
+                self.hud_font = ImageFont.truetype(str(font_path), 17)
+            except (ImportError, OSError):
+                self.hud_font = None
         if not self.viewer.is_running():
             return
         if self.render_deadline is None:
             self.render_deadline = time.perf_counter() - self.data.time
         if self.data.time - self.last_render_time >= 1.0 / self.metadata["render_fps"] or self.episode_done:
-            self.viewer.set_texts((
-                None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
-                f"Phase {self.phase} | BALLS | CATCHES | CONTINUOUS",
-                f"{self.active_ball_count - len(self.dropped_balls)} | {self.catches} | {self.continuous_time:.2f} s",
-            ))
+            self._render_hud()
             self.viewer.sync(state_only=True)
             self.last_render_time = self.data.time
         time.sleep(max(0.0, self.render_deadline + self.data.time - time.perf_counter()))
+
+    def _render_hud(self):
+        balls = self.active_ball_count - len(self.dropped_balls)
+        view = self.viewer.viewport
+        if self.hud_font is None or view is None or view.width < 435 or view.height < 56:
+            self.viewer.clear_images()
+            self.viewer.set_texts((
+                None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
+                f"Phase {self.phase} | BALLS | CATCHES | CONTINUOUS",
+                f"{balls} | {self.catches} | {self.continuous_time:.2f} s",
+            ))
+            return
+        from PIL import Image, ImageDraw
+
+        self.viewer.clear_texts()
+        width, height = 420, 32
+        image = Image.new("RGB", (width, height), (21, 29, 42))
+        label = (f"Phase {self.phase}  |  场上球数 {balls}  |  有效接回 {self.catches}  |  "
+                 f"连续保持时间 {self.continuous_time:.1f} s")
+        ImageDraw.Draw(image).text((9, 4), label, fill=(240, 244, 250), font=self.hud_font)
+        rect = mujoco.MjrRect(view.left + 8, view.bottom + view.height - height - 8, width, height)
+        self.viewer.set_images((rect, np.asarray(image)))
 
     def close(self):
         if self.viewer is not None:
