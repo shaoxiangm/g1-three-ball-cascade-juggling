@@ -25,8 +25,8 @@ EPISODE_STEPS = 500
 FRAME_SKIP = 10
 APEX_TARGET_M = 0.60
 Z_BASE = 0.922
-LANDING_TARGET_RADIUS_M = 0.15
-LANDING_BOUND_PENALTY = 0.1
+LANDING_TARGET_RADIUS_M = 0.25
+LANDING_PENALTY_FREE_RADIUS_M = 0.10
 PHASE1_VALID_FLIGHT_Z = Z_BASE + 0.25
 PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_APEX_CAP_DZ = 0.42
@@ -180,6 +180,7 @@ class JugglingEnv(gym.Env):
             targets[1] = self.home_cups[1]
 
         target_clipped = False
+        landing_target_penalty = 0.0
         if self.active_ball_count == 1 and self.ball_velocities[0][2] < 0.0:
             preview = self._landing_preview()
             if preview is not None:
@@ -188,12 +189,14 @@ class JugglingEnv(gym.Env):
                 if self.phase == 2:
                     receiver = (flight.owner or 0) if flight.source is None else 1 - flight.source
                 target_xy = targets[receiver, :2]
+                distance = float(np.linalg.norm(target_xy - preview))
+                landing_target_penalty = max(0.0, distance - LANDING_PENALTY_FREE_RADIUS_M)
                 bounded_xy = np.clip(target_xy, preview - LANDING_TARGET_RADIUS_M,
                                      preview + LANDING_TARGET_RADIUS_M)
                 target_clipped = bool(np.any(bounded_xy != target_xy))
                 targets[receiver, :2] = bounded_xy
 
-        event_reward = -LANDING_BOUND_PENALTY if target_clipped else 0.0
+        event_reward = -landing_target_penalty
         shaping = collision_cost = effort_cost = 0.0
         air_collision = False
         for _ in range(self.frame_skip):
@@ -249,6 +252,7 @@ class JugglingEnv(gym.Env):
         info = self._info()
         info["target_xyz_m"] = targets.copy()
         info["landing_target_clipped"] = target_clipped
+        info["landing_target_penalty"] = landing_target_penalty
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
         info["torque_cost"] = effort_cost / self.frame_skip
         self.episode_done = self.dropped or truncated
@@ -409,8 +413,11 @@ class JugglingEnv(gym.Env):
                 old_dz = min(max(0.0, old_peak - Z_BASE), PHASE1_APEX_CAP_DZ)
                 new_dz = min(max(0.0, ball_z - Z_BASE), PHASE1_APEX_CAP_DZ)
                 event_reward += 1.5 * (new_dz - old_dz) / PHASE1_APEX_CAP_DZ
-                if side is None and old_peak < PHASE1_VALID_FLIGHT_Z <= ball_z:
-                    self.hold_steps = 0
+                if side is None:
+                    if old_peak < PHASE1_VALID_FLIGHT_Z <= ball_z:
+                        self.hold_steps = 0
+                    if old_peak < PHASE1_EVAL_APEX_Z <= ball_z:
+                        event_reward += 3.0
             else:
                 event_reward += 0.2 * (ball_z - old_peak) + 5.0 * (
                     max(0.0, ball_z - APEX_TARGET_M) - max(0.0, old_peak - APEX_TARGET_M)
@@ -479,8 +486,7 @@ class JugglingEnv(gym.Env):
             self.longest_catch_streak = max(self.longest_catch_streak, self.catch_streak)
             if flight.peak >= PHASE1_VALID_FLIGHT_Z:
                 self.release_bonus_paid = False
-                return 4.0
-            return 0.0
+            return 10.0 if qualifying_height else 0.5
         if side != receiver:
             flight.last_cross_catch_time = None
             return -0.35
