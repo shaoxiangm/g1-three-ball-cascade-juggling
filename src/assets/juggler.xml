@@ -1,4 +1,4 @@
-<mujoco model="three_ball_cascade_phase1">
+<mujoco model="three_ball_cascade">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <default>
@@ -140,9 +140,22 @@
         </body>
       </body>
     </body>
-    <body name="ball" pos="0.669 0.26 0.505">
-      <freejoint name="ball_free"/>
-      <geom name="ball_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.88 0.30 0.14 1"/>
+    <!-- The tray is outside both arm workspaces. Welds hold unused balls stationary. -->
+    <body name="parking_rack" pos="1.55 0 0.30">
+      <geom name="parking_tray" type="box" pos="0 0 -0.015" size="0.10 0.23 0.015" rgba="0.28 0.31 0.34 1"/>
+      <geom type="box" pos="0 0 -0.165" size="0.06 0.16 0.135" rgba="0.22 0.26 0.30 1"/>
+    </body>
+    <body name="ball_0" pos="0.669 0.26 0.505">
+      <freejoint name="ball_0_free"/>
+      <geom name="ball_0_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.88 0.30 0.14 1"/>
+    </body>
+    <body name="ball_1" pos="1.55 -0.11 0.334">
+      <freejoint name="ball_1_free"/>
+      <geom name="ball_1_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.33 0.58 0.20 1"/>
+    </body>
+    <body name="ball_2" pos="1.55 0.11 0.334">
+      <freejoint name="ball_2_free"/>
+      <geom name="ball_2_geom" class="sand_contact" type="sphere" size="0.033" mass="0.11" rgba="0.84 0.58 0.14 1"/>
     </body>
   </worldbody>
   <contact>
@@ -152,6 +165,10 @@
     <exclude body1="left_wrist_pitch_link" body2="left_funnel"/>
     <exclude body1="right_wrist_pitch_link" body2="right_funnel"/>
   </contact>
+  <equality>
+    <weld name="park_ball_1" body1="ball_1" body2="parking_rack"/>
+    <weld name="park_ball_2" body1="ball_2" body2="parking_rack"/>
+  </equality>
   <actuator>
     <motor name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-50 50"/>
     <motor name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-50 50"/>
@@ -169,6 +186,6 @@
     <motor name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-12 12"/>
   </actuator>
   <keyframe>
-    <key name="home" qpos="0 -0.9 0 1.65 0 -0.75 0  0 -0.9 0 1.65 0 -0.75 0  0.49542261 0.26 0.56124667 1 0 0 0"/>
+    <key name="home" qpos="0 -0.9 0 1.65 0 -0.75 0  0 -0.9 0 1.65 0 -0.75 0  0.49542261 0.26 0.56124667 1 0 0 0  1.55 -0.11 0.334 1 0 0 0  1.55 0.11 0.334 1 0 0 0"/>
   </keyframe>
 </mujoco>

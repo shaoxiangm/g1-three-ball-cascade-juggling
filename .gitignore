@@ -11,7 +11,16 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-results/*.tmp
+results/*
+!results/.gitkeep
+*.monitor.csv
+*.log
+*.tmp
+~$*
+evaluations.npz
+best_model.zip
+ppo_phase*.zip
+*vec_normalize.pkl
 *.pt
 *.ckpt
 wandb/

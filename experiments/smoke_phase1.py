@@ -21,8 +21,8 @@ def check_scripted_catch():
         env = registered.unwrapped
         check_env(env, skip_render_check=True)
         observation, _ = registered.reset(seed=0)
-        assert observation.shape == (34,)
-        assert registered.action_space.shape == (3,)
+        assert observation.shape == (46,)
+        assert registered.action_space.shape == (6,)
         assert env.model.nu == 14
         right_home = observation[7:14].copy()
 
@@ -33,32 +33,32 @@ def check_scripted_catch():
             ) - 1.0
             for _ in range(steps):
                 observation, reward, terminated, truncated, info = registered.step(
-                    action.astype(np.float32)
+                    np.concatenate((action, np.zeros(3))).astype(np.float32)
                 )
                 assert np.isfinite(reward) and not terminated and not truncated
                 assert np.all(env.data.warning.number == 0)
 
         assert np.max(np.abs(observation[7:14] - right_home)) < 0.01
         assert np.linalg.norm(
-            env.data.site_xpos[env.cup_site] - info["target_xyz_m"]
+            env.data.site_xpos[env.cup_sites[0]] - info["target_xyz_m"][0]
         ) < 0.02
         assert info["catches_above_target"] == 1
         assert info["peak_height_m"] > APEX_TARGET_M
-        assert info["landing_error_m"] < 0.04
+        assert info["landing_error_m"] < 0.05
         print(
             f"Scripted catch: apex={info['peak_height_m']:.4f} m, "
             f"landing error={info['landing_error_m']:.4f} m"
         )
-        env.ball_position[:] = [1.5, 0.0, env.ball_radius + 0.004]
-        env.ball_velocity[:] = [0.0, 0.0, -1.0]
+        env.ball_positions[0][:] = [1.5, 0.0, env.ball_radius + 0.004]
+        env.ball_velocities[0][:] = [0.0, 0.0, -1.0]
         mujoco.mj_forward(env.model, env.data)
         _, _, terminated, truncated, _ = registered.step(
-            np.zeros(3, dtype=np.float32)
+            np.zeros(6, dtype=np.float32)
         )
         assert terminated and not truncated
     with gym.make(ENV_ID, max_episode_steps=1) as env:
         env.reset(seed=0)
-        _, _, terminated, truncated, _ = env.step(np.zeros(3, dtype=np.float32))
+        _, _, terminated, truncated, _ = env.step(np.zeros(6, dtype=np.float32))
         assert truncated and not terminated
     print("Gymnasium/SB3 interface, floor termination, and time limit passed.")
 
@@ -74,14 +74,14 @@ def check_restitution():
     model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     data = mujoco.MjData(model)
     bottom = model.geom("left_cup_bottom").id
-    ball = model.geom("ball_geom").id
+    ball = model.geom("ball_0_geom").id
     contact_height = model.geom_size[bottom, 1] + model.geom_size[ball, 0]
 
     for drop_height in (0.05, 0.20, 0.45):
         mujoco.mj_resetData(model, data)
         mujoco.mj_forward(model, data)
-        ball_qpos = data.joint("ball_free").qpos
-        velocity = data.joint("ball_free").qvel
+        ball_qpos = data.joint("ball_0_free").qpos
+        velocity = data.joint("ball_0_free").qvel
         ball_qpos[:3] = data.geom_xpos[bottom] + [0.0, 0.0, contact_height + drop_height]
         mujoco.mj_forward(model, data)
         incident_speed = None

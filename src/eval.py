@@ -1,0 +1,154 @@
+"""Evaluate a PPO checkpoint or a baseline on the ten registered seeds."""
+
+import argparse
+from contextlib import closing, nullcontext
+from math import fsum
+from pathlib import Path
+
+import gymnasium as gym
+import numpy as np
+from stable_baselines3 import PPO
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+if __package__:
+    from .envs.juggling_env import ENV_ID, PHASES
+else:
+    from envs.juggling_env import ENV_ID, PHASES
+
+
+EVAL_SEEDS = (100, 101, 102, 103, 104, 105, 106, 107, 108, 109)
+FINAL_STATS = "final_vec_normalize.pkl"
+BEST_STATS = "vec_normalize.pkl"
+
+
+def normalizer_path(model_path: Path) -> Path:
+    name = FINAL_STATS if model_path.stem.startswith("ppo_phase") else BEST_STATS
+    return model_path.with_name(name)
+
+
+def _ratio(numerator: float, denominator: int) -> float | None:
+    return numerator / denominator if denominator else None
+
+
+def _summary(episodes: list[dict]) -> dict:
+    def total(key: str):
+        return sum(row[key] for row in episodes)
+
+    return {
+        "peak": _ratio(fsum(row["peak_sum_m"] for row in episodes), total("peak_count")),
+        "error": _ratio(fsum(row["landing_error_sum_m"] for row in episodes), total("landing_count")),
+        "holds": max(row["catch_hold_steps"] for row in episodes),
+        "drop_rate": total("dropped") / len(episodes),
+        "streak": max(row["longest_catch_streak"] for row in episodes),
+        "cross_rate": _ratio(total("cross_catches"), total("throws")),
+        "cascade": max(
+            (row["cascade_steps"] for row in episodes if row["air_collision_steps"] == 0),
+            default=0,
+        ),
+        "collisions": total("air_collision_steps"),
+    }
+
+
+def _passed(phase: int, stats: dict) -> bool:
+    peak = stats["peak"]
+    if phase == 1:
+        error = stats["error"]
+        return (
+            peak is not None and peak >= 0.65
+            and error is not None and error <= 0.05
+            and stats["drop_rate"] <= 0.10 and stats["streak"] >= 5
+        )
+    if phase == 2:
+        rate = stats["cross_rate"]
+        return (
+            rate is not None and rate >= 0.85
+            and peak is not None and peak >= 0.65 and stats["drop_rate"] <= 0.15
+        )
+    return stats["cascade"] >= 400 and stats["drop_rate"] <= 0.20
+
+
+def markdown(phase: int, episodes: list[dict]) -> str:
+    def fmt(value, spec) -> str:
+        return "-" if value is None else format(value, spec)
+
+    def row(label: str, steps: str, stats: dict) -> str:
+        verdict = "PASS" if _passed(phase, stats) else "FAIL"
+        return (
+            f"| {label} | {steps} | {fmt(stats['peak'], '.3f')} | "
+            f"{fmt(stats['error'], '.3f')} | {stats['holds']} | "
+            f"{stats['drop_rate']:.0%} | {stats['streak']} | "
+            f"{fmt(stats['cross_rate'] if phase > 1 else None, '.1%')} | "
+            f"{stats['cascade']} | {stats['collisions']} | {verdict} |"
+        )
+
+    lines = [
+        f"## Phase {phase} evaluation",
+        "",
+        "| Seed | Steps | Mean apex (m) | Mean landing error (m) | Catch hold (steps) | "
+        "Drop rate | Catch streak | Alternating catch % | Collision-free cascade (steps) | "
+        "Air collision steps | Result |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    lines.extend(row(str(episode["seed"]), str(episode["steps"]), _summary([episode]))
+                 for episode in episodes)
+    lines.append(row("**All seeds**", "-", _summary(episodes)))
+    return "\n".join(lines)
+
+
+def evaluate(phase: int, baseline: str, checkpoint: Path | None, stats_path: Path | None):
+    model = PPO.load(checkpoint, device="cpu") if checkpoint else None
+    backing = (
+        closing(DummyVecEnv([lambda: gym.make(ENV_ID, phase=phase)]))
+        if model is not None else nullcontext()
+    )
+    with gym.make(ENV_ID, phase=phase) as env, backing as vector:
+        normalizer = None
+        if model is not None:
+            if (model.observation_space.shape != env.observation_space.shape
+                    or model.action_space.shape != env.action_space.shape):
+                raise ValueError("checkpoint spaces do not match the R001 curriculum (46 obs, 6 actions)")
+            normalizer = VecNormalize.load(stats_path, vector)
+            normalizer.training = False
+            normalizer.norm_reward = False
+
+        results = []
+        zero_action = np.zeros(env.action_space.shape, dtype=np.float32)
+        for seed in EVAL_SEEDS:
+            obs, info = env.reset(seed=seed)
+            env.action_space.seed(seed)
+            terminated = truncated = False
+            while not (terminated or truncated):
+                if model is not None:
+                    action, _ = model.predict(
+                        normalizer.normalize_obs(obs[None, :])[0], deterministic=True
+                    )
+                elif baseline == "random":
+                    action = env.action_space.sample()
+                else:
+                    action = zero_action
+                obs, _, terminated, truncated, info = env.step(action)
+            results.append({"seed": seed, **info})
+    return results
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", type=int, choices=PHASES, default=1)
+    parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--vec-normalize-path", type=Path)
+    parser.add_argument("--baseline", choices=("zero", "random"), default="zero")
+    args = parser.parse_args(argv)
+
+    if args.vec_normalize_path and not args.model_path:
+        parser.error("--vec-normalize-path requires --model-path")
+    stats = None
+    if args.model_path:
+        stats = args.vec_normalize_path or normalizer_path(args.model_path)
+        for path in (args.model_path, stats):
+            if not path.is_file():
+                parser.error(f"file not found: {path}")
+    print(markdown(args.phase, evaluate(args.phase, args.baseline, args.model_path, stats)))
+
+
+if __name__ == "__main__":
+    main()
