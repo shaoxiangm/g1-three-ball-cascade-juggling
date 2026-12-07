@@ -21,20 +21,23 @@
     <material name="mint_ball" rgba="0.08 0.83 0.62 1" shininess="0.44"/>
   </asset>
   <default>
-    <joint damping="1.1" armature="0.023"/>
+    <joint damping="0.90" armature="0.021"/>
+    <default class="qdd">
+      <general dyntype="filterexact" dynprm="0.003" gainprm="1" gaintype="fixed" biastype="none"/>
+    </default>
     <default class="shell"><geom material="ceramic" contype="4" conaffinity="1"/></default>
     <default class="joint_ring"><geom material="graphite" contype="4" conaffinity="1"/></default>
     <default class="skin">
-      <geom contype="2" conaffinity="1" condim="6" priority="2" friction="1.20 0.025 0.004"
-        solref="0.010 1.6" solimp="0.95 0.99 0.001"/>
+      <geom contype="2" conaffinity="1" condim="6" priority="2" friction="1.38 0.022 0.007"
+        solref="0.008 1.75" solimp="0.95 0.99 0.001"/>
     </default>
     <default class="digit">
-      <joint damping="0.04" armature="0.00012" axis="0 1 0" range="-0.32 0.24"/>
-      <position kp="3.8" kv="0.13" ctrlrange="-0.27 0.19" forcerange="-1.1 1.1"/>
+      <joint damping="0.031" armature="0.00016" axis="0 1 0" range="-0.40 0.30"/>
+      <position kp="2.6" kv="0.078" timeconst="0.005" ctrlrange="-0.35 0.25" forcerange="-0.60 0.60"/>
     </default>
     <default class="sand_ball">
       <geom type="sphere" size="0.033" mass="0.070" contype="1" conaffinity="15"
-        condim="6" priority="2" friction="1.20 0.025 0.004" solref="0.010 1.6" solimp="0.95 0.99 0.001"/>
+        condim="6" priority="2" friction="1.38 0.022 0.007" solref="0.008 1.75" solimp="0.95 0.99 0.001"/>
     </default>
   </default>
   <worldbody>
@@ -48,29 +51,33 @@
       <geom name="beam_shell" class="joint_ring" type="ellipsoid" pos="-0.075 0 1.08" size="0.103 0.345 0.071"/>
       <!-- left arm and independently actuated thumb and fingers -->
       <body name="left_shoulder_yaw_link" pos="0 0.31 1.08">
-        <joint name="left_shoulder_yaw" axis="0 0 1" range="-1.8 1.8"/>
+        <joint name="left_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8"/>
         <geom class="joint_ring" type="sphere" size="0.058" mass="0.50"/>
         <body name="left_shoulder_pitch_link" pos="0.037 0 0">
-          <joint name="left_shoulder_pitch" axis="0 1 0" range="-1.75 1.7"/>
+          <joint name="left_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7"/>
           <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42"/>
           <body name="left_upper_roll_link" pos="0.046 0 0">
-            <joint name="left_upper_roll" axis="1 0 0" range="-2.4 2.4"/>
+            <joint name="left_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4"/>
             <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14"/>
             <body name="left_elbow_pitch_link" pos="0.233 0 0">
-              <joint name="left_elbow_pitch" axis="0 1 0" range="0.04 2.58"/>
+              <joint name="left_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58"/>
               <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27"/>
               <body name="left_forearm_roll_link" pos="0.035 0 0">
-                <joint name="left_forearm_roll" axis="1 0 0" range="-2.45 2.45"/>
+                <joint name="left_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45"/>
                 <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68"/>
                 <body name="left_wrist_pitch_link" pos="0.183 0 0">
-                  <joint name="left_wrist_pitch" axis="0 1 0" range="-2.05 1.75"/>
+                  <joint name="left_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75"/>
                   <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18"/>
                   <body name="left_wrist_yaw_link" pos="0.040 0 0">
-                    <joint name="left_wrist_yaw" axis="0 0 1" range="-2.35 2.35"/>
+                    <joint name="left_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35"/>
                     <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13"/>
                     <body name="left_hand" pos="0.039 0 0">
                       <geom name="left_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="left_orange"/>
                       <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="ceramic"/>
+                      <!-- The thenar, hypothenar and heel pads leave a shallow palm concavity. -->
+                      <geom name="left_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="left_orange"/>
+                      <geom name="left_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="ceramic"/>
+                      <geom name="left_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="left_orange"/>
                       <site name="left_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0"/>
                       <body name="left_thumb_1_link" pos="0.032 0.0500 0.011" euler="0 -0.39 0.2200">
                         <joint name="left_thumb_1" class="digit"/>
@@ -138,29 +145,33 @@
       </body>
       <!-- right arm and independently actuated thumb and fingers -->
       <body name="right_shoulder_yaw_link" pos="0 -0.31 1.08">
-        <joint name="right_shoulder_yaw" axis="0 0 1" range="-1.8 1.8"/>
+        <joint name="right_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8"/>
         <geom class="joint_ring" type="sphere" size="0.058" mass="0.50"/>
         <body name="right_shoulder_pitch_link" pos="0.037 0 0">
-          <joint name="right_shoulder_pitch" axis="0 1 0" range="-1.75 1.7"/>
+          <joint name="right_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7"/>
           <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42"/>
           <body name="right_upper_roll_link" pos="0.046 0 0">
-            <joint name="right_upper_roll" axis="1 0 0" range="-2.4 2.4"/>
+            <joint name="right_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4"/>
             <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14"/>
             <body name="right_elbow_pitch_link" pos="0.233 0 0">
-              <joint name="right_elbow_pitch" axis="0 1 0" range="0.04 2.58"/>
+              <joint name="right_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58"/>
               <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27"/>
               <body name="right_forearm_roll_link" pos="0.035 0 0">
-                <joint name="right_forearm_roll" axis="1 0 0" range="-2.45 2.45"/>
+                <joint name="right_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45"/>
                 <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68"/>
                 <body name="right_wrist_pitch_link" pos="0.183 0 0">
-                  <joint name="right_wrist_pitch" axis="0 1 0" range="-2.05 1.75"/>
+                  <joint name="right_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75"/>
                   <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18"/>
                   <body name="right_wrist_yaw_link" pos="0.040 0 0">
-                    <joint name="right_wrist_yaw" axis="0 0 1" range="-2.35 2.35"/>
+                    <joint name="right_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35"/>
                     <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13"/>
                     <body name="right_hand" pos="0.039 0 0">
                       <geom name="right_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="right_blue"/>
                       <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="graphite"/>
+                      <!-- The thenar, hypothenar and heel pads leave a shallow palm concavity. -->
+                      <geom name="right_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="right_blue"/>
+                      <geom name="right_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="graphite"/>
+                      <geom name="right_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="right_blue"/>
                       <site name="right_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0"/>
                       <body name="right_thumb_1_link" pos="0.032 -0.0500 0.011" euler="0 -0.39 -0.2200">
                         <joint name="right_thumb_1" class="digit"/>
@@ -240,23 +251,14 @@
       <geom name="ball_2_geom" class="sand_ball" material="mint_ball"/>
     </body>
   </worldbody>
-  <!-- The controller activates a soft grasp only after hand/ball contact. -->
-  <equality>
-    <connect name="left_grasp_0" body1="left_hand" body2="ball_0" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-    <connect name="left_grasp_1" body1="left_hand" body2="ball_1" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-    <connect name="left_grasp_2" body1="left_hand" body2="ball_2" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-    <connect name="right_grasp_0" body1="right_hand" body2="ball_0" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-    <connect name="right_grasp_1" body1="right_hand" body2="ball_1" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-    <connect name="right_grasp_2" body1="right_hand" body2="ball_2" anchor="0.070 0 0.051" active="false" solref="0.008 1.1" solimp="0.93 0.99 0.001"/>
-  </equality>
   <actuator>
-    <motor name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-180 180"/>
-    <motor name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-180 180"/>
-    <motor name="left_upper_roll_motor" joint="left_upper_roll" ctrlrange="-135 135"/>
-    <motor name="left_elbow_pitch_motor" joint="left_elbow_pitch" ctrlrange="-140 140"/>
-    <motor name="left_forearm_roll_motor" joint="left_forearm_roll" ctrlrange="-85 85"/>
-    <motor name="left_wrist_pitch_motor" joint="left_wrist_pitch" ctrlrange="-75 75"/>
-    <motor name="left_wrist_yaw_motor" joint="left_wrist_yaw" ctrlrange="-70 70"/>
+    <general class="qdd" name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138"/>
+    <general class="qdd" name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110"/>
+    <general class="qdd" name="left_upper_roll_motor" joint="left_upper_roll" ctrlrange="-68 68" forcerange="-68 68"/>
+    <general class="qdd" name="left_elbow_pitch_motor" joint="left_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75"/>
+    <general class="qdd" name="left_forearm_roll_motor" joint="left_forearm_roll" ctrlrange="-27 27" forcerange="-27 27"/>
+    <general class="qdd" name="left_wrist_pitch_motor" joint="left_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25"/>
+    <general class="qdd" name="left_wrist_yaw_motor" joint="left_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17"/>
     <position name="left_thumb_1_servo" class="digit" joint="left_thumb_1"/>
     <position name="left_thumb_2_servo" class="digit" joint="left_thumb_2"/>
     <position name="left_index_1_servo" class="digit" joint="left_index_1"/>
@@ -271,13 +273,13 @@
     <position name="left_little_1_servo" class="digit" joint="left_little_1"/>
     <position name="left_little_2_servo" class="digit" joint="left_little_2"/>
     <position name="left_little_3_servo" class="digit" joint="left_little_3"/>
-    <motor name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" ctrlrange="-180 180"/>
-    <motor name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" ctrlrange="-180 180"/>
-    <motor name="right_upper_roll_motor" joint="right_upper_roll" ctrlrange="-135 135"/>
-    <motor name="right_elbow_pitch_motor" joint="right_elbow_pitch" ctrlrange="-140 140"/>
-    <motor name="right_forearm_roll_motor" joint="right_forearm_roll" ctrlrange="-85 85"/>
-    <motor name="right_wrist_pitch_motor" joint="right_wrist_pitch" ctrlrange="-75 75"/>
-    <motor name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-70 70"/>
+    <general class="qdd" name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138"/>
+    <general class="qdd" name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110"/>
+    <general class="qdd" name="right_upper_roll_motor" joint="right_upper_roll" ctrlrange="-68 68" forcerange="-68 68"/>
+    <general class="qdd" name="right_elbow_pitch_motor" joint="right_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75"/>
+    <general class="qdd" name="right_forearm_roll_motor" joint="right_forearm_roll" ctrlrange="-27 27" forcerange="-27 27"/>
+    <general class="qdd" name="right_wrist_pitch_motor" joint="right_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25"/>
+    <general class="qdd" name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17"/>
     <position name="right_thumb_1_servo" class="digit" joint="right_thumb_1"/>
     <position name="right_thumb_2_servo" class="digit" joint="right_thumb_2"/>
     <position name="right_index_1_servo" class="digit" joint="right_index_1"/>
