@@ -4,6 +4,7 @@ import argparse
 from contextlib import ExitStack, closing
 from datetime import datetime
 import json
+from math import log
 from functools import partial
 from pathlib import Path
 
@@ -86,10 +87,13 @@ class FixedSeedEvalCallback(EvalCallback):
 
         mean_catches = sum(info["catches"] for info in self.episodes) / len(self.episodes)
         drop_rate = sum(info["dropped"] for info in self.episodes) / len(self.episodes)
-        catch_key = (mean_catches, -drop_rate, self.last_mean_reward)
+        mean_qualified = sum(info["catches_above_target"] for info in self.episodes) / len(self.episodes)
+        ranked_catches = mean_qualified if self.phase == 1 else mean_catches
+        catch_key = (ranked_catches, -drop_rate, self.last_mean_reward)
         print(
             f"Eval {self.num_timesteps}: mean catches {mean_catches:.2f}, "
-            f"drop rate {drop_rate:.0%}, mean reward {self.last_mean_reward:.3f}"
+            f"qualified {mean_qualified:.2f}, drop rate {drop_rate:.0%}, "
+            f"mean reward {self.last_mean_reward:.3f}"
         )
         if self.best_catch_key is None or catch_key > self.best_catch_key:
             self.model.save(self.output_dir / "best_model.zip")
@@ -99,6 +103,7 @@ class FixedSeedEvalCallback(EvalCallback):
                 json.dumps({
                     "timesteps": self.num_timesteps,
                     "mean_catches": mean_catches,
+                    "mean_qualified_catches": mean_qualified,
                     "drop_rate": drop_rate,
                     "mean_reward": self.last_mean_reward,
                 }, indent=2) + "\n",
@@ -185,11 +190,20 @@ def main(argv: list[str] | None = None) -> None:
             "seed": args.seed, "n_steps": args.n_steps, "batch_size": args.batch_size,
             "device": "cpu", "verbose": 1,
         }
+        if args.phase == 1:
+            model_args["learning_rate"] = 3e-5
         if args.resume_from:
             model = PPO.load(args.resume_from, env=train_env, **model_args)
             print(f"Resuming from {args.resume_from} at {model.num_timesteps} transitions")
         else:
+            if args.phase == 1:
+                # PPO operates in metres. Begin with small exploration around the prior.
+                model_args["policy_kwargs"] = {"log_std_init": log(0.005)}
             model = PPO("MlpPolicy", train_env, **model_args)
+            if args.phase == 1:
+                with torch.no_grad():
+                    model.policy.action_net.weight.zero_()
+                    model.policy.action_net.bias.zero_()
         model.learn(
             total_timesteps=args.total_timesteps,
             reset_num_timesteps=args.resume_from is None,

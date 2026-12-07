@@ -4,12 +4,11 @@ import gymnasium as gym
 import mujoco
 import numpy as np
 
-from src.envs.juggling_env import ACTION_MAX_OFFSET, ACTION_MIN_OFFSET, ENV_ID
+from src.envs.juggling_env import ENV_ID
 
 
 def check_scripted_catch():
-    action = np.tile(2 * (-ACTION_MIN_OFFSET) / (ACTION_MAX_OFFSET - ACTION_MIN_OFFSET) - 1,
-                     2).astype(np.float32)
+    action = np.zeros(3, dtype=np.float32)
     with gym.make(ENV_ID, phase=1) as wrapped:
         env = wrapped.unwrapped
         wrapped.reset(seed=100)

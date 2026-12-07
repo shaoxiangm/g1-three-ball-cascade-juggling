@@ -20,7 +20,8 @@ def check_phase(phase: int) -> None:
         same_obs, same_info = wrapped.reset(seed=100)
         np.testing.assert_array_equal(obs, same_obs)
         assert info == same_info
-        assert obs.shape == (48,) and wrapped.action_space.shape == (6,)
+        action_dim = 3 if phase == 1 else 6
+        assert obs.shape == (48,) and wrapped.action_space.shape == (action_dim,)
         assert wrapped.observation_space.contains(obs)
         assert np.isclose(env.dt * env.frame_skip * EPISODE_STEPS, 10.0)
         assert env.model.nu == 28 and len(env.ball_geom_ids) == 3
@@ -43,7 +44,7 @@ def check_phase(phase: int) -> None:
 
         rng = np.random.default_rng(100)
         for _ in range(40):
-            action = rng.uniform(-1.0, 1.0, size=6).astype(np.float32)
+            action = rng.uniform(wrapped.action_space.low, wrapped.action_space.high).astype(np.float32)
             obs, reward, terminated, truncated, info = wrapped.step(action)
             assert wrapped.observation_space.contains(obs) and np.all(np.isfinite(obs))
             assert np.isfinite(reward) and np.all(env.data.warning.number == 0)
