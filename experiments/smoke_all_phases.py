@@ -7,7 +7,7 @@ from stable_baselines3.common.env_checker import check_env
 
 from experiments.smoke_phase1 import check_restitution, check_scripted_catch
 from src.envs.juggling_env import (
-    ACTION_MAX_OFFSET, ACTION_MIN_OFFSET, ENV_ID, EPISODE_STEPS, PHASES,
+    ACTION_MAX_OFFSET, ACTION_MIN_OFFSET, ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z,
 )
 from src.eval import EVAL_SEEDS, _passed, _summary
 
@@ -20,7 +20,7 @@ def check_phase(phase: int) -> None:
         same_obs, same_info = wrapped.reset(seed=100)
         np.testing.assert_array_equal(obs, same_obs)
         assert info == same_info
-        assert obs.shape == (46,) and wrapped.action_space.shape == (6,)
+        assert obs.shape == (48,) and wrapped.action_space.shape == (6,)
         assert wrapped.observation_space.contains(obs)
         assert np.isclose(env.dt * env.frame_skip * EPISODE_STEPS, 10.0)
         assert env.model.nu == 28 and len(env.ball_geom_ids) == 3
@@ -31,13 +31,15 @@ def check_phase(phase: int) -> None:
         expected_mask = phase != 3
         assert np.all(env.model.geom_contype[env.ball_geom_ids[1:]] == int(not expected_mask))
         if expected_mask:
-            np.testing.assert_array_equal(obs[-12:], np.zeros(12))
+            np.testing.assert_array_equal(obs[34:46], np.zeros(12))
+            np.testing.assert_array_equal(obs[-2:], np.zeros(2))
             parked = np.array(env.ball_positions[1:])
             left_bottom = env.home_cups[0]
             assert np.max(np.abs(obs[28:30] - left_bottom[:2])) <= 0.009001
         else:
             assert obs[36] < obs[42]  # staggered initial height
             assert obs[39] < obs[45]  # staggered vertical velocity
+            assert np.any(obs[-2:] != 0.0)
 
         rng = np.random.default_rng(100)
         for _ in range(40):
@@ -48,7 +50,7 @@ def check_phase(phase: int) -> None:
             if phase == 1:
                 np.testing.assert_array_equal(info["target_xyz_m"][1], env.home_cups[1])
             if expected_mask:
-                np.testing.assert_array_equal(obs[-12:], np.zeros(12))
+                np.testing.assert_array_equal(obs[34:46], np.zeros(12))
                 np.testing.assert_allclose(env.ball_positions[1:], parked, atol=1e-6)
             if terminated or truncated:
                 break
@@ -104,7 +106,7 @@ def check_ball_collision() -> None:
 
 def check_acceptance_thresholds() -> None:
     row = dict(
-        dropped=False, peak_sum_m=0.65, peak_count=1,
+        dropped=False, peak_sum_m=PHASE1_EVAL_APEX_Z, peak_count=1,
         landing_error_sum_m=0.05, landing_count=1,
         throws=10, cross_catches=9, longest_catch_streak=5,
         catch_hold_steps=3, cascade_steps=400, air_collision_steps=0,

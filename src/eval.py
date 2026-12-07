@@ -113,7 +113,11 @@ def evaluate(
         if model is not None:
             if (model.observation_space.shape != env.observation_space.shape
                     or model.action_space.shape != env.action_space.shape):
-                raise ValueError("checkpoint spaces do not match the R001 curriculum (46 obs, 6 actions)")
+                raise ValueError(
+                    f"Checkpoint spaces {model.observation_space.shape}/{model.action_space.shape} "
+                    f"do not match this environment "
+                    f"{env.observation_space.shape}/{env.action_space.shape}."
+                )
             normalizer = VecNormalize.load(stats_path, vector)
             normalizer.training = False
             normalizer.norm_reward = False

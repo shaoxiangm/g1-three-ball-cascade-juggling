@@ -12,8 +12,10 @@ import numpy as np
 from gymnasium import spaces
 
 if __package__ == "src.envs":
+    from ..controllers.cascade_controller import predict_landing
     from ..controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 else:
+    from controllers.cascade_controller import predict_landing
     from controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 
 
@@ -23,6 +25,8 @@ EPISODE_STEPS = 500
 FRAME_SKIP = 10
 APEX_TARGET_M = 0.60
 Z_BASE = 0.922
+LANDING_TARGET_RADIUS_M = 0.15
+LANDING_BOUND_PENALTY = 0.1
 PHASE1_VALID_FLIGHT_Z = Z_BASE + 0.25
 PHASE1_EVAL_APEX_Z = Z_BASE + 0.28
 PHASE1_APEX_CAP_DZ = 0.42
@@ -49,7 +53,7 @@ class BallFlight:
 
 
 class JugglingEnv(gym.Env):
-    """Use the same 46 observations and six normalized targets at every phase."""
+    """Use 48 observations and six normalized targets at every phase."""
 
     metadata = {"render_modes": ["human"], "render_fps": 30}
 
@@ -104,7 +108,7 @@ class JugglingEnv(gym.Env):
         self.contact_force = np.zeros(6)
         self.action_space = spaces.Box(-1.0, 1.0, shape=(6,), dtype=np.float32)
         self.observation_space = spaces.Box(
-            -np.inf, np.inf, shape=(2 * len(self.arm_qpos) + 18,), dtype=np.float32
+            -np.inf, np.inf, shape=(2 * len(self.arm_qpos) + 18 + 2,), dtype=np.float32
         )
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
@@ -157,6 +161,7 @@ class JugglingEnv(gym.Env):
         self.continuous_time = 0.0
         self.episode_done = False
         self.support_times = [None, None]
+        self.ball_support: list[int | None] = [None] * self.active_ball_count
         self.last_render_time = -np.inf
         self.render_deadline = None
         if self.render_mode == "human":
@@ -174,7 +179,20 @@ class JugglingEnv(gym.Env):
         if self.phase == 1:
             targets[1] = self.home_cups[1]
 
-        event_reward = shaping = collision_cost = effort_cost = 0.0
+        target_clipped = False
+        if self.active_ball_count == 1 and self.ball_velocities[0][2] < 0.0:
+            preview = self._landing_preview()
+            if preview is not None:
+                _, landing_xy = preview
+                receiver = 0 if self.phase == 1 else 1 - self.flights[0].source
+                target_xy = targets[receiver, :2]
+                bounded_xy = np.clip(target_xy, landing_xy - LANDING_TARGET_RADIUS_M,
+                                     landing_xy + LANDING_TARGET_RADIUS_M)
+                target_clipped = bool(np.any(bounded_xy != target_xy))
+                targets[receiver, :2] = bounded_xy
+
+        event_reward = -LANDING_BOUND_PENALTY if target_clipped else 0.0
+        shaping = collision_cost = effort_cost = 0.0
         air_collision = False
         for _ in range(self.frame_skip):
             torque = self._control(targets)
@@ -182,6 +200,7 @@ class JugglingEnv(gym.Env):
             mujoco.mj_forward(self.model, self.data)
 
             support, dropped, collided, unwanted_force = self._contacts()
+            self.ball_support = support
             self.dropped |= dropped
             if self.phase == 1 and dropped:
                 self.catch_streak = 0
@@ -227,6 +246,7 @@ class JugglingEnv(gym.Env):
         reward = event_reward + shaping / self.frame_skip
         info = self._info()
         info["target_xyz_m"] = targets.copy()
+        info["landing_target_clipped"] = target_clipped
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
         info["torque_cost"] = effort_cost / self.frame_skip
         self.episode_done = self.dropped or truncated
@@ -506,14 +526,31 @@ class JugglingEnv(gym.Env):
             self.cascade_steps = self.cascade_steps + 1 if active_cascade else 0
             self.longest_cascade_steps = max(self.longest_cascade_steps, self.cascade_steps)
 
+    def _landing_preview(self) -> tuple[int, np.ndarray] | None:
+        best = None
+        earliest = np.inf
+        for i, flight in enumerate(self.flights):
+            if flight.source is None or self.ball_support[i] is not None or i in self.dropped_balls:
+                continue
+            prediction = predict_landing(self.ball_positions[i], self.ball_velocities[i],
+                                         Z_BASE, self.gravity)
+            if prediction is not None:
+                landing, remaining = prediction
+                if remaining < earliest:
+                    best = (i, landing[:2])
+                    earliest = remaining
+        return best
+
     def _observation(self) -> np.ndarray:
         ball_state = np.zeros((3, 6), dtype=np.float32)
         for i in range(self.active_ball_count):
             ball_state[i, :3] = self.ball_positions[i]
             ball_state[i, 3:] = self.ball_velocities[i]
-        return np.concatenate(
-            (self.data.qpos[self.arm_qpos], self.data.qvel[self.arm_dofs], ball_state.ravel())
-        ).astype(np.float32)
+        preview = self._landing_preview()
+        landing_xy = np.zeros(2) if preview is None else preview[1]
+        return np.concatenate((
+            self.data.qpos[self.arm_qpos], self.data.qvel[self.arm_dofs], ball_state.ravel(), landing_xy
+        )).astype(np.float32)
 
     def _info(self) -> dict:
         return {
