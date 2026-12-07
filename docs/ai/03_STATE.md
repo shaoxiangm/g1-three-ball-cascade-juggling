@@ -1,24 +1,25 @@
 # 03 当前状态
 
 - 最后更新：2026-12-07（Asia/Singapore）
-- 当前轮次：R004
-- R003 基线：`66aee9d`
-- R004 验证代码：`96040a8`
+- 当前轮次：R004 · Unitree G1 移植
+- R004 工业臂基线：`57776b1`
+- G1 验证代码：`bfd5873`
 
 ## 完成情况
 
-- 工业外观和暗调场景已接入。xArm7 网格来自 MuJoCo Menagerie，左右 Ability Hand 网格来自 PSYONIC 官方仓库。40 个网格实例关闭碰撞，手部使用透明原始几何体承托球，演示模型等式约束数为 0。
-- 初始逆运动学和运行控制使用左右镜像的肘部姿态偏置。左、右肘向外位置均值较 R003 分别增加 4.3 cm、3.3 cm。肘部在部分相位仍处于肩线内侧。
-- [已验证] 15 秒无界面及原速窗口均接回 48 次，无掉球、无空中球间碰撞。46 次完整飞行有 45 次峰值在离手掌心上方 0.38–0.45 m，整体均值 0.412 m，最大值 0.550 m。
-- R001 课程回归通过。
+- **G1 上半身、三阶段训练与原生渲染 · Completed**。演示和 Gymnasium 环境共同加载 `src/assets/juggler.xml`，共用 G1 六自由度任务空间逆运动学、肘部姿态参考和三指阻抗。
+- 骨盆固定于 0.85 m，腰部固定，场景含双臂及三指手共 28 个关节驱动。视觉网格关闭碰撞，手部使用透明原始碰撞体，演示场景的等式约束数为 0。
+- [已验证] G1 纯物理演示运行 10 s，接回 34 次，无掉球、空中碰撞或节拍偏差。三阶段观测/动作保持 46/6 维，Phase 1–2 备用球停放。
+- [已验证] PPO 64 步短跑保存并重新加载最佳检查点及同目录观测归一化统计。Phase 3 单局原生录屏评估自动退出。零动作基线和短跑检查点都未达到 Phase 3 策略通过阈值。
+- 十种子正式评估使用 `--episodes 10`。三局为 CLI 默认值。
 
 ## 复跑
 
 ```powershell
-python scripts/fetch_menagerie_assets.py
-python -m experiments.demo_juggling
-python -m experiments.demo_juggling --headless --seconds 15 --verify-cascade
-python -m experiments.demo_juggling --seconds 15 --verify-cascade
+python scripts/fetch_g1_assets.py
+python -m experiments.demo_juggling --headless --seconds 10 --verify-cascade
+python -m experiments.smoke_all_phases
+python -m src.eval --phase 3 --render --episodes 1
 ```
 
-[资产来源与许可](../../src/assets/menagerie/README.md) · [R004 报告](rounds/R004_report.md)
+[共享 G1 运动学](../../src/controllers/g1_kinematics.py) · [R004 报告](rounds/R004_report.md)
