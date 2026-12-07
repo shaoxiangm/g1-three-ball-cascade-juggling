@@ -1,7 +1,7 @@
 # 03 当前状态
 
 - 最后更新：2026-12-08（Asia/Singapore）
-- 当前轮次：R016 · Phase 3 纯物理基线修复
+- 当前轮次：R017 · Phase 3 强化学习最终复验
 
 ## 当前系统
 
@@ -14,13 +14,13 @@
 - **Phase 1 策略 PASS。** R010 的 45 万步最佳检查点掉球率 0%，最长连续达标接回 10 次，平均落点误差 0.0072 m，平均相对峰值 0.377 m。[R010 报告](rounds/R010_report.md)
 - **Phase 2 策略 PASS。** R014 的新增 75 万步最佳检查点掉球率 0%，交替接回率 89.8%，最长连续达标接回 9 次，平均落点误差 0.0217 m，平均相对峰值 0.651 m。课程迁移使用 `results/g1_ppo_r014_phase2_final/best_model.zip` 及同目录 `vec_normalize.pkl`。[R014 报告](rounds/R014_report.md)
 - **Phase 3 纯物理基线 PASS。** R016 固定十种子空中碰撞 0/10，最长无碰撞级联 449 步，十局均超过 50 步。九局跑满 500 步，种子 109 在连续级联 75 步后于第 128 步掉球。整组掉球率 10%。[R016 报告](rounds/R016_report.md)
-- **Phase 3 学习策略未通过。** R015 的最佳与最终模型在当时环境中掉球率均为 100%，最长无碰撞级联 0 步。R016 仅验证零残差先验，未运行 PPO。[R015 报告](rounds/R015_report.md)
+- **Phase 3 学习策略 FAIL。** R017 从 R014 最佳模型新增 3,000,000 步。新增 1,600,000 步的最佳模型独立复验为 0/10 局跑满 500 步、8/10 局掉球、2/10 局空中碰撞，最长无碰撞级联 0 步。[R017 报告](rounds/R017_report.md)
 
 ## 复跑
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m experiments.smoke_all_phases
-& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --baseline zero --episodes 10
+& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --model-path results/g1_ppo_r017_phase3_final/best_model.zip --episodes 10
 ```
 
 [历史实验与验收规范](04_EXPERIMENTS.md) · [R016 十种子评估表](../../results/g1_r016_phase3_baseline/evaluation.md)
