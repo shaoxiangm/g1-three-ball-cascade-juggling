@@ -38,10 +38,8 @@ def run(
     with context as viewer:
         if viewer is not None:
             with viewer.lock():
-                viewer.cam.lookat[:] = [0.22, 0.0, 0.78]
-                viewer.cam.distance = 2.14
-                viewer.cam.azimuth = 135.0
-                viewer.cam.elevation = -15.0
+                viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
+                viewer.cam.fixedcamid = controller.model.camera("obs_front").id
                 viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = False
             viewer.sync(state_only=True)
         steps = frames = 0
@@ -93,9 +91,9 @@ def run(
                 if now >= next_overlay:
                     viewer.set_texts((
                         None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
-                        "BALLS\nCATCHES\nCONTINUOUS\nP / R",
-                        f"{controller.active_balls}\n{controller.catches}\n"
-                        f"{controller.continuous_time:.2f} s\nPause / reset",
+                        "BALLS | CATCHES | CONTINUOUS",
+                        f"{controller.active_balls} | {controller.catches} | "
+                        f"{controller.continuous_time:.2f} s",
                     ))
                     next_overlay = now + 0.10
                 viewer.sync(state_only=True)
@@ -141,6 +139,12 @@ def main(argv: list[str] | None = None) -> None:
             f"Flight target={FLIGHT_TIME:.3f} s, "
             f"measured={controller.flight_min:.3f}–{controller.flight_max:.3f} s "
             f"over {controller.flight_count} complete throws; beat={BEAT:.3f} s.",
+            flush=True,
+        )
+    if controller.apex_rises:
+        print(
+            f"Apex above release palm: {min(controller.apex_rises):.3f}–"
+            f"{max(controller.apex_rises):.3f} m; mean={np.mean(controller.apex_rises):.3f} m.",
             flush=True,
         )
     if not args.verify_cascade:

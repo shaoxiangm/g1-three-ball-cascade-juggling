@@ -1,298 +1,364 @@
 <mujoco model="humanoid_cascade">
-  <compiler angle="radian" autolimits="true"/>
-  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" iterations="60"/>
-  <statistic center="0.28 0 0.80" extent="1.30"/>
+  <compiler angle="radian" autolimits="true" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" iterations="60" />
+  <statistic center="0.28 0 0.80" extent="1.30" />
   <visual>
-    <quality shadowsize="2048" offsamples="4"/>
-    <map znear="0.025" zfar="45" shadowclip="2.8"/>
-    <headlight ambient="0.32 0.34 0.38" diffuse="0.38 0.39 0.41" specular="0.12 0.12 0.12"/>
-    <global azimuth="130" elevation="-17" offwidth="1440" offheight="900"/>
+    <quality shadowsize="2048" offsamples="4" />
+    <map znear="0.025" zfar="45" shadowclip="2.8" />
+    <headlight ambient="0.34 0.36 0.40" diffuse="0.27 0.27 0.30" specular="0.05 0.05 0.05" />
+    <global azimuth="130" elevation="-17" offwidth="1440" offheight="900" />
   </visual>
   <asset>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.29 0.52 0.82" rgb2="0.85 0.94 1" width="512" height="3072"/>
-    <texture name="floor_tiles" type="2d" builtin="checker" rgb1="0.27 0.44 0.69" rgb2="0.78 0.86 0.96" width="512" height="512"/>
-    <material name="tile" texture="floor_tiles" texuniform="true" texrepeat="5 5" reflectance="0.10" shininess="0.30"/>
-    <material name="ceramic" rgba="0.94 0.96 0.99 1" shininess="0.66" specular="0.43"/>
-    <material name="graphite" rgba="0.075 0.097 0.13 1" shininess="0.35"/>
-    <material name="left_orange" rgba="1 0.38 0.08 1" shininess="0.44"/>
-    <material name="right_blue" rgba="0.12 0.45 0.93 1" shininess="0.44"/>
-    <material name="coral_ball" rgba="0.97 0.12 0.25 1" shininess="0.44"/>
-    <material name="lemon_ball" rgba="1 0.82 0.08 1" shininess="0.44"/>
-    <material name="mint_ball" rgba="0.08 0.83 0.62 1" shininess="0.44"/>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.090 0.125 0.180" rgb2="0.29 0.35 0.44" width="512" height="3072" />
+    <texture name="floor_tiles" type="2d" builtin="checker" rgb1="0.15 0.22 0.30" rgb2="0.21 0.30 0.40" width="512" height="512" />
+    <material name="tile" texture="floor_tiles" texuniform="true" texrepeat="5 5" reflectance="0.05" shininess="0.22" specular="0.1" />
+    <material name="ceramic" rgba="0.94 0.96 0.99 1" shininess="0.66" specular="0.43" />
+    <material name="graphite" rgba="0.075 0.097 0.13 1" shininess="0.20" specular="0.10" />
+    <material name="left_orange" rgba="1 0.38 0.08 1" shininess="0.44" />
+    <material name="right_blue" rgba="0.12 0.45 0.93 1" shininess="0.44" />
+    <material name="coral_ball" rgba="0.97 0.12 0.25 1" shininess="0.44" />
+    <material name="lemon_ball" rgba="1 0.82 0.08 1" shininess="0.44" />
+    <material name="mint_ball" rgba="0.08 0.83 0.62 1" shininess="0.44" />
+    <mesh name="link1" file="menagerie/ufactory_xarm7/assets/link1.stl" scale="0.83 0.83 0.54" />
+    <mesh name="link3" file="menagerie/ufactory_xarm7/assets/link3.stl" scale="0.38 0.69 0.52" />
+    <mesh name="link2" file="menagerie/ufactory_xarm7/assets/link2.stl" scale="0.96 1.06 0.76" />
+    <mesh name="link4" file="menagerie/ufactory_xarm7/assets/link4.stl" scale="0.76 0.49 0.73" />
+    <mesh name="link5" file="menagerie/ufactory_xarm7/assets/link5.stl" scale="0.88 0.84 0.87" />
+    <mesh name="link6" file="menagerie/ufactory_xarm7/assets/link6.stl" scale="0.51 0.78 0.69" />
+    <mesh name="link7" file="menagerie/ufactory_xarm7/assets/link7.stl" scale="0.83 0.79 0.84" />
+    <mesh name="link_base" file="menagerie/ufactory_xarm7/assets/link_base.stl" scale="0.75 0.73 0.53" />
+    <mesh name="left_real_palm" file="menagerie/psyonic_ability_hand/models/FB_palm_ref.STL" scale="1.04 0.70 0.94" />
+    <mesh name="right_real_palm" file="menagerie/psyonic_ability_hand/models/FB_palm_ref_MIR.STL" scale="1.04 0.70 0.94" />
+    <mesh name="wrist_adapter" file="menagerie/psyonic_ability_hand/models/wristmesh.STL" scale="1.34 1.33 1.65" />
+    <mesh name="finger_proximal" file="menagerie/psyonic_ability_hand/models/idx-F1.STL" scale="0.63 0.80 0.98" />
+    <mesh name="finger_distal" file="menagerie/psyonic_ability_hand/models/idx-F2-Lg.STL" scale="0.91 0.77 1.00" />
+    <mesh name="right_pinky_distal" file="menagerie/psyonic_ability_hand/models/idx-F2.STL" scale="0.84 0.72 0.91" />
+    <mesh name="left_thumb_in" file="menagerie/psyonic_ability_hand/models/thumb-F1.STL" scale="0.93 0.91 0.76" />
+    <mesh name="left_thumb_out" file="menagerie/psyonic_ability_hand/models/thumb-F2-left.STL" scale="0.42 0.52 0.51" />
+    <mesh name="right_thumb_in" file="menagerie/psyonic_ability_hand/models/thumb-F1-MIR.STL" scale="0.93 0.91 0.76" />
+    <mesh name="right_thumb_out" file="menagerie/psyonic_ability_hand/models/thumb-F2-right.STL" scale="0.42 0.52 0.51" />
   </asset>
   <default>
-    <joint damping="0.90" armature="0.021"/>
+    <joint damping="0.90" armature="0.021" />
     <default class="qdd">
-      <general dyntype="filterexact" dynprm="0.003" gainprm="1" gaintype="fixed" biastype="none"/>
+      <general dyntype="filterexact" dynprm="0.003" gainprm="1" gaintype="fixed" biastype="none" />
     </default>
-    <default class="shell"><geom material="ceramic" contype="4" conaffinity="1"/></default>
-    <default class="joint_ring"><geom material="graphite" contype="4" conaffinity="1"/></default>
+    <default class="shell">
+      <geom material="ceramic" contype="4" conaffinity="1" />
+    </default>
+    <default class="joint_ring">
+      <geom material="graphite" contype="4" conaffinity="1" />
+    </default>
     <default class="skin">
-      <geom contype="2" conaffinity="1" condim="6" priority="2" friction="1.38 0.022 0.007"
-        solref="0.008 1.75" solimp="0.95 0.99 0.001"/>
+      <geom contype="2" conaffinity="1" condim="6" priority="2" friction="1.38 0.022 0.007" solref="0.008 1.75" solimp="0.95 0.99 0.001" />
     </default>
     <default class="digit">
-      <joint damping="0.031" armature="0.00016" axis="0 1 0" range="-0.40 0.30"/>
-      <position kp="2.6" kv="0.078" timeconst="0.005" ctrlrange="-0.35 0.25" forcerange="-0.60 0.60"/>
+      <joint damping="0.031" armature="0.00016" axis="0 1 0" range="-0.40 0.30" />
+      <position kp="2.6" kv="0.078" timeconst="0.005" ctrlrange="-0.35 0.25" forcerange="-0.60 0.60" />
     </default>
     <default class="sand_ball">
-      <geom type="sphere" size="0.033" mass="0.070" contype="1" conaffinity="15"
-        condim="6" priority="2" friction="1.38 0.022 0.007" solref="0.008 1.75" solimp="0.95 0.99 0.001"/>
+      <geom type="sphere" size="0.033" mass="0.070" contype="1" conaffinity="15" condim="6" priority="2" friction="1.38 0.022 0.007" solref="0.008 1.75" solimp="0.95 0.99 0.001" />
+    </default>
+    <default class="industrial_visual">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" group="2" />
     </default>
   </default>
   <worldbody>
-    <light name="key" pos="-1.0 -1.0 3.6" dir="0.32 0.30 -1" directional="true" castshadow="true" diffuse="0.88 0.85 0.79"/>
-    <light name="fill" pos="1.0 1.8 2.5" dir="-0.22 -0.42 -1" directional="true" castshadow="false" diffuse="0.43 0.53 0.69"/>
-    <geom name="floor" class="skin" type="plane" size="6 6 0.08" material="tile" contype="8"/>
+    <body name="studio_camera_mount" euler="0 0 1.57079632679">
+      <camera name="obs_front" pos="0 -1.55 1.35" xyaxes="1 0 0 0 0.35 0.94" fovy="59"/>
+    </body>
+    <light name="key" pos="0.5 -0.65 3.4" dir="-0.15 0.14 -1" directional="true" castshadow="true" diffuse="0.65 0.65 0.67" />
+    <light name="fill" pos="1.0 1.8 2.5" dir="-0.22 -0.42 -1" directional="true" castshadow="false" diffuse="0.26 0.31 0.39" />
+    <geom name="floor" class="skin" type="plane" size="6 6 0.08" material="tile" contype="8" />
     <body name="t_stand">
-      <geom name="base_foot" class="joint_ring" type="box" pos="-0.06 0 0.038" size="0.22 0.31 0.038"/>
-      <geom name="torso_column" class="joint_ring" type="box" pos="-0.09 0 0.56" size="0.087 0.078 0.50"/>
-      <geom name="shoulder_beam" class="joint_ring" type="box" pos="-0.09 0 1.08" size="0.085 0.319 0.054"/>
-      <geom name="beam_shell" class="joint_ring" type="ellipsoid" pos="-0.075 0 1.08" size="0.103 0.345 0.071"/>
+      <geom name="base_foot" class="joint_ring" type="box" pos="-0.06 0 0.038" size="0.22 0.31 0.038" />
+      <geom name="torso_column" class="joint_ring" type="box" pos="-0.09 0 0.56" size="0.087 0.078 0.50" />
+      <geom name="shoulder_beam" class="joint_ring" type="box" pos="-0.09 0 1.08" size="0.085 0.319 0.054" />
+      <geom name="beam_shell" class="joint_ring" type="ellipsoid" pos="-0.075 0 1.08" size="0.103 0.345 0.071" />
       <!-- left arm and independently actuated thumb and fingers -->
       <body name="left_shoulder_yaw_link" pos="0 0.31 1.08">
-        <joint name="left_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8"/>
-        <geom class="joint_ring" type="sphere" size="0.058" mass="0.50"/>
+        <joint name="left_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8" />
+        <geom class="joint_ring" type="sphere" size="0.058" mass="0.50" rgba="0 0 0 0" group="3" />
         <body name="left_shoulder_pitch_link" pos="0.037 0 0">
-          <joint name="left_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7"/>
-          <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42"/>
+          <joint name="left_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7" />
+          <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42" rgba="0 0 0 0" group="3" />
           <body name="left_upper_roll_link" pos="0.046 0 0">
-            <joint name="left_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4"/>
-            <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14"/>
+            <joint name="left_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4" />
+            <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14" rgba="0 0 0 0" group="3" />
             <body name="left_elbow_pitch_link" pos="0.233 0 0">
-              <joint name="left_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58"/>
-              <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27"/>
+              <joint name="left_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58" />
+              <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27" rgba="0 0 0 0" group="3" />
               <body name="left_forearm_roll_link" pos="0.035 0 0">
-                <joint name="left_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45"/>
-                <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68"/>
+                <joint name="left_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45" />
+                <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68" rgba="0 0 0 0" group="3" />
                 <body name="left_wrist_pitch_link" pos="0.183 0 0">
-                  <joint name="left_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75"/>
-                  <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18"/>
+                  <joint name="left_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75" />
+                  <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18" rgba="0 0 0 0" group="3" />
                   <body name="left_wrist_yaw_link" pos="0.040 0 0">
-                    <joint name="left_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35"/>
-                    <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13"/>
+                    <joint name="left_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35" />
+                    <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13" rgba="0 0 0 0" group="3" />
                     <body name="left_hand" pos="0.039 0 0">
-                      <geom name="left_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="left_orange"/>
-                      <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="ceramic"/>
+                      <geom name="left_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="left_orange" rgba="0 0 0 0" group="3" />
+                      <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="ceramic" rgba="0 0 0 0" group="3" />
                       <!-- The thenar, hypothenar and heel pads leave a shallow palm concavity. -->
-                      <geom name="left_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="left_orange"/>
-                      <geom name="left_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="ceramic"/>
-                      <geom name="left_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="left_orange"/>
-                      <site name="left_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0"/>
+                      <geom name="left_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="left_orange" rgba="0 0 0 0" group="3" />
+                      <geom name="left_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="ceramic" rgba="0 0 0 0" group="3" />
+                      <geom name="left_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="left_orange" rgba="0 0 0 0" group="3" />
+                      <site name="left_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0" />
                       <body name="left_thumb_1_link" pos="0.032 0.0500 0.011" euler="0 -0.39 0.2200">
-                        <joint name="left_thumb_1" class="digit"/>
-                        <geom name="left_thumb_1_pad" class="skin" type="capsule" fromto="0 0 0 0.034 0 0" size="0.0110" mass="0.018" material="left_orange"/>
+                        <joint name="left_thumb_1" class="digit" />
+                        <geom name="left_thumb_1_pad" class="skin" type="capsule" fromto="0 0 0 0.034 0 0" size="0.0110" mass="0.018" material="left_orange" rgba="0 0 0 0" group="3" />
                         <body name="left_thumb_2_link" pos="0.034 0 0" euler="0 -0.35 0">
-                          <joint name="left_thumb_2" class="digit"/>
-                          <geom name="left_thumb_2_pad" class="skin" type="capsule" fromto="0 0 0 0.026 0 0" size="0.0097" mass="0.014" material="ceramic"/>
+                          <joint name="left_thumb_2" class="digit" />
+                          <geom name="left_thumb_2_pad" class="skin" type="capsule" fromto="0 0 0 0.026 0 0" size="0.0097" mass="0.014" material="ceramic" rgba="0 0 0 0" group="3" />
+                          <geom class="industrial_visual" mesh="left_thumb_out" pos="0.003 0 0" xyaxes="1 0 0 0 1 0" material="right_blue" />
                         </body>
+                        <geom class="industrial_visual" mesh="left_thumb_in" pos="0.003 0 0" xyaxes="1 0 0 0 1 0" material="graphite" />
                       </body>
                       <body name="left_index_1_link" pos="0.085 0.0350 0.006" euler="0 -0.15 -0.2600">
-                        <joint name="left_index_1" class="digit"/>
-                        <geom name="left_index_1_pad" class="skin" type="capsule" fromto="0 0 0 0.028 0 0" size="0.0100" mass="0.018" material="left_orange"/>
+                        <joint name="left_index_1" class="digit" />
+                        <geom name="left_index_1_pad" class="skin" type="capsule" fromto="0 0 0 0.028 0 0" size="0.0100" mass="0.018" material="left_orange" rgba="0 0 0 0" group="3" />
                         <body name="left_index_2_link" pos="0.028 0 0" euler="0 -0.4 0">
-                          <joint name="left_index_2" class="digit"/>
-                          <geom name="left_index_2_pad" class="skin" type="capsule" fromto="0 0 0 0.021 0 0" size="0.0088" mass="0.014" material="ceramic"/>
+                          <joint name="left_index_2" class="digit" />
+                          <geom name="left_index_2_pad" class="skin" type="capsule" fromto="0 0 0 0.021 0 0" size="0.0088" mass="0.014" material="ceramic" rgba="0 0 0 0" group="3" />
                           <body name="left_index_3_link" pos="0.021 0 0" euler="0 -0.29 0">
-                            <joint name="left_index_3" class="digit"/>
-                            <geom name="left_index_3_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0076" mass="0.010" material="left_orange"/>
+                            <joint name="left_index_3" class="digit" />
+                            <geom name="left_index_3_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0076" mass="0.010" material="left_orange" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="right_blue" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="graphite" />
                       </body>
                       <body name="left_middle_1_link" pos="0.096 0.0120 0.008" euler="0 -0.13 -0.0500">
-                        <joint name="left_middle_1" class="digit"/>
-                        <geom name="left_middle_1_pad" class="skin" type="capsule" fromto="0 0 0 0.032 0 0" size="0.0105" mass="0.018" material="left_orange"/>
+                        <joint name="left_middle_1" class="digit" />
+                        <geom name="left_middle_1_pad" class="skin" type="capsule" fromto="0 0 0 0.032 0 0" size="0.0105" mass="0.018" material="left_orange" rgba="0 0 0 0" group="3" />
                         <body name="left_middle_2_link" pos="0.032 0 0" euler="0 -0.38 0">
-                          <joint name="left_middle_2" class="digit"/>
-                          <geom name="left_middle_2_pad" class="skin" type="capsule" fromto="0 0 0 0.024 0 0" size="0.0092" mass="0.014" material="ceramic"/>
+                          <joint name="left_middle_2" class="digit" />
+                          <geom name="left_middle_2_pad" class="skin" type="capsule" fromto="0 0 0 0.024 0 0" size="0.0092" mass="0.014" material="ceramic" rgba="0 0 0 0" group="3" />
                           <body name="left_middle_3_link" pos="0.024 0 0" euler="0 -0.29 0">
-                            <joint name="left_middle_3" class="digit"/>
-                            <geom name="left_middle_3_pad" class="skin" type="capsule" fromto="0 0 0 0.019 0 0" size="0.0080" mass="0.010" material="left_orange"/>
+                            <joint name="left_middle_3" class="digit" />
+                            <geom name="left_middle_3_pad" class="skin" type="capsule" fromto="0 0 0 0.019 0 0" size="0.0080" mass="0.010" material="left_orange" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="right_blue" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="graphite" />
                       </body>
                       <body name="left_ring_1_link" pos="0.094 -0.0130 0.007" euler="0 -0.15 0.0800">
-                        <joint name="left_ring_1" class="digit"/>
-                        <geom name="left_ring_1_pad" class="skin" type="capsule" fromto="0 0 0 0.03 0 0" size="0.0100" mass="0.018" material="left_orange"/>
+                        <joint name="left_ring_1" class="digit" />
+                        <geom name="left_ring_1_pad" class="skin" type="capsule" fromto="0 0 0 0.03 0 0" size="0.0100" mass="0.018" material="left_orange" rgba="0 0 0 0" group="3" />
                         <body name="left_ring_2_link" pos="0.03 0 0" euler="0 -0.39 0">
-                          <joint name="left_ring_2" class="digit"/>
-                          <geom name="left_ring_2_pad" class="skin" type="capsule" fromto="0 0 0 0.022 0 0" size="0.0088" mass="0.014" material="ceramic"/>
+                          <joint name="left_ring_2" class="digit" />
+                          <geom name="left_ring_2_pad" class="skin" type="capsule" fromto="0 0 0 0.022 0 0" size="0.0088" mass="0.014" material="ceramic" rgba="0 0 0 0" group="3" />
                           <body name="left_ring_3_link" pos="0.022 0 0" euler="0 -0.28 0">
-                            <joint name="left_ring_3" class="digit"/>
-                            <geom name="left_ring_3_pad" class="skin" type="capsule" fromto="0 0 0 0.017 0 0" size="0.0076" mass="0.010" material="left_orange"/>
+                            <joint name="left_ring_3" class="digit" />
+                            <geom name="left_ring_3_pad" class="skin" type="capsule" fromto="0 0 0 0.017 0 0" size="0.0076" mass="0.010" material="left_orange" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="right_blue" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="graphite" />
                       </body>
                       <body name="left_little_1_link" pos="0.082 -0.0360 0.005" euler="0 -0.2 0.2400">
-                        <joint name="left_little_1" class="digit"/>
-                        <geom name="left_little_1_pad" class="skin" type="capsule" fromto="0 0 0 0.023 0 0" size="0.0085" mass="0.018" material="left_orange"/>
+                        <joint name="left_little_1" class="digit" />
+                        <geom name="left_little_1_pad" class="skin" type="capsule" fromto="0 0 0 0.023 0 0" size="0.0085" mass="0.018" material="left_orange" rgba="0 0 0 0" group="3" />
                         <body name="left_little_2_link" pos="0.023 0 0" euler="0 -0.4 0">
-                          <joint name="left_little_2" class="digit"/>
-                          <geom name="left_little_2_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0075" mass="0.014" material="ceramic"/>
+                          <joint name="left_little_2" class="digit" />
+                          <geom name="left_little_2_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0075" mass="0.014" material="ceramic" rgba="0 0 0 0" group="3" />
                           <body name="left_little_3_link" pos="0.018 0 0" euler="0 -0.3 0">
-                            <joint name="left_little_3" class="digit"/>
-                            <geom name="left_little_3_pad" class="skin" type="capsule" fromto="0 0 0 0.014 0 0" size="0.0065" mass="0.010" material="left_orange"/>
+                            <joint name="left_little_3" class="digit" />
+                            <geom name="left_little_3_pad" class="skin" type="capsule" fromto="0 0 0 0.014 0 0" size="0.0065" mass="0.010" material="left_orange" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="right_blue" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="graphite" />
                       </body>
+                      <geom class="industrial_visual" mesh="left_real_palm" pos="0.031 -0.022 -0.005" xyaxes="0 1 0 0 0 -1" material="right_blue" />
+                      <geom class="industrial_visual" mesh="wrist_adapter" pos="0.002 0 0" xyaxes="0 0 1 0 1 0" material="graphite" />
                     </body>
+                    <geom class="industrial_visual" mesh="link7" pos="0.011 0.006 0" xyaxes="0 0 1 0 1 0" material="ceramic" />
                   </body>
+                  <geom class="industrial_visual" mesh="link6" pos="0.010 -0.009 -0.006" xyaxes="1 0 0 0 1 0" material="graphite" />
                 </body>
+                <geom class="industrial_visual" mesh="link5" pos="0.031 0 -0.016" xyaxes="0 0 1 0 1 0" material="ceramic" />
               </body>
+              <geom class="industrial_visual" mesh="link4" pos="0.035 0 -0.013" xyaxes="0 1 0 -1 0 0" material="graphite" />
             </body>
+            <geom class="industrial_visual" mesh="link2" pos="0.047 0 -0.022" xyaxes="0 1 0 -1 0 0" material="ceramic" />
           </body>
+          <geom class="industrial_visual" mesh="link3" pos="0.012 0 0.020" xyaxes="1 0 0 0 1 0" material="ceramic" />
         </body>
+        <geom class="industrial_visual" mesh="link1" pos="-0.022 0 0" xyaxes="0 0 1 0 1 0" material="graphite" />
       </body>
       <!-- right arm and independently actuated thumb and fingers -->
       <body name="right_shoulder_yaw_link" pos="0 -0.31 1.08">
-        <joint name="right_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8"/>
-        <geom class="joint_ring" type="sphere" size="0.058" mass="0.50"/>
+        <joint name="right_shoulder_yaw" damping="1.10" armature="0.031" axis="0 0 1" range="-1.8 1.8" />
+        <geom class="joint_ring" type="sphere" size="0.058" mass="0.50" rgba="0 0 0 0" group="3" />
         <body name="right_shoulder_pitch_link" pos="0.037 0 0">
-          <joint name="right_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7"/>
-          <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42"/>
+          <joint name="right_shoulder_pitch" damping="1.20" armature="0.030" axis="0 1 0" range="-1.75 1.7" />
+          <geom class="joint_ring" type="cylinder" size="0.052 0.052" euler="1.571 0 0" mass="0.42" rgba="0 0 0 0" group="3" />
           <body name="right_upper_roll_link" pos="0.046 0 0">
-            <joint name="right_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4"/>
-            <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14"/>
+            <joint name="right_upper_roll" damping="0.72" armature="0.018" axis="1 0 0" range="-2.4 2.4" />
+            <geom class="shell" type="ellipsoid" pos="0.112 0 0" size="0.139 0.058 0.052" mass="1.14" rgba="0 0 0 0" group="3" />
             <body name="right_elbow_pitch_link" pos="0.233 0 0">
-              <joint name="right_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58"/>
-              <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27"/>
+              <joint name="right_elbow_pitch" damping="0.95" armature="0.018" axis="0 1 0" range="0.04 2.58" />
+              <geom class="joint_ring" type="cylinder" size="0.046 0.044" euler="1.571 0 0" mass="0.27" rgba="0 0 0 0" group="3" />
               <body name="right_forearm_roll_link" pos="0.035 0 0">
-                <joint name="right_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45"/>
-                <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68"/>
+                <joint name="right_forearm_roll" damping="0.56" armature="0.011" axis="1 0 0" range="-2.45 2.45" />
+                <geom class="shell" type="ellipsoid" pos="0.087 0 0" size="0.111 0.052 0.043" mass="0.68" rgba="0 0 0 0" group="3" />
                 <body name="right_wrist_pitch_link" pos="0.183 0 0">
-                  <joint name="right_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75"/>
-                  <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18"/>
+                  <joint name="right_wrist_pitch" damping="0.36" armature="0.006" axis="0 1 0" range="-2.05 1.75" />
+                  <geom class="joint_ring" type="cylinder" size="0.036 0.027" euler="0 1.571 0" mass="0.18" rgba="0 0 0 0" group="3" />
                   <body name="right_wrist_yaw_link" pos="0.040 0 0">
-                    <joint name="right_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35"/>
-                    <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13"/>
+                    <joint name="right_wrist_yaw" damping="0.33" armature="0.005" axis="0 0 1" range="-2.35 2.35" />
+                    <geom class="shell" type="ellipsoid" pos="0.014 0 0" size="0.043 0.037 0.029" mass="0.13" rgba="0 0 0 0" group="3" />
                     <body name="right_hand" pos="0.039 0 0">
-                      <geom name="right_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="right_blue"/>
-                      <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="graphite"/>
+                      <geom name="right_palm" class="skin" type="ellipsoid" pos="0.052 0 0" size="0.056 0.049 0.016" mass="0.14" material="right_blue" rgba="0 0 0 0" group="3" />
+                      <geom class="skin" type="ellipsoid" pos="0.066 0 0.006" size="0.038 0.036 0.012" mass="0.059" material="graphite" rgba="0 0 0 0" group="3" />
                       <!-- The thenar, hypothenar and heel pads leave a shallow palm concavity. -->
-                      <geom name="right_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="right_blue"/>
-                      <geom name="right_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="graphite"/>
-                      <geom name="right_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="right_blue"/>
-                      <site name="right_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0"/>
+                      <geom name="right_thenar" class="skin" type="ellipsoid" pos="0.049 0.042 0.015" size="0.043 0.016 0.021" mass="0.023" material="right_blue" rgba="0 0 0 0" group="3" />
+                      <geom name="right_hypothenar" class="skin" type="ellipsoid" pos="0.046 -0.042 0.016" size="0.044 0.015 0.024" mass="0.024" material="graphite" rgba="0 0 0 0" group="3" />
+                      <geom name="right_heel" class="skin" type="ellipsoid" pos="0.011 0 0.015" size="0.025 0.039 0.018" mass="0.022" material="right_blue" rgba="0 0 0 0" group="3" />
+                      <site name="right_palm_center" pos="0.070 0 0.051" size="0.003" rgba="0.88 0.95 1 0" />
                       <body name="right_thumb_1_link" pos="0.032 -0.0500 0.011" euler="0 -0.39 -0.2200">
-                        <joint name="right_thumb_1" class="digit"/>
-                        <geom name="right_thumb_1_pad" class="skin" type="capsule" fromto="0 0 0 0.034 0 0" size="0.0110" mass="0.018" material="right_blue"/>
+                        <joint name="right_thumb_1" class="digit" />
+                        <geom name="right_thumb_1_pad" class="skin" type="capsule" fromto="0 0 0 0.034 0 0" size="0.0110" mass="0.018" material="right_blue" rgba="0 0 0 0" group="3" />
                         <body name="right_thumb_2_link" pos="0.034 0 0" euler="0 -0.35 0">
-                          <joint name="right_thumb_2" class="digit"/>
-                          <geom name="right_thumb_2_pad" class="skin" type="capsule" fromto="0 0 0 0.026 0 0" size="0.0097" mass="0.014" material="graphite"/>
+                          <joint name="right_thumb_2" class="digit" />
+                          <geom name="right_thumb_2_pad" class="skin" type="capsule" fromto="0 0 0 0.026 0 0" size="0.0097" mass="0.014" material="graphite" rgba="0 0 0 0" group="3" />
+                          <geom class="industrial_visual" mesh="right_thumb_out" pos="0.003 0 0" xyaxes="1 0 0 0 1 0" material="left_orange" />
                         </body>
+                        <geom class="industrial_visual" mesh="right_thumb_in" pos="0.003 0 0" xyaxes="1 0 0 0 1 0" material="ceramic" />
                       </body>
                       <body name="right_index_1_link" pos="0.085 -0.0350 0.006" euler="0 -0.15 0.2600">
-                        <joint name="right_index_1" class="digit"/>
-                        <geom name="right_index_1_pad" class="skin" type="capsule" fromto="0 0 0 0.028 0 0" size="0.0100" mass="0.018" material="right_blue"/>
+                        <joint name="right_index_1" class="digit" />
+                        <geom name="right_index_1_pad" class="skin" type="capsule" fromto="0 0 0 0.028 0 0" size="0.0100" mass="0.018" material="right_blue" rgba="0 0 0 0" group="3" />
                         <body name="right_index_2_link" pos="0.028 0 0" euler="0 -0.4 0">
-                          <joint name="right_index_2" class="digit"/>
-                          <geom name="right_index_2_pad" class="skin" type="capsule" fromto="0 0 0 0.021 0 0" size="0.0088" mass="0.014" material="graphite"/>
+                          <joint name="right_index_2" class="digit" />
+                          <geom name="right_index_2_pad" class="skin" type="capsule" fromto="0 0 0 0.021 0 0" size="0.0088" mass="0.014" material="graphite" rgba="0 0 0 0" group="3" />
                           <body name="right_index_3_link" pos="0.021 0 0" euler="0 -0.29 0">
-                            <joint name="right_index_3" class="digit"/>
-                            <geom name="right_index_3_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0076" mass="0.010" material="right_blue"/>
+                            <joint name="right_index_3" class="digit" />
+                            <geom name="right_index_3_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0076" mass="0.010" material="right_blue" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="left_orange" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="ceramic" />
                       </body>
                       <body name="right_middle_1_link" pos="0.096 -0.0120 0.008" euler="0 -0.13 0.0500">
-                        <joint name="right_middle_1" class="digit"/>
-                        <geom name="right_middle_1_pad" class="skin" type="capsule" fromto="0 0 0 0.032 0 0" size="0.0105" mass="0.018" material="right_blue"/>
+                        <joint name="right_middle_1" class="digit" />
+                        <geom name="right_middle_1_pad" class="skin" type="capsule" fromto="0 0 0 0.032 0 0" size="0.0105" mass="0.018" material="right_blue" rgba="0 0 0 0" group="3" />
                         <body name="right_middle_2_link" pos="0.032 0 0" euler="0 -0.38 0">
-                          <joint name="right_middle_2" class="digit"/>
-                          <geom name="right_middle_2_pad" class="skin" type="capsule" fromto="0 0 0 0.024 0 0" size="0.0092" mass="0.014" material="graphite"/>
+                          <joint name="right_middle_2" class="digit" />
+                          <geom name="right_middle_2_pad" class="skin" type="capsule" fromto="0 0 0 0.024 0 0" size="0.0092" mass="0.014" material="graphite" rgba="0 0 0 0" group="3" />
                           <body name="right_middle_3_link" pos="0.024 0 0" euler="0 -0.29 0">
-                            <joint name="right_middle_3" class="digit"/>
-                            <geom name="right_middle_3_pad" class="skin" type="capsule" fromto="0 0 0 0.019 0 0" size="0.0080" mass="0.010" material="right_blue"/>
+                            <joint name="right_middle_3" class="digit" />
+                            <geom name="right_middle_3_pad" class="skin" type="capsule" fromto="0 0 0 0.019 0 0" size="0.0080" mass="0.010" material="right_blue" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="left_orange" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="ceramic" />
                       </body>
                       <body name="right_ring_1_link" pos="0.094 0.0130 0.007" euler="0 -0.15 -0.0800">
-                        <joint name="right_ring_1" class="digit"/>
-                        <geom name="right_ring_1_pad" class="skin" type="capsule" fromto="0 0 0 0.03 0 0" size="0.0100" mass="0.018" material="right_blue"/>
+                        <joint name="right_ring_1" class="digit" />
+                        <geom name="right_ring_1_pad" class="skin" type="capsule" fromto="0 0 0 0.03 0 0" size="0.0100" mass="0.018" material="right_blue" rgba="0 0 0 0" group="3" />
                         <body name="right_ring_2_link" pos="0.03 0 0" euler="0 -0.39 0">
-                          <joint name="right_ring_2" class="digit"/>
-                          <geom name="right_ring_2_pad" class="skin" type="capsule" fromto="0 0 0 0.022 0 0" size="0.0088" mass="0.014" material="graphite"/>
+                          <joint name="right_ring_2" class="digit" />
+                          <geom name="right_ring_2_pad" class="skin" type="capsule" fromto="0 0 0 0.022 0 0" size="0.0088" mass="0.014" material="graphite" rgba="0 0 0 0" group="3" />
                           <body name="right_ring_3_link" pos="0.022 0 0" euler="0 -0.28 0">
-                            <joint name="right_ring_3" class="digit"/>
-                            <geom name="right_ring_3_pad" class="skin" type="capsule" fromto="0 0 0 0.017 0 0" size="0.0076" mass="0.010" material="right_blue"/>
+                            <joint name="right_ring_3" class="digit" />
+                            <geom name="right_ring_3_pad" class="skin" type="capsule" fromto="0 0 0 0.017 0 0" size="0.0076" mass="0.010" material="right_blue" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="finger_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="left_orange" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="ceramic" />
                       </body>
                       <body name="right_little_1_link" pos="0.082 0.0360 0.005" euler="0 -0.2 -0.2400">
-                        <joint name="right_little_1" class="digit"/>
-                        <geom name="right_little_1_pad" class="skin" type="capsule" fromto="0 0 0 0.023 0 0" size="0.0085" mass="0.018" material="right_blue"/>
+                        <joint name="right_little_1" class="digit" />
+                        <geom name="right_little_1_pad" class="skin" type="capsule" fromto="0 0 0 0.023 0 0" size="0.0085" mass="0.018" material="right_blue" rgba="0 0 0 0" group="3" />
                         <body name="right_little_2_link" pos="0.023 0 0" euler="0 -0.4 0">
-                          <joint name="right_little_2" class="digit"/>
-                          <geom name="right_little_2_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0075" mass="0.014" material="graphite"/>
+                          <joint name="right_little_2" class="digit" />
+                          <geom name="right_little_2_pad" class="skin" type="capsule" fromto="0 0 0 0.018 0 0" size="0.0075" mass="0.014" material="graphite" rgba="0 0 0 0" group="3" />
                           <body name="right_little_3_link" pos="0.018 0 0" euler="0 -0.3 0">
-                            <joint name="right_little_3" class="digit"/>
-                            <geom name="right_little_3_pad" class="skin" type="capsule" fromto="0 0 0 0.014 0 0" size="0.0065" mass="0.010" material="right_blue"/>
+                            <joint name="right_little_3" class="digit" />
+                            <geom name="right_little_3_pad" class="skin" type="capsule" fromto="0 0 0 0.014 0 0" size="0.0065" mass="0.010" material="right_blue" rgba="0 0 0 0" group="3" />
                           </body>
+                          <geom class="industrial_visual" mesh="right_pinky_distal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="left_orange" />
                         </body>
+                        <geom class="industrial_visual" mesh="finger_proximal" pos="0 0 -0.002" xyaxes="1 0 0 0 1 0" material="ceramic" />
                       </body>
+                      <geom class="industrial_visual" mesh="right_real_palm" pos="0.031 0.022 -0.005" xyaxes="0 1 0 0 0 -1" material="left_orange" />
+                      <geom class="industrial_visual" mesh="wrist_adapter" pos="0.002 0 0" xyaxes="0 0 1 0 1 0" material="ceramic" />
                     </body>
+                    <geom class="industrial_visual" mesh="link7" pos="0.011 0.006 0" xyaxes="0 0 1 0 1 0" material="ceramic" />
                   </body>
+                  <geom class="industrial_visual" mesh="link6" pos="0.010 -0.009 -0.006" xyaxes="1 0 0 0 1 0" material="graphite" />
                 </body>
+                <geom class="industrial_visual" mesh="link5" pos="0.031 0 -0.016" xyaxes="0 0 1 0 1 0" material="ceramic" />
               </body>
+              <geom class="industrial_visual" mesh="link4" pos="0.035 0 -0.013" xyaxes="0 1 0 -1 0 0" material="graphite" />
             </body>
+            <geom class="industrial_visual" mesh="link2" pos="0.047 0 -0.022" xyaxes="0 1 0 -1 0 0" material="ceramic" />
           </body>
+          <geom class="industrial_visual" mesh="link3" pos="0.012 0 0.020" xyaxes="1 0 0 0 1 0" material="ceramic" />
         </body>
+        <geom class="industrial_visual" mesh="link1" pos="-0.022 0 0" xyaxes="0 0 1 0 1 0" material="graphite" />
       </body>
+      <geom class="industrial_visual" mesh="link_base" pos="-0.090 0.31 1.08" xyaxes="0 0 1 0 1 0" material="graphite" />
+      <geom class="industrial_visual" mesh="link_base" pos="-0.090 -0.31 1.08" xyaxes="0 0 1 0 1 0" material="graphite" />
     </body>
     <body name="ball_0" pos="0.5 0.3 0.76">
-      <freejoint name="ball_0_free"/>
-      <geom name="ball_0_geom" class="sand_ball" material="coral_ball"/>
+      <freejoint name="ball_0_free" />
+      <geom name="ball_0_geom" class="sand_ball" material="coral_ball" />
     </body>
     <body name="ball_1" pos="0.62 -0.29 1">
-      <freejoint name="ball_1_free"/>
-      <geom name="ball_1_geom" class="sand_ball" material="lemon_ball"/>
+      <freejoint name="ball_1_free" />
+      <geom name="ball_1_geom" class="sand_ball" material="lemon_ball" />
     </body>
     <body name="ball_2" pos="0.74 0.3 1.24">
-      <freejoint name="ball_2_free"/>
-      <geom name="ball_2_geom" class="sand_ball" material="mint_ball"/>
+      <freejoint name="ball_2_free" />
+      <geom name="ball_2_geom" class="sand_ball" material="mint_ball" />
     </body>
   </worldbody>
   <actuator>
-    <general class="qdd" name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138"/>
-    <general class="qdd" name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110"/>
-    <general class="qdd" name="left_upper_roll_motor" joint="left_upper_roll" ctrlrange="-68 68" forcerange="-68 68"/>
-    <general class="qdd" name="left_elbow_pitch_motor" joint="left_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75"/>
-    <general class="qdd" name="left_forearm_roll_motor" joint="left_forearm_roll" ctrlrange="-27 27" forcerange="-27 27"/>
-    <general class="qdd" name="left_wrist_pitch_motor" joint="left_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25"/>
-    <general class="qdd" name="left_wrist_yaw_motor" joint="left_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17"/>
-    <position name="left_thumb_1_servo" class="digit" joint="left_thumb_1"/>
-    <position name="left_thumb_2_servo" class="digit" joint="left_thumb_2"/>
-    <position name="left_index_1_servo" class="digit" joint="left_index_1"/>
-    <position name="left_index_2_servo" class="digit" joint="left_index_2"/>
-    <position name="left_index_3_servo" class="digit" joint="left_index_3"/>
-    <position name="left_middle_1_servo" class="digit" joint="left_middle_1"/>
-    <position name="left_middle_2_servo" class="digit" joint="left_middle_2"/>
-    <position name="left_middle_3_servo" class="digit" joint="left_middle_3"/>
-    <position name="left_ring_1_servo" class="digit" joint="left_ring_1"/>
-    <position name="left_ring_2_servo" class="digit" joint="left_ring_2"/>
-    <position name="left_ring_3_servo" class="digit" joint="left_ring_3"/>
-    <position name="left_little_1_servo" class="digit" joint="left_little_1"/>
-    <position name="left_little_2_servo" class="digit" joint="left_little_2"/>
-    <position name="left_little_3_servo" class="digit" joint="left_little_3"/>
-    <general class="qdd" name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138"/>
-    <general class="qdd" name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110"/>
-    <general class="qdd" name="right_upper_roll_motor" joint="right_upper_roll" ctrlrange="-68 68" forcerange="-68 68"/>
-    <general class="qdd" name="right_elbow_pitch_motor" joint="right_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75"/>
-    <general class="qdd" name="right_forearm_roll_motor" joint="right_forearm_roll" ctrlrange="-27 27" forcerange="-27 27"/>
-    <general class="qdd" name="right_wrist_pitch_motor" joint="right_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25"/>
-    <general class="qdd" name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17"/>
-    <position name="right_thumb_1_servo" class="digit" joint="right_thumb_1"/>
-    <position name="right_thumb_2_servo" class="digit" joint="right_thumb_2"/>
-    <position name="right_index_1_servo" class="digit" joint="right_index_1"/>
-    <position name="right_index_2_servo" class="digit" joint="right_index_2"/>
-    <position name="right_index_3_servo" class="digit" joint="right_index_3"/>
-    <position name="right_middle_1_servo" class="digit" joint="right_middle_1"/>
-    <position name="right_middle_2_servo" class="digit" joint="right_middle_2"/>
-    <position name="right_middle_3_servo" class="digit" joint="right_middle_3"/>
-    <position name="right_ring_1_servo" class="digit" joint="right_ring_1"/>
-    <position name="right_ring_2_servo" class="digit" joint="right_ring_2"/>
-    <position name="right_ring_3_servo" class="digit" joint="right_ring_3"/>
-    <position name="right_little_1_servo" class="digit" joint="right_little_1"/>
-    <position name="right_little_2_servo" class="digit" joint="right_little_2"/>
-    <position name="right_little_3_servo" class="digit" joint="right_little_3"/>
+    <general class="qdd" name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138" />
+    <general class="qdd" name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110" />
+    <general class="qdd" name="left_upper_roll_motor" joint="left_upper_roll" ctrlrange="-68 68" forcerange="-68 68" />
+    <general class="qdd" name="left_elbow_pitch_motor" joint="left_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75" />
+    <general class="qdd" name="left_forearm_roll_motor" joint="left_forearm_roll" ctrlrange="-27 27" forcerange="-27 27" />
+    <general class="qdd" name="left_wrist_pitch_motor" joint="left_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25" />
+    <general class="qdd" name="left_wrist_yaw_motor" joint="left_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17" />
+    <position name="left_thumb_1_servo" class="digit" joint="left_thumb_1" />
+    <position name="left_thumb_2_servo" class="digit" joint="left_thumb_2" />
+    <position name="left_index_1_servo" class="digit" joint="left_index_1" />
+    <position name="left_index_2_servo" class="digit" joint="left_index_2" />
+    <position name="left_index_3_servo" class="digit" joint="left_index_3" />
+    <position name="left_middle_1_servo" class="digit" joint="left_middle_1" />
+    <position name="left_middle_2_servo" class="digit" joint="left_middle_2" />
+    <position name="left_middle_3_servo" class="digit" joint="left_middle_3" />
+    <position name="left_ring_1_servo" class="digit" joint="left_ring_1" />
+    <position name="left_ring_2_servo" class="digit" joint="left_ring_2" />
+    <position name="left_ring_3_servo" class="digit" joint="left_ring_3" />
+    <position name="left_little_1_servo" class="digit" joint="left_little_1" />
+    <position name="left_little_2_servo" class="digit" joint="left_little_2" />
+    <position name="left_little_3_servo" class="digit" joint="left_little_3" />
+    <general class="qdd" name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" ctrlrange="-138 138" forcerange="-138 138" />
+    <general class="qdd" name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" ctrlrange="-110 110" forcerange="-110 110" />
+    <general class="qdd" name="right_upper_roll_motor" joint="right_upper_roll" ctrlrange="-68 68" forcerange="-68 68" />
+    <general class="qdd" name="right_elbow_pitch_motor" joint="right_elbow_pitch" ctrlrange="-75 75" forcerange="-75 75" />
+    <general class="qdd" name="right_forearm_roll_motor" joint="right_forearm_roll" ctrlrange="-27 27" forcerange="-27 27" />
+    <general class="qdd" name="right_wrist_pitch_motor" joint="right_wrist_pitch" ctrlrange="-25 25" forcerange="-25 25" />
+    <general class="qdd" name="right_wrist_yaw_motor" joint="right_wrist_yaw" ctrlrange="-17 17" forcerange="-17 17" />
+    <position name="right_thumb_1_servo" class="digit" joint="right_thumb_1" />
+    <position name="right_thumb_2_servo" class="digit" joint="right_thumb_2" />
+    <position name="right_index_1_servo" class="digit" joint="right_index_1" />
+    <position name="right_index_2_servo" class="digit" joint="right_index_2" />
+    <position name="right_index_3_servo" class="digit" joint="right_index_3" />
+    <position name="right_middle_1_servo" class="digit" joint="right_middle_1" />
+    <position name="right_middle_2_servo" class="digit" joint="right_middle_2" />
+    <position name="right_middle_3_servo" class="digit" joint="right_middle_3" />
+    <position name="right_ring_1_servo" class="digit" joint="right_ring_1" />
+    <position name="right_ring_2_servo" class="digit" joint="right_ring_2" />
+    <position name="right_ring_3_servo" class="digit" joint="right_ring_3" />
+    <position name="right_little_1_servo" class="digit" joint="right_little_1" />
+    <position name="right_little_2_servo" class="digit" joint="right_little_2" />
+    <position name="right_little_3_servo" class="digit" joint="right_little_3" />
   </actuator>
 </mujoco>

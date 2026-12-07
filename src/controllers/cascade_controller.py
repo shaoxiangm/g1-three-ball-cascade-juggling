@@ -10,24 +10,32 @@ import numpy as np
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "assets" / "juggler.xml"
 GRAVITY = 9.81
-BEAT = 0.34
+BEAT = 0.312
 FLIGHT_TIME = 2.0 * BEAT
-FIRST_RELEASE = 0.290
+FIRST_RELEASE = BEAT - 0.05
 THROW_STROKE = 0.115
 CATCH_SINK = 0.035
-RELEASE_AIM_DEPTH = 0.037
+RELEASE_AIM_DEPTH = 0.07715805483903311
 SCOOP_FORE_AFT = 0.80
 LOW_Y = 0.082
 LOW_Z = 0.055
 FLICK_WRIST = np.array([0.058, -0.070, 0.075])
-RELEASE_VELOCITY_CORRECTION = np.array([-0.076, -0.005, -0.075])
+RELEASE_VELOCITY_CORRECTION = np.array([-0.076, -0.005, -0.133349535289232])
 VELOCITY_GUIDANCE = 1.45
 SIDES = ("left", "right")
 JOINTS = (
     "shoulder_yaw", "shoulder_pitch", "upper_roll", "elbow_pitch",
     "forearm_roll", "wrist_pitch", "wrist_yaw",
 )
-HOME = np.array([0.0, 0.44, 0.0, 0.80, 0.0, -1.24, 0.0])
+POSTURE_BLEND = 0.21766392808747376
+HOME = np.array([
+    0.18 * POSTURE_BLEND, 0.44, -0.38 * POSTURE_BLEND, 0.80 + 0.24 * POSTURE_BLEND,
+    1.36 * POSTURE_BLEND, -1.24, 1.02 * POSTURE_BLEND,
+])
+POSTURE_YAW = 0.55 * (1.0 - POSTURE_BLEND) + 0.18 * POSTURE_BLEND
+POSTURE_ROLL = -1.1 * (1.0 - POSTURE_BLEND) - 0.38 * POSTURE_BLEND
+NULL_KP = 38.0
+RESET_NULL = 0.12
 CATCH = np.array([[0.454, 0.258, 0.810], [0.454, -0.258, 0.810]])
 RELEASE = np.array([[0.431, 0.118, 0.890], [0.431, -0.118, 0.890]])
 DOWN = np.array([0.0, 0.0, -GRAVITY])
@@ -151,6 +159,8 @@ class Flight:
     receiver: int
     arrival: float
     released_at: float | None = None
+    palm_z_at_release: float = 0.0
+    max_ball_z: float = 0.0
 
 
 @dataclass
@@ -170,6 +180,7 @@ class Hand:
     recover: Quintic | None = None
     catch_offset: np.ndarray = field(default_factory=lambda: np.zeros(3))
     catch_tilt: np.ndarray = field(default_factory=lambda: np.zeros(2))
+    posture: np.ndarray = field(default_factory=lambda: HOME.copy())
     wrist: np.ndarray = field(default_factory=lambda: np.zeros(3))
     wrist_speed: np.ndarray = field(default_factory=lambda: np.zeros(3))
     finger_position: np.ndarray = field(default_factory=lambda: np.zeros(14))
@@ -178,6 +189,7 @@ class Hand:
     incoming_flight: Flight | None = None
     support_steps: int = 0
     separated_at: float | None = None
+    separated_palm_z: float = 0.0
     separated_velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))
     release_correction: np.ndarray = field(default_factory=lambda: np.zeros(2))
 
@@ -234,7 +246,9 @@ class CascadeController:
         mujoco.mj_resetData(self.model, self.data)
         self.hands = [self._load_hand(side) for side in SIDES]
         for i, hand in enumerate(self.hands):
-            self.data.qpos[hand.qpos] = HOME
+            hand.posture[[0, 2]] = [POSTURE_YAW, POSTURE_ROLL]
+            hand.posture[[0, 2, 4, 6]] *= 1.0 if i == 0 else -1.0
+            self.data.qpos[hand.qpos] = hand.posture
             self._place_hand(hand, CATCH[i])
         self.flights: dict[int, Flight] = {}
         self.dropped: set[int] = set()
@@ -247,6 +261,7 @@ class CascadeController:
         self.flight_count = 0
         self.flight_min = float("inf")
         self.flight_max = 0.0
+        self.apex_rises: list[float] = []
         self.last_throw: tuple[float, int] | None = None
         self.rhythm_misses = 0
 
@@ -269,11 +284,11 @@ class CascadeController:
             mujoco.mj_forward(self.model, self.data)
             error = target - self.data.site_xpos[hand.site]
             angular = self._orientation_error(hand, np.eye(3))
-            if np.linalg.norm(error) < 1e-5 and np.linalg.norm(angular) < 1e-5:
-                return
             jac = self._jacobian(hand)
-            dq = jac.T @ np.linalg.solve(jac @ jac.T + DAMPING,
-                                          np.r_[error, ORIENTATION_SCALE * angular])
+            inverse = np.linalg.solve(jac @ jac.T + DAMPING, jac).T
+            null = np.eye(7) - np.linalg.pinv(jac, rcond=1e-4) @ jac
+            dq = inverse @ np.r_[error, ORIENTATION_SCALE * angular]
+            dq += RESET_NULL * (null @ (hand.posture - self.data.qpos[hand.qpos]))
             self.data.qpos[hand.qpos] = np.clip(
                 self.data.qpos[hand.qpos] + np.clip(dq, -0.14, 0.14), limits[:, 0], limits[:, 1]
             )
@@ -335,6 +350,7 @@ class CascadeController:
             self.flight_count += 1
             self.flight_min = min(self.flight_min, duration)
             self.flight_max = max(self.flight_max, duration)
+            self.apex_rises.append(flight.max_ball_z - flight.palm_z_at_release)
 
     def _release(self, side: int) -> None:
         hand = self.hands[side]
@@ -347,7 +363,10 @@ class CascadeController:
                 self.rhythm_misses += 1
         self.last_throw = (t, side)
         self.releases += 1
-        self.flights[hand.ball] = Flight(1 - side, hand.release_time + FLIGHT_TIME, t)
+        self.flights[hand.ball] = Flight(
+            1 - side, hand.release_time + FLIGHT_TIME, t,
+            hand.separated_palm_z, float(self.ball_qpos[hand.ball][2]),
+        )
         hand.ball = None
 
     def _target(
@@ -463,7 +482,7 @@ class CascadeController:
             )
             inverse = np.linalg.solve(jac @ jac.T + DAMPING, jac).T
             null = np.eye(7) - inverse @ jac
-            qacc = inverse @ desired + null @ (22.0 * (HOME - self.data.qpos[hand.qpos]) - 8.0 * qvel)
+            qacc = inverse @ desired + null @ (NULL_KP * (hand.posture - self.data.qpos[hand.qpos]) - 8.0 * qvel)
             self.qacc_command[hand.dofs] = np.clip(qacc, -1200.0, 1200.0)
         mujoco.mj_mulM(self.model, self.data, self.torques, self.qacc_command)
         self.torques += self.data.qfrc_bias
@@ -535,6 +554,7 @@ class CascadeController:
             else:
                 if hand.separated_at is None:
                     hand.separated_at = now
+                    hand.separated_palm_z = float(self.data.site_xpos[hand.site, 2])
                     hand.separated_velocity[:] = self.ball_qvel[ball][:3]
                 if (
                     now - hand.separated_at >= 0.004 - 1e-9
@@ -561,4 +581,6 @@ class CascadeController:
         self._command()
         mujoco.mj_step(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
+        for ball, flight in self.flights.items():
+            flight.max_ball_z = max(flight.max_ball_z, float(self.ball_qpos[ball][2]))
         self._contacts(descending)
