@@ -32,22 +32,26 @@ class SingleBallPrior:
         low = self.home + [0.0, 0.025, -0.050]
         release = self.home + [0.0, 0.0, 0.074]
         apex = self.height_base + PLANNED_APEX_RISE_M
+        load_time, stroke_time, recover_time = 0.110, 0.095, 0.220
         if self.destination is not None:
             lateral_travel = self.destination[1] - self.home[1]
-            low[1] = self.home[1] + 0.25 * lateral_travel
-            release[1] = self.home[1] + 0.33 * lateral_travel
+            low = self.home + [0.0, 0.10 * lateral_travel, -0.042]
+            release = self.home + [0.0, 0.16 * lateral_travel, 0.065]
+            apex = self.height_base + 0.38
+            load_time, stroke_time, recover_time = 0.145, 0.098, 0.190
         launch = np.array([0.0, 0.0, np.sqrt(2.0 * self.gravity * (apex - release[2]))])
         if self.destination is not None:
             aim = self.destination[2] - CATCH_SINK_M
             flight_time = (launch[2] + np.sqrt(2.0 * self.gravity * (apex - aim))) / self.gravity
-            launch[:2] = (self.destination[:2] - release[:2]) / flight_time
+            # The ball leaves the palm after the reference release point, adding lateral travel.
+            launch[:2] = 0.82 * (self.destination[:2] - release[:2]) / flight_time
         brake = np.array([0.0, 0.0, -32.0])
-        self.load = ScoopArc(now, now + 0.110, palm_position.copy(), palm_velocity, low)
+        self.load = ScoopArc(now, now + load_time, palm_position.copy(), palm_velocity, low)
         self.throw = Quintic.between(
-            self.load.end, self.load.end + 0.095, low, ZERO, ZERO, release, launch, brake
+            self.load.end, self.load.end + stroke_time, low, ZERO, ZERO, release, launch, brake
         )
         self.recover = Quintic.between(
-            self.throw.end, self.throw.end + 0.220, release, launch, brake,
+            self.throw.end, self.throw.end + recover_time, release, launch, brake,
             self.home, ZERO, ZERO,
         )
 

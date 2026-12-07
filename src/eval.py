@@ -51,19 +51,17 @@ def _summary(episodes: list[dict]) -> dict:
 
 def _passed(phase: int, stats: dict) -> bool:
     peak = stats["peak"]
-    if phase == 1:
+    if phase in (1, 2):
         error = stats["error"]
-        return (
+        passed = (
             peak is not None and peak >= PHASE1_EVAL_APEX_Z
             and error is not None and error <= 0.05
             and stats["drop_rate"] <= 0.10 and stats["streak"] >= 5
         )
-    if phase == 2:
-        rate = stats["cross_rate"]
-        return (
-            rate is not None and rate >= 0.85
-            and peak is not None and peak >= 0.65 and stats["drop_rate"] <= 0.15
-        )
+        if phase == 2:
+            cross_rate = stats["cross_rate"]
+            passed = passed and cross_rate is not None and cross_rate >= 0.85
+        return passed
     return stats["cascade"] >= 400 and stats["drop_rate"] <= 0.20
 
 
@@ -74,7 +72,7 @@ def markdown(phase: int, episodes: list[dict]) -> str:
     def row(label: str, steps: str, stats: dict) -> str:
         verdict = "PASS" if _passed(phase, stats) else "FAIL"
         peak = stats["peak"]
-        if phase == 1 and peak is not None:
+        if phase in (1, 2) and peak is not None:
             peak -= Z_BASE
         return (
             f"| {label} | {steps} | {fmt(peak, '.3f')} | "
@@ -84,7 +82,7 @@ def markdown(phase: int, episodes: list[dict]) -> str:
             f"{stats['cascade']} | {stats['collisions']} | {verdict} |"
         )
 
-    peak_header = "Mean apex Δz (m, baseline 0.922)" if phase == 1 else "Mean apex (m)"
+    peak_header = "Mean apex Δz (m, baseline 0.922)" if phase in (1, 2) else "Mean apex (m)"
     lines = [
         f"## Phase {phase} evaluation",
         "",

@@ -24,7 +24,8 @@ else:
 
 
 MONITOR_METRICS = (
-    "seed", "peak_height_m", "landing_error_m", "catches", "cross_catches", "dropped",
+    "seed", "peak_height_m", "landing_error_m", "throws", "catches",
+    "cross_catches", "catches_above_target", "dropped",
     "catch_hold_steps", "longest_catch_streak", "cascade_steps", "air_collision_steps",
 )
 
@@ -88,7 +89,7 @@ class FixedSeedEvalCallback(EvalCallback):
         mean_catches = sum(info["catches"] for info in self.episodes) / len(self.episodes)
         drop_rate = sum(info["dropped"] for info in self.episodes) / len(self.episodes)
         mean_qualified = sum(info["catches_above_target"] for info in self.episodes) / len(self.episodes)
-        ranked_catches = mean_qualified if self.phase == 1 else mean_catches
+        ranked_catches = mean_qualified if self.phase in (1, 2) else mean_catches
         catch_key = (ranked_catches, -drop_rate, self.last_mean_reward)
         print(
             f"Eval {self.num_timesteps}: mean catches {mean_catches:.2f}, "
@@ -111,6 +112,20 @@ class FixedSeedEvalCallback(EvalCallback):
             )
             print("New best checkpoint by catches, drop rate, and reward.")
         return keep_training
+
+
+def ensure_right_palm_exploration(model: PPO) -> dict:
+    """Restore exploration on the previously masked axes only when it is too small."""
+    with torch.no_grad():
+        right = model.policy.log_std[3:6]
+        before = right.detach().exp().cpu().tolist()
+        reset = right < log(0.003)
+        right.masked_fill_(reset, log(0.005))
+        return {
+            "right_std_before_m": before,
+            "right_std_after_m": right.detach().exp().cpu().tolist(),
+            "reset_action_indices": (reset.nonzero(as_tuple=True)[0] + 3).cpu().tolist(),
+        }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -193,6 +208,13 @@ def main(argv: list[str] | None = None) -> None:
         if args.resume_from:
             model = PPO.load(args.resume_from, env=train_env, **model_args)
             print(f"Resuming from {args.resume_from} at {model.num_timesteps} transitions")
+            if args.phase == 2:
+                exploration = ensure_right_palm_exploration(model)
+                (output_dir / "resume_exploration.json").write_text(
+                    json.dumps({"resume_timesteps": model.num_timesteps, **exploration}, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                print(f"Right palm exploration: {exploration}")
         else:
             # PPO operates in metres. Begin with small exploration around the prior.
             model = PPO("MlpPolicy", train_env, policy_kwargs={"log_std_init": log(0.005)}, **model_args)

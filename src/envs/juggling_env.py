@@ -514,17 +514,18 @@ class JugglingEnv(gym.Env):
         if not flight.apex_measured:
             self.peaks.append(flight.peak)
         self.catches += 1
-        qualifying_height = (
-            flight.peak >= PHASE1_EVAL_APEX_Z if self.phase == 1 else flight.peak > APEX_TARGET_M
-        )
-        self.catches_above_target += int(qualifying_height)
+        if self.phase in (1, 2):
+            qualifies = flight.peak >= PHASE1_EVAL_APEX_Z and side == receiver
+            self.catch_streak = self.catch_streak + 1 if qualifies else 0
+            self.longest_catch_streak = max(self.longest_catch_streak, self.catch_streak)
+        else:
+            qualifies = flight.peak > APEX_TARGET_M
+        self.catches_above_target += int(qualifies)
         flight.owner, flight.source = side, None
         flight.caught = True
         flight.hold_seconds = 0.0
         flight.holding_side = None
         if self.phase == 1:
-            self.catch_streak = self.catch_streak + 1 if qualifying_height else 0
-            self.longest_catch_streak = max(self.longest_catch_streak, self.catch_streak)
             return 0.0
         if side != receiver:
             flight.last_cross_catch_time = None
