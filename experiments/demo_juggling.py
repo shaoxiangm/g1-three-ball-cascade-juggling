@@ -12,6 +12,7 @@ import mujoco.viewer
 import numpy as np
 
 from src.controllers.cascade_controller import BEAT, FIRST_RELEASE, FLIGHT_TIME, CascadeController
+from src.controllers.g1_kinematics import front_camera
 
 
 def status(controller: CascadeController) -> str:
@@ -37,12 +38,7 @@ def run(
     )
     with context as viewer:
         if viewer is not None:
-            with viewer.lock():
-                viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
-                viewer.cam.fixedcamid = controller.model.camera("obs_front").id
-                viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = False
-                viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_ISLAND] = False
-                viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_ACTIVATION] = False
+            front_camera(viewer, controller.model)
             viewer.sync(state_only=True)
         steps = frames = 0
         next_print = 1.0

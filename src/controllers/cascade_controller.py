@@ -2,52 +2,32 @@
 
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from pathlib import Path
 
 import mujoco
 import numpy as np
 
 
-MODEL_PATH = Path(__file__).resolve().parents[1] / "assets" / "juggler.xml"
+from .g1_kinematics import G1Kinematics, MODEL_PATH, Palm, smoothstep
 GRAVITY = 9.81
-BEAT = 0.312
+BEAT = 0.29414819091454625
 FLIGHT_TIME = 2.0 * BEAT
 FIRST_RELEASE = BEAT - 0.05
-THROW_STROKE = 0.115
-CATCH_SINK = 0.035
-RELEASE_AIM_DEPTH = 0.07715805483903311
+THROW_STROKE = 0.09755159314028089
+CATCH_SINK = 0.030
+RELEASE_AIM_DEPTH = 0.02361582320738364
 SCOOP_FORE_AFT = 0.80
-LOW_Y = 0.082
-LOW_Z = 0.055
-FLICK_WRIST = np.array([0.058, -0.070, 0.075])
-RELEASE_VELOCITY_CORRECTION = np.array([-0.076, -0.005, -0.133349535289232])
+LOW_Y = 0.08331364122824891
+LOW_Z = 0.042
+FLICK_WRIST = np.array([0.048, -0.055, 0.053])
+RELEASE_VELOCITY_CORRECTION = np.array([-0.06248155627227875, -0.048662141542893014, -0.17619518087533467])
 VELOCITY_GUIDANCE = 1.45
-SIDES = ("left", "right")
-JOINTS = (
-    "shoulder_yaw", "shoulder_pitch", "upper_roll", "elbow_pitch",
-    "forearm_roll", "wrist_pitch", "wrist_yaw",
-)
-POSTURE_BLEND = 0.21766392808747376
-HOME = np.array([
-    0.18 * POSTURE_BLEND, 0.44, -0.38 * POSTURE_BLEND, 0.80 + 0.24 * POSTURE_BLEND,
-    1.36 * POSTURE_BLEND, -1.24, 1.02 * POSTURE_BLEND,
-])
-POSTURE_YAW = 0.55 * (1.0 - POSTURE_BLEND) + 0.18 * POSTURE_BLEND
-POSTURE_ROLL = -1.1 * (1.0 - POSTURE_BLEND) - 0.38 * POSTURE_BLEND
-NULL_KP = 38.0
-RESET_NULL = 0.12
-CATCH = np.array([[0.454, 0.258, 0.810], [0.454, -0.258, 0.810]])
-RELEASE = np.array([[0.431, 0.118, 0.890], [0.431, -0.118, 0.890]])
+CATCH = np.array([[0.25412272636083266, 0.16338800486013008, 0.92],
+                  [0.25412272636083266, -0.16338800486013008, 0.92]])
+RELEASE = np.array([[0.25053020177507296, 0.05314749575447827, 0.9789103147973413],
+                    [0.25053020177507296, -0.05314749575447827, 0.9789103147973413]])
 DOWN = np.array([0.0, 0.0, -GRAVITY])
 ZERO = np.zeros(3)
-ORIENTATION_SCALE = 0.27
-STOP_ACCELERATION = np.array([0.0, 0.0, -36.0])
-DAMPING = 0.022**2 * np.eye(6)
-FINGERS = (("thumb", 2), ("index", 3), ("middle", 3), ("ring", 3), ("little", 3))
-READY = np.array([0.08, 0.04] + [0.04, -0.06, -0.10] * 4)
-OPEN = np.array([0.10, 0.02] + [0.07, -0.11, -0.15] * 4)
-CRADLE = np.array([-0.01, -0.11] + [-0.03, -0.16, -0.18] * 4)
-EXTEND = np.array([0.15, 0.16] + [0.14, 0.20, 0.18] * 4)
+STOP_ACCELERATION = np.array([0.0, 0.0, -32.0])
 
 
 def predict_landing(
@@ -106,11 +86,6 @@ class Quintic:
         return position, velocity, acceleration
 
 
-def smoothstep(u: float) -> float:
-    u = float(np.clip(u, 0.0, 1.0))
-    return u**3 * (10.0 + u * (-15.0 + 6.0 * u))
-
-
 @dataclass
 class ScoopArc:
     """An elliptical loading arc with zero velocity at its low point."""
@@ -165,12 +140,7 @@ class Flight:
 
 @dataclass
 class Hand:
-    site: int
-    body: int
-    qpos: np.ndarray
-    dofs: np.ndarray
-    motors: np.ndarray
-    fingers: np.ndarray
+    palm: Palm
     phase: HandPhase = HandPhase.CATCH
     ball: int | None = None
     release_time: float = 0.0
@@ -180,10 +150,8 @@ class Hand:
     recover: Quintic | None = None
     catch_offset: np.ndarray = field(default_factory=lambda: np.zeros(3))
     catch_tilt: np.ndarray = field(default_factory=lambda: np.zeros(2))
-    posture: np.ndarray = field(default_factory=lambda: HOME.copy())
     wrist: np.ndarray = field(default_factory=lambda: np.zeros(3))
     wrist_speed: np.ndarray = field(default_factory=lambda: np.zeros(3))
-    finger_position: np.ndarray = field(default_factory=lambda: np.zeros(14))
     catch_since: float = 0.0
     catch_counted: bool = False
     incoming_flight: Flight | None = None
@@ -204,35 +172,10 @@ class CascadeController:
         self.ball_qpos = [self.data.joint(f"ball_{i}_free").qpos for i in range(3)]
         self.ball_qvel = [self.data.joint(f"ball_{i}_free").qvel for i in range(3)]
         self.ball_geoms = {self.model.geom(f"ball_{i}_geom").id: i for i in range(3)}
-        self.hand_geoms = {}
-        for geom in range(self.model.ngeom):
-            if self.model.geom_contype[geom] != 2:
-                continue
-            body_name = self.model.body(self.model.geom_bodyid[geom]).name
-            for side, name in enumerate(SIDES):
-                if body_name.startswith(name + "_"):
-                    self.hand_geoms[geom] = side
+        self.kin = G1Kinematics(self.model, self.data)
+        self.hand_geoms = self.kin.contacts
         self.floor = self.model.geom("floor").id
-        self.jacp = np.zeros((3, self.model.nv))
-        self.jacr = np.zeros_like(self.jacp)
-        self.jacp_dot = np.zeros_like(self.jacp)
-        self.jacr_dot = np.zeros_like(self.jacp)
-        self.qacc_command = np.zeros(self.model.nv)
-        self.torques = np.zeros(self.model.nv)
         self.reset()
-
-    def _load_hand(self, side: str) -> Hand:
-        joints = [self.model.joint(f"{side}_{name}").id for name in JOINTS]
-        fingers = [
-            self.model.actuator(f"{side}_{name}_{j}_servo").id
-            for name, count in FINGERS for j in range(1, count + 1)
-        ]
-        return Hand(
-            self.model.site(f"{side}_palm_center").id, self.model.body(f"{side}_hand").id,
-            self.model.jnt_qposadr[joints], self.model.jnt_dofadr[joints],
-            np.array([self.model.actuator(f"{side}_{name}_motor").id for name in JOINTS]),
-            np.array(fingers),
-        )
 
     @property
     def active_balls(self) -> int:
@@ -244,12 +187,10 @@ class CascadeController:
 
     def reset(self) -> None:
         mujoco.mj_resetData(self.model, self.data)
-        self.hands = [self._load_hand(side) for side in SIDES]
+        self.kin.enable_balls(3)
+        self.hands = [Hand(palm) for palm in self.kin.palms]
         for i, hand in enumerate(self.hands):
-            hand.posture[[0, 2]] = [POSTURE_YAW, POSTURE_ROLL]
-            hand.posture[[0, 2, 4, 6]] *= 1.0 if i == 0 else -1.0
-            self.data.qpos[hand.qpos] = hand.posture
-            self._place_hand(hand, CATCH[i])
+            self.kin.place(hand.palm, CATCH[i])
         self.flights: dict[int, Flight] = {}
         self.dropped: set[int] = set()
         self.failure_time: float | None = None
@@ -266,7 +207,7 @@ class CascadeController:
         self.rhythm_misses = 0
 
         # These are the only writes to ball position and velocity.
-        self.ball_qpos[0][:3] = self.data.site_xpos[self.hands[0].site]
+        self.ball_qpos[0][:3] = self.data.site_xpos[self.hands[0].palm.site]
         self.ball_qpos[0][2] += 0.001
         for ball, launcher, arrival in ((1, 0, FIRST_RELEASE), (2, 1, FIRST_RELEASE + BEAT)):
             receiver = 1 - launcher
@@ -277,33 +218,6 @@ class CascadeController:
             self.flights[ball] = Flight(receiver, arrival)
         mujoco.mj_forward(self.model, self.data)
         self._begin_scoop(0, 0, FIRST_RELEASE, None)
-
-    def _place_hand(self, hand: Hand, target: np.ndarray) -> None:
-        limits = self.model.jnt_range[self.model.dof_jntid[hand.dofs]]
-        for _ in range(55):
-            mujoco.mj_forward(self.model, self.data)
-            error = target - self.data.site_xpos[hand.site]
-            angular = self._orientation_error(hand, np.eye(3))
-            jac = self._jacobian(hand)
-            inverse = np.linalg.solve(jac @ jac.T + DAMPING, jac).T
-            null = np.eye(7) - np.linalg.pinv(jac, rcond=1e-4) @ jac
-            dq = inverse @ np.r_[error, ORIENTATION_SCALE * angular]
-            dq += RESET_NULL * (null @ (hand.posture - self.data.qpos[hand.qpos]))
-            self.data.qpos[hand.qpos] = np.clip(
-                self.data.qpos[hand.qpos] + np.clip(dq, -0.14, 0.14), limits[:, 0], limits[:, 1]
-            )
-
-    def _orientation_error(self, hand: Hand, reference: np.ndarray) -> np.ndarray:
-        rotation = self.data.site_xmat[hand.site].reshape(3, 3)
-        return 0.5 * np.cross(rotation.T, reference.T).sum(axis=0)
-
-    def _jacobian(self, hand: Hand) -> np.ndarray:
-        mujoco.mj_jacSite(self.model, self.data, self.jacp, self.jacr, hand.site)
-        return np.vstack((self.jacp[:, hand.dofs], ORIENTATION_SCALE * self.jacr[:, hand.dofs]))
-
-    def _palm_velocity(self, hand: Hand) -> np.ndarray:
-        mujoco.mj_jacSite(self.model, self.data, self.jacp, self.jacr, hand.site)
-        return self.jacp[:, hand.dofs] @ self.data.qvel[hand.dofs]
 
     def _begin_scoop(self, side: int, ball: int, release: float, flight: Flight | None) -> None:
         hand = self.hands[side]
@@ -317,8 +231,8 @@ class CascadeController:
         hand.separated_at = None
         hand.release_correction[:] = 0.0
 
-        position = self.data.site_xpos[hand.site].copy()
-        velocity = self._palm_velocity(hand)
+        position = self.data.site_xpos[hand.palm.site].copy()
+        velocity = self.kin.palm_velocity(hand.palm)
         planned_release = RELEASE[side].copy()
         # Aim for the physical cradle below the preview plane.
         aim = CATCH[1 - side] - np.array([0.0, 0.0, RELEASE_AIM_DEPTH])
@@ -419,7 +333,7 @@ class CascadeController:
             p = self.ball_qpos[ball][:3]
             v = self.ball_qvel[ball][:3]
             if v[2] < 0.0:
-                distance = float(np.linalg.norm(p - self.data.site_xpos[hand.site]))
+                distance = float(np.linalg.norm(p - self.data.site_xpos[hand.palm.site]))
                 preview = predict_landing(p, v, CATCH[side, 2])
                 if preview is not None and preview[1] < 0.28:
                     landing, eta = preview
@@ -445,19 +359,18 @@ class CascadeController:
         return position, velocity, acceleration, tilt, distance
 
     def _command(self) -> None:
-        self.qacc_command[:] = 0.0
+        self.kin.qacc[:] = 0.0
         for side, hand in enumerate(self.hands):
             target, velocity, acceleration, tilt, distance = self._target(side)
-            self._finger_impedance(hand, distance)
-            jac = self._jacobian(hand)
-            mujoco.mj_jacDot(
-                self.model, self.data, self.jacp_dot, self.jacr_dot,
-                self.data.site_xpos[hand.site], hand.body,
-            )
-            qvel = self.data.qvel[hand.dofs]
-            jac_dot = np.vstack((
-                self.jacp_dot[:, hand.dofs], ORIENTATION_SCALE * self.jacr_dot[:, hand.dofs]
-            ))
+            impact_time = self.data.time - hand.catch_since
+            if hand.phase == HandPhase.LOAD:
+                self.kin.fingers(hand.palm, "cradle", (impact_time - 0.023) / 0.067)
+            elif hand.phase == HandPhase.THROW:
+                self.kin.fingers(hand.palm, "release",
+                                 1.0 - (hand.release_time - self.data.time) / 0.047)
+            else:
+                self.kin.fingers(hand.palm, "open" if distance < 0.25 else "rest")
+
             previous_wrist = hand.wrist.copy()
             hand.wrist += 0.15 * (tilt - hand.wrist)
             previous_speed = hand.wrist_speed.copy()
@@ -469,48 +382,12 @@ class CascadeController:
                 quaternion = np.empty(4)
                 mujoco.mju_axisAngle2Quat(quaternion, hand.wrist / angle, angle)
                 mujoco.mju_quat2Mat(rotation.reshape(-1), quaternion)
-            error = np.r_[
-                target - self.data.site_xpos[hand.site],
-                ORIENTATION_SCALE * self._orientation_error(hand, rotation),
-            ]
-            impact = hand.ball is not None and self.data.time - hand.catch_since < 0.035
-            kp, kv = (1100.0, 60.0) if impact else (1770.0, 73.0)
-            desired = (
-                np.r_[acceleration, ORIENTATION_SCALE * wrist_acceleration] + kp * error
-                + kv * (np.r_[velocity, ORIENTATION_SCALE * hand.wrist_speed] - jac @ qvel)
-                - jac_dot @ qvel
+            self.kin.qacc[hand.palm.dofs] = self.kin.cartesian_acceleration(
+                hand.palm, target, rotation, velocity, hand.wrist_speed,
+                acceleration, wrist_acceleration, compliant=hand.ball is not None
+                and impact_time < 0.035,
             )
-            inverse = np.linalg.solve(jac @ jac.T + DAMPING, jac).T
-            null = np.eye(7) - inverse @ jac
-            qacc = inverse @ desired + null @ (NULL_KP * (hand.posture - self.data.qpos[hand.qpos]) - 8.0 * qvel)
-            self.qacc_command[hand.dofs] = np.clip(qacc, -1200.0, 1200.0)
-        mujoco.mj_mulM(self.model, self.data, self.torques, self.qacc_command)
-        self.torques += self.data.qfrc_bias
-        for hand in self.hands:
-            limits = self.model.actuator_forcerange[hand.motors]
-            self.data.ctrl[hand.motors] = np.clip(
-                self.torques[hand.dofs], limits[:, 0], limits[:, 1]
-            )
-
-    def _finger_impedance(self, hand: Hand, distance: float) -> None:
-        t = self.data.time
-        impact = t - hand.catch_since
-        if hand.phase == HandPhase.LOAD:
-            closure = smoothstep((impact - 0.023) / 0.067)
-            pose = OPEN + closure * (CRADLE - OPEN)
-            kp, kv = 0.42 + 2.10 * closure, 0.048 + 0.041 * closure
-        elif hand.phase == HandPhase.THROW:
-            flick = smoothstep(1.0 - (hand.release_time - t) / 0.047)
-            pose, kp, kv = CRADLE + flick * (EXTEND - CRADLE), 2.60, 0.079
-        elif distance < 0.25:
-            pose, kp, kv = OPEN, 1.52, 0.069
-        else:
-            pose, kp, kv = READY, 1.75, 0.075
-        hand.finger_position += 0.22 * (pose - hand.finger_position)
-        self.data.ctrl[hand.fingers] = hand.finger_position
-        self.model.actuator_gainprm[hand.fingers, 0] = kp
-        self.model.actuator_biasprm[hand.fingers, 1] = -kp
-        self.model.actuator_biasprm[hand.fingers, 2] = -kv
+        self.kin.write_arm_torques()
 
     def _contacts(self, descending: list[bool]) -> None:
         supported: set[tuple[int, int]] = set()
@@ -554,13 +431,13 @@ class CascadeController:
             else:
                 if hand.separated_at is None:
                     hand.separated_at = now
-                    hand.separated_palm_z = float(self.data.site_xpos[hand.site, 2])
+                    hand.separated_palm_z = float(self.data.site_xpos[hand.palm.site, 2])
                     hand.separated_velocity[:] = self.ball_qvel[ball][:3]
                 if (
                     now - hand.separated_at >= 0.004 - 1e-9
                     and hand.separated_at >= hand.release_time - 0.065
                     and hand.separated_velocity[2] > 0.85
-                    and self.ball_qpos[ball][2] > self.data.site_xpos[hand.site, 2] + 0.003
+                    and self.ball_qpos[ball][2] > self.data.site_xpos[hand.palm.site, 2] - 0.025
                 ):
                     self._release(side)
 
@@ -571,7 +448,7 @@ class CascadeController:
                 continue
             if (
                 flight.arrival - 0.16 <= now <= flight.arrival + 0.13 and descending[ball]
-                and np.linalg.norm(self.ball_qpos[ball][:3] - self.data.site_xpos[hand.site]) < 0.090
+                and np.linalg.norm(self.ball_qpos[ball][:3] - self.data.site_xpos[hand.palm.site]) < 0.090
             ):
                 self._begin_scoop(side, ball, flight.arrival + BEAT, flight)
                 del self.flights[ball]

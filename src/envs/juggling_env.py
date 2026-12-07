@@ -2,32 +2,26 @@
 
 from dataclasses import dataclass
 from itertools import combinations
-from pathlib import Path
+import time
 
 import gymnasium as gym
 import mujoco
 import numpy as np
 from gymnasium import spaces
 
+if __package__ == "src.envs":
+    from ..controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
+else:
+    from controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
+
 
 ENV_ID = "ThreeBallJuggling-v1"
 PHASES = (1, 2, 3)
 EPISODE_STEPS = 500
 FRAME_SKIP = 10
-MODEL_PATH = Path(__file__).resolve().parents[1] / "assets" / "juggler_curriculum.xml"
-SIDES = ("left", "right")
-JOINT_NAMES = (
-    "shoulder_yaw", "shoulder_pitch", "upper_roll", "elbow_pitch",
-    "forearm_roll", "wrist_pitch", "wrist_yaw",
-)
 APEX_TARGET_M = 0.60
-ACTION_MIN_OFFSET = np.array([-0.12, -0.14, -0.10])
-ACTION_MAX_OFFSET = np.array([0.10, 0.14, 0.18])
-JOINT_KP = np.array([210, 250, 170, 220, 90, 90, 65])
-JOINT_KD = np.array([9, 10, 6, 8, 3, 3, 2])
-ORIENTATION_WEIGHT = 0.30
-IK_REGULARIZATION = 0.05**2 * np.eye(6)
-JOINT_IDENTITY = np.eye(7)
+ACTION_MIN_OFFSET = np.array([-0.075, -0.085, -0.065])
+ACTION_MAX_OFFSET = np.array([0.075, 0.085, 0.10])
 CATCH_HOLD_SECONDS = 0.05
 MAX_CATCH_GAP_SECONDS = 1.5
 
@@ -48,17 +42,21 @@ class BallFlight:
 class JugglingEnv(gym.Env):
     """Use the same 46 observations and six normalized targets at every phase."""
 
-    metadata = {"render_modes": []}
+    metadata = {"render_modes": ["human"], "render_fps": 30}
 
     def __init__(
         self, phase: int = 1, frame_skip: int = FRAME_SKIP,
-        max_episode_steps: int = EPISODE_STEPS,
+        max_episode_steps: int = EPISODE_STEPS, render_mode: str | None = None,
     ):
         super().__init__()
         if phase not in PHASES:
             raise ValueError(f"phase must be one of {PHASES}")
         if frame_skip < 1 or max_episode_steps < 1:
             raise ValueError("frame_skip and max_episode_steps must be positive")
+        if render_mode not in (None, "human"):
+            raise ValueError(f"Unsupported render mode {render_mode}")
+        self.render_mode = render_mode
+        self.viewer = None
         self.phase = phase
         self.active_ball_count = 3 if phase == 3 else 1
         self.controlled_arms = 1 if phase == 1 else 2
@@ -68,29 +66,15 @@ class JugglingEnv(gym.Env):
         self.data = mujoco.MjData(self.model)
         self.dt = self.model.opt.timestep
 
-        joint_names = [
-            f"{side}_{joint}" for side in SIDES for joint in JOINT_NAMES
-        ]
-        joint_ids = [self.model.joint(name).id for name in joint_names]
-        self.arm_qpos = self.model.jnt_qposadr[joint_ids]
-        self.arm_dofs = self.model.jnt_dofadr[joint_ids]
-        self.arm_actuators = np.array(
-            [self.model.actuator(f"{name}_motor").id for name in joint_names]
-        )
-        self.joint_kp = np.tile(JOINT_KP, 2)
-        self.joint_kd = np.tile(JOINT_KD, 2)
-        self.home_key = self.model.key("home").id
-        self.home_angles = self.model.key_qpos[self.home_key, self.arm_qpos]
-        self.joint_limits = self.model.jnt_range[joint_ids]
-        self.torque_limits = self.model.actuator_ctrlrange[self.arm_actuators, 1]
-        self.cup_sites = [self.model.site(f"{side}_cup").id for side in SIDES]
-        self.cup_bottoms = [self.model.geom(f"{side}_cup_bottom").id for side in SIDES]
-        self.cup_geoms = {
-            geom: i for i, side in enumerate(SIDES)
-            for geom in np.flatnonzero(
-                self.model.geom_bodyid == self.model.body(f"{side}_funnel").id
-            )
-        }
+        self.kin = G1Kinematics(self.model, self.data)
+        self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
+        self.arm_dofs = np.concatenate([p.dofs for p in self.kin.palms])
+        self.arm_actuators = np.concatenate([p.motors for p in self.kin.palms])
+        self.torque_limits = self.model.actuator_forcerange[self.arm_actuators, 1]
+        self.cup_sites = [p.site for p in self.kin.palms]
+        self.cup_geoms = self.kin.contacts
+        self.control_zero = np.zeros(3)
+        self.control_rotation = np.eye(3)
         self.ball_geom_ids = [self.model.geom(f"ball_{i}_geom").id for i in range(3)]
         self.active_ball_geoms = {
             geom: i for i, geom in enumerate(self.ball_geom_ids[:self.active_ball_count])
@@ -102,46 +86,40 @@ class JugglingEnv(gym.Env):
         self.ball_velocities = [
             self.data.joint(f"ball_{i}_free").qvel[:3] for i in range(3)
         ]
-        self.parking_welds = [self.model.eq(f"park_ball_{i}").id for i in (1, 2)]
-        if self.phase == 3:
-            for i in (1, 2):
-                body = self.model.body(f"ball_{i}").id
-                self.model.body_gravcomp[body] = 0.0
         self.floor_geom = self.model.geom("floor").id
         self.ball_radius = float(self.model.geom_size[self.ball_geom_ids[0], 0])
         self.gravity = -float(self.model.opt.gravity[2])
         self.ball_pairs = tuple(combinations(range(self.active_ball_count), 2))
 
-        self.jacobian_position = np.zeros((3, self.model.nv))
-        self.jacobian_rotation = np.zeros_like(self.jacobian_position)
         self.contact_force = np.zeros(6)
         self.action_space = spaces.Box(-1.0, 1.0, shape=(6,), dtype=np.float32)
         self.observation_space = spaces.Box(
-            -np.inf, np.inf, shape=(2 * len(joint_names) + 18,), dtype=np.float32
+            -np.inf, np.inf, shape=(2 * len(self.arm_qpos) + 18,), dtype=np.float32
         )
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         super().reset(seed=seed)
-        mujoco.mj_resetDataKeyframe(self.model, self.data, self.home_key)
-        self.data.eq_active[self.parking_welds] = self.phase < 3
-        mujoco.mj_forward(self.model, self.data)
+        mujoco.mj_resetData(self.model, self.data)
+        self.kin.enable_balls(self.active_ball_count)
+        for palm, target in zip(self.kin.palms, WORKSPACE):
+            self.kin.place(palm, target)
         self.home_cups = self.data.site_xpos[self.cup_sites].copy()
-        left_bottom = self.cup_bottoms[0]
-        position = self.data.geom_xpos[left_bottom].copy()
-        position[:2] += self.np_random.uniform(-0.02, 0.02, size=2)
-        position[2] += self.model.geom_size[left_bottom, 1] + self.ball_radius
+        self.home_angles = self.data.qpos[self.arm_qpos].copy()
+        position = self.home_cups[0].copy()
+        position[:2] += self.np_random.uniform(-0.009, 0.009, size=2)
+        position[2] += 0.002
         self.ball_positions[0][:] = position
         self.flights = [BallFlight(owner=0, peak=float(position[2]))]
         if self.phase == 3:
             # Seed two flights with staggered apices/arrival times. After reset all
             # motion follows MuJoCo dynamics and the agent's Cartesian commands.
             for i, receiver, height, vz, vy in (
-                (1, 1, 0.91, 0.50, -0.30), (2, 0, 1.13, 1.25, 0.27)
+                (1, 1, 0.23, 0.50, -0.30), (2, 0, 0.39, 1.25, 0.27)
             ):
                 position = self.home_cups[receiver].copy()
                 position[0] += self.np_random.uniform(-0.012, 0.012)
                 position[1] -= np.sign(vy) * (0.08 if i == 1 else 0.12)
-                position[2] = height + self.np_random.uniform(-0.01, 0.01)
+                position[2] += height + self.np_random.uniform(-0.01, 0.01)
                 self.ball_positions[i][:] = position
                 self.ball_velocities[i][:] = (0.0, vy, vz)
                 self.flights.append(BallFlight(source=1 - receiver, peak=float(position[2])))
@@ -162,6 +140,15 @@ class JugglingEnv(gym.Env):
         self.previous_cups = self.home_cups.copy()
         self.last_cross_catch: tuple[int, float] | None = None
         self.dropped = False
+        self.dropped_balls = set()
+        self.had_air_collision = False
+        self.continuous_time = 0.0
+        self.episode_done = False
+        self.support_times = [None, None]
+        self.last_render_time = -np.inf
+        self.render_deadline = None
+        if self.render_mode == "human":
+            self.render()
         return self._observation(), self._info()
 
     def step(self, action):
@@ -179,13 +166,21 @@ class JugglingEnv(gym.Env):
         air_collision = False
         for _ in range(self.frame_skip):
             torque = self._control(targets)
-            self.data.ctrl[self.arm_actuators] = torque
             mujoco.mj_step(self.model, self.data)
             mujoco.mj_forward(self.model, self.data)
 
             support, dropped, collided, unwanted_force = self._contacts()
             self.dropped |= dropped
             air_collision |= collided
+            self.had_air_collision |= collided
+            if not self.dropped and not self.had_air_collision:
+                self.continuous_time = self.data.time
+            for arm in range(2):
+                if arm in support:
+                    if self.support_times[arm] is None:
+                        self.support_times[arm] = self.data.time
+                else:
+                    self.support_times[arm] = None
             collision_cost += unwanted_force / 100.0
             effort_cost += float(np.mean(np.square(torque / self.torque_limits)))
 
@@ -212,42 +207,71 @@ class JugglingEnv(gym.Env):
         info["target_xyz_m"] = targets.copy()
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip
         info["torque_cost"] = effort_cost / self.frame_skip
+        self.episode_done = self.dropped or truncated
+        if self.render_mode == "human":
+            self.render()
         return self._observation(), float(reward), self.dropped, truncated, info
 
     def _control(self, targets: np.ndarray) -> np.ndarray:
-        angles = self.data.qpos[self.arm_qpos]
-        home_delta = self.home_angles - angles
-        joint_delta = home_delta.copy()
-        for arm in range(self.controlled_arms):
-            joints = slice(7 * arm, 7 * (arm + 1))
-            dofs = self.arm_dofs[joints]
-            site = self.cup_sites[arm]
-            mujoco.mj_jacSite(
-                self.model, self.data, self.jacobian_position, self.jacobian_rotation, site
+        self.kin.qacc[:] = 0.0
+        for arm, palm in enumerate(self.kin.palms):
+            held_since = self.support_times[arm]
+            distance = min(
+                (np.linalg.norm(pos - self.data.site_xpos[palm.site])
+                 for pos, vel in zip(self.ball_positions[:self.active_ball_count], self.ball_velocities)
+                 if vel[2] < 0.0), default=np.inf
             )
-            rotation = self.data.site_xmat[site].reshape(3, 3)
-            angular_error = 0.5 * np.cross(rotation.T, np.eye(3)).sum(axis=0)
-            error = np.concatenate(
-                (targets[arm] - self.data.site_xpos[site], ORIENTATION_WEIGHT * angular_error)
-            )
-            jacobian = np.vstack(
-                (
-                    self.jacobian_position[:, dofs],
-                    ORIENTATION_WEIGHT * self.jacobian_rotation[:, dofs],
+            if arm < self.controlled_arms:
+                velocity = self.kin.palm_velocity(palm)
+                releasing = held_since is not None and velocity[2] > 0.85
+                if releasing:
+                    self.kin.fingers(palm, "release", (velocity[2] - 0.85) / 1.4)
+                elif held_since is not None:
+                    self.kin.fingers(palm, "cradle", (self.data.time - held_since - 0.02) / 0.07)
+                else:
+                    self.kin.fingers(palm, "open" if distance < 0.25 else "rest")
+                self.kin.qacc[palm.dofs] = self.kin.cartesian_acceleration(
+                    palm, targets[arm], self.control_rotation, self.control_zero,
+                    self.control_zero, self.control_zero, self.control_zero,
+                    compliant=held_since is not None and self.data.time - held_since < 0.035,
                 )
+            else:
+                start = self.home_angles[7 * arm:7 * (arm + 1)]
+                self.kin.qacc[palm.dofs] = 175.0 * (
+                    start - self.data.qpos[palm.qpos]
+                ) - 25.0 * self.data.qvel[palm.dofs]
+                self.kin.fingers(palm, "rest")
+        self.kin.write_arm_torques()
+        return self.data.ctrl[self.arm_actuators]
+
+    def render(self):
+        if self.render_mode != "human":
+            return
+        if self.viewer is None:
+            from mujoco import viewer
+
+            self.viewer = viewer.launch_passive(
+                self.model, self.data, show_right_ui=False,
             )
-            inverse = np.linalg.solve(jacobian @ jacobian.T + IK_REGULARIZATION, jacobian).T
-            posture_delta = (JOINT_IDENTITY - inverse @ jacobian) @ home_delta[joints]
-            joint_delta[joints] = np.clip(inverse @ error + 0.12 * posture_delta, -0.24, 0.24)
-        joint_target = np.clip(
-            angles + joint_delta, self.joint_limits[:, 0], self.joint_limits[:, 1]
-        )
-        torque = (
-            self.joint_kp * (joint_target - angles)
-            - self.joint_kd * self.data.qvel[self.arm_dofs]
-            + self.data.qfrc_bias[self.arm_dofs]
-        )
-        return np.clip(torque, -self.torque_limits, self.torque_limits)
+            front_camera(self.viewer, self.model)
+        if not self.viewer.is_running():
+            return
+        if self.render_deadline is None:
+            self.render_deadline = time.perf_counter() - self.data.time
+        if self.data.time - self.last_render_time >= 1.0 / self.metadata["render_fps"] or self.episode_done:
+            self.viewer.set_texts((
+                None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
+                f"Phase {self.phase} | BALLS | CATCHES | CONTINUOUS",
+                f"{self.active_ball_count - len(self.dropped_balls)} | {self.catches} | {self.continuous_time:.2f} s",
+            ))
+            self.viewer.sync(state_only=True)
+            self.last_render_time = self.data.time
+        time.sleep(max(0.0, self.render_deadline + self.data.time - time.perf_counter()))
+
+    def close(self):
+        if self.viewer is not None:
+            self.viewer.close()
+            self.viewer = None
 
     def _contacts(self) -> tuple[list[int | None], bool, bool, float]:
         support = [None] * self.active_ball_count
@@ -269,7 +293,9 @@ class JugglingEnv(gym.Env):
                 if side is not None and side < self.controlled_arms:
                     support[ball] = side
                     continue
-                dropped |= bool(other == self.floor_geom)
+                if other == self.floor_geom:
+                    self.dropped_balls.add(ball)
+                    dropped = True
             elif first in self.ball_geom_ids or second in self.ball_geom_ids:
                 continue  # Contact between parked balls and their fixed tray.
             mujoco.mj_contactForce(self.model, self.data, i, self.contact_force)
@@ -320,7 +346,7 @@ class JugglingEnv(gym.Env):
             error_xy = delta[:2] + t_impact * velocity[:2]
             alignment = float(np.exp(-0.5 * (np.linalg.norm(error_xy) / 0.07) ** 2))
 
-        if side is None or ball_z >= cups[side, 2] or self._relative_speed(i, side, cups) >= 0.18:
+        if side is None or ball_z >= cups[side, 2] + 0.014 or self._relative_speed(i, side, cups) >= 0.18:
             flight.holding_side = None
             flight.hold_seconds = 0.0
             return event_reward, alignment

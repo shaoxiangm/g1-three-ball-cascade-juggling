@@ -23,14 +23,18 @@ def check_phase(phase: int) -> None:
         assert obs.shape == (46,) and wrapped.action_space.shape == (6,)
         assert wrapped.observation_space.contains(obs)
         assert np.isclose(env.dt * env.frame_skip * EPISODE_STEPS, 10.0)
-        assert env.model.nu == 14 and len(env.ball_geom_ids) == 3
+        assert env.model.nu == 28 and len(env.ball_geom_ids) == 3
+        assert env.model.neq == 0 and len(env.arm_actuators) == 14
+        mesh_ids = env.model.geom_type == mujoco.mjtGeom.mjGEOM_MESH
+        assert np.any(mesh_ids)
+        assert not np.any(env.model.geom_contype[mesh_ids] | env.model.geom_conaffinity[mesh_ids])
         expected_mask = phase != 3
-        assert np.all(env.data.eq_active[env.parking_welds] == expected_mask)
+        assert np.all(env.model.geom_contype[env.ball_geom_ids[1:]] == int(not expected_mask))
         if expected_mask:
             np.testing.assert_array_equal(obs[-12:], np.zeros(12))
             parked = np.array(env.ball_positions[1:])
-            left_bottom = env.data.geom_xpos[env.cup_bottoms[0]]
-            assert np.max(np.abs(obs[28:30] - left_bottom[:2])) <= 0.020001
+            left_bottom = env.home_cups[0]
+            assert np.max(np.abs(obs[28:30] - left_bottom[:2])) <= 0.009001
         else:
             assert obs[36] < obs[42]  # staggered initial height
             assert obs[39] < obs[45]  # staggered vertical velocity
@@ -62,8 +66,10 @@ def check_handoffs() -> None:
             wrapped.reset(seed=100)
             # Exercise the receiver with a reproducible incoming ball. The roll
             # forward and catch are simulated; the initial flight is a fixture.
-            env.ball_positions[0][:] = env.home_cups[receiver] + [0.0, 0.0, 0.18]
-            env.ball_velocities[0][:] = (0.0, 0.0, 0.65)
+            env.ball_positions[0][:] = env.home_cups[receiver] + [0.0, 0.0, 0.10]
+            env.ball_velocities[0][:] = (0.0, 0.0, -0.30)
+            env.flights[0].source = 0
+            env.throws = 1
             mujoco.mj_forward(env.model, env.data)
             episode_reward = 0.0
             for _ in range(60):

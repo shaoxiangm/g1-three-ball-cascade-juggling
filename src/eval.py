@@ -95,13 +95,16 @@ def markdown(phase: int, episodes: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def evaluate(phase: int, baseline: str, checkpoint: Path | None, stats_path: Path | None):
+def evaluate(
+    phase: int, baseline: str, checkpoint: Path | None, stats_path: Path | None,
+    *, episodes: int = len(EVAL_SEEDS), render: bool = False,
+):
     model = PPO.load(checkpoint, device="cpu") if checkpoint else None
     backing = (
         closing(DummyVecEnv([lambda: gym.make(ENV_ID, phase=phase)]))
         if model is not None else nullcontext()
     )
-    with gym.make(ENV_ID, phase=phase) as env, backing as vector:
+    with gym.make(ENV_ID, phase=phase, render_mode="human" if render else None) as env, backing as vector:
         normalizer = None
         if model is not None:
             if (model.observation_space.shape != env.observation_space.shape
@@ -113,7 +116,7 @@ def evaluate(phase: int, baseline: str, checkpoint: Path | None, stats_path: Pat
 
         results = []
         zero_action = np.zeros(env.action_space.shape, dtype=np.float32)
-        for seed in EVAL_SEEDS:
+        for seed in EVAL_SEEDS[:episodes]:
             obs, info = env.reset(seed=seed)
             env.action_space.seed(seed)
             terminated = truncated = False
@@ -135,6 +138,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", type=int, choices=PHASES, default=1)
     parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--episodes", type=int, default=3, choices=range(1, len(EVAL_SEEDS) + 1))
+    parser.add_argument("--render", action="store_true", help="open the native OBS-ready G1 viewer")
     parser.add_argument("--vec-normalize-path", type=Path)
     parser.add_argument("--baseline", choices=("zero", "random"), default="zero")
     args = parser.parse_args(argv)
@@ -144,10 +149,14 @@ def main(argv: list[str] | None = None) -> None:
     stats = None
     if args.model_path:
         stats = args.vec_normalize_path or normalizer_path(args.model_path)
+        if args.vec_normalize_path is None and not stats.is_file():
+            stats = args.model_path.with_name(BEST_STATS)
         for path in (args.model_path, stats):
             if not path.is_file():
                 parser.error(f"file not found: {path}")
-    print(markdown(args.phase, evaluate(args.phase, args.baseline, args.model_path, stats)))
+    results = evaluate(args.phase, args.baseline, args.model_path, stats,
+                       episodes=args.episodes, render=args.render)
+    print(markdown(args.phase, results))
 
 
 if __name__ == "__main__":
