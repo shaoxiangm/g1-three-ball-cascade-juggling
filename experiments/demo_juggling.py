@@ -21,10 +21,11 @@ def status(controller: CascadeController) -> str:
     )
 
 
-def run(controller: CascadeController, seconds: float | None, headless: bool) -> None:
+def run(controller: CascadeController, seconds: float | None, headless: bool) -> tuple[float, int]:
     keys = SimpleQueue()
     paused = False
-    frame_steps = max(1, round(1.0 / (60.0 * controller.dt)))
+    frame_steps = max(1, round(1.0 / (30.0 * controller.dt)))
+    max_frame_steps = max(frame_steps, round(0.10 / controller.dt))
     target_steps = ceil(seconds / controller.dt - 1e-9) if seconds is not None else None
     context = (
         nullcontext() if headless else mujoco.viewer.launch_passive(
@@ -39,9 +40,10 @@ def run(controller: CascadeController, seconds: float | None, headless: bool) ->
                 viewer.cam.azimuth = 135.0
                 viewer.cam.elevation = -15.0
                 viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = False
-        steps = 0
+            viewer.sync(state_only=True)
+        steps = frames = 0
         next_print = 1.0
-        deadline = time.perf_counter()
+        playback_start = deadline = next_overlay = time.perf_counter()
         print(status(controller), flush=True)
         while (target_steps is None or steps < target_steps) and (
             viewer is None or viewer.is_running()
@@ -54,18 +56,22 @@ def run(controller: CascadeController, seconds: float | None, headless: bool) ->
                 if key == glfw.KEY_P:
                     paused = not paused
                 elif key == glfw.KEY_R:
-                    with viewer.lock():
-                        controller.reset()
+                    controller.reset()
                     steps = 0
                     next_print = 1.0
                     paused = False
                 deadline = time.perf_counter()
 
-            batch = frame_steps if target_steps is None else min(frame_steps, target_steps - steps)
+            batch = frame_steps
+            if viewer is not None and not paused:
+                lag = max(0.0, time.perf_counter() - deadline)
+                batch = min(max_frame_steps, batch + int(lag / controller.dt))
+            if target_steps is not None:
+                batch = min(batch, target_steps - steps)
             if not paused:
-                with viewer.lock() if viewer is not None else nullcontext():
-                    for _ in range(batch):
-                        controller.step()
+                # The passive viewer reads physics state only during sync.
+                for _ in range(batch):
+                    controller.step()
                 steps += batch
                 if not np.isfinite(controller.data.qpos).all() or np.any(
                     controller.data.warning.number
@@ -76,19 +82,20 @@ def run(controller: CascadeController, seconds: float | None, headless: bool) ->
                     next_print += 1.0
 
             if viewer is not None:
-                viewer.set_texts((
-                    None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
-                    "BALLS\nCATCHES\nCONTINUOUS\nP / R",
-                    f"{controller.active_balls}\n{controller.catches}\n"
-                    f"{controller.continuous_time:.2f} s\nPause / reset",
-                ))
-                viewer.sync()
                 now = time.perf_counter()
+                if now >= next_overlay:
+                    viewer.set_texts((
+                        None, mujoco.mjtGridPos.mjGRID_TOPLEFT,
+                        "BALLS\nCATCHES\nCONTINUOUS\nP / R",
+                        f"{controller.active_balls}\n{controller.catches}\n"
+                        f"{controller.continuous_time:.2f} s\nPause / reset",
+                    ))
+                    next_overlay = now + 0.10
+                viewer.sync(state_only=True)
+                frames += 1
                 deadline += batch * controller.dt
-                # A slow rendering frame should not trigger a burst of catch-up motion.
-                if deadline < now - 0.10:
-                    deadline = now
-                time.sleep(max(0.0, deadline - now))
+                time.sleep(max(0.0, deadline - time.perf_counter()))
+        return time.perf_counter() - playback_start, frames
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -106,11 +113,9 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--verify-cascade requires at least five simulated seconds")
 
     controller = CascadeController()
-    start = time.perf_counter()
-    run(controller, seconds, args.headless)
-    wall = time.perf_counter() - start
+    wall, frames = run(controller, seconds, args.headless)
     print(
-        f"Simulated {controller.data.time:.3f} s in {wall:.3f} s | "
+        f"Simulated {controller.data.time:.3f} s in {wall:.3f} s | viewer updates={frames} | "
         f"throws={controller.releases} | own catches/ball={controller.catches_per_ball.tolist()} | "
         f"air collision steps={controller.air_collisions} | rhythm misses={controller.rhythm_misses} | "
         f"max release speed error={controller.max_release_error:.3f} m/s",
@@ -126,6 +131,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.verify_cascade and (
         controller.active_balls != 3 or controller.air_collisions or controller.rhythm_misses or
         controller.data.time < seconds - 1e-8 or np.min(controller.catches_per_ball) < 3 or
+        (not args.headless and wall > seconds + max(0.35, 0.10 * seconds)) or
         not controller.flight_count or
         max(abs(controller.flight_min - FLIGHT_TIME), abs(controller.flight_max - FLIGHT_TIME))
         > controller.dt + 1e-8
