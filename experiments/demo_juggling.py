@@ -41,6 +41,8 @@ def run(
                 viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
                 viewer.cam.fixedcamid = controller.model.camera("obs_front").id
                 viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = False
+                viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_ISLAND] = False
+                viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_ACTIVATION] = False
             viewer.sync(state_only=True)
         steps = frames = 0
         next_print = 1.0
