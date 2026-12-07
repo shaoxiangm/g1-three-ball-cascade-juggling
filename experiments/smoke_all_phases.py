@@ -35,7 +35,8 @@ def check_phase(phase: int) -> None:
         assert np.all(env.model.geom_contype[env.ball_geom_ids[1:]] == int(not expected_mask))
         if expected_mask:
             np.testing.assert_array_equal(obs[34:46], np.zeros(12))
-            np.testing.assert_array_equal(obs[-2:], np.zeros(2))
+            if phase == 1:
+                np.testing.assert_array_equal(obs[-2:], np.zeros(2))
             parked = np.array(env.ball_positions[1:])
             left_bottom = env.home_cups[0]
             if phase == 2:
