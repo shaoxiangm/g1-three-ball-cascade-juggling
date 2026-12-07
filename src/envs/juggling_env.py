@@ -183,11 +183,13 @@ class JugglingEnv(gym.Env):
         if self.active_ball_count == 1 and self.ball_velocities[0][2] < 0.0:
             preview = self._landing_preview()
             if preview is not None:
-                _, landing_xy = preview
-                receiver = 0 if self.phase == 1 else 1 - self.flights[0].source
+                flight = self.flights[0]
+                receiver = 0
+                if self.phase == 2:
+                    receiver = (flight.owner or 0) if flight.source is None else 1 - flight.source
                 target_xy = targets[receiver, :2]
-                bounded_xy = np.clip(target_xy, landing_xy - LANDING_TARGET_RADIUS_M,
-                                     landing_xy + LANDING_TARGET_RADIUS_M)
+                bounded_xy = np.clip(target_xy, preview - LANDING_TARGET_RADIUS_M,
+                                     preview + LANDING_TARGET_RADIUS_M)
                 target_clipped = bool(np.any(bounded_xy != target_xy))
                 targets[receiver, :2] = bounded_xy
 
@@ -526,18 +528,20 @@ class JugglingEnv(gym.Env):
             self.cascade_steps = self.cascade_steps + 1 if active_cascade else 0
             self.longest_cascade_steps = max(self.longest_cascade_steps, self.cascade_steps)
 
-    def _landing_preview(self) -> tuple[int, np.ndarray] | None:
+    def _landing_preview(self) -> np.ndarray | None:
         best = None
         earliest = np.inf
         for i, flight in enumerate(self.flights):
-            if flight.source is None or self.ball_support[i] is not None or i in self.dropped_balls:
+            if self.ball_support[i] is not None or i in self.dropped_balls:
                 continue
-            prediction = predict_landing(self.ball_positions[i], self.ball_velocities[i],
-                                         Z_BASE, self.gravity)
+            velocity = self.ball_velocities[i]
+            if flight.source is None and velocity[2] >= 0.0:
+                continue
+            prediction = predict_landing(self.ball_positions[i], velocity, Z_BASE, self.gravity)
             if prediction is not None:
                 landing, remaining = prediction
                 if remaining < earliest:
-                    best = (i, landing[:2])
+                    best = landing[:2]
                     earliest = remaining
         return best
 
@@ -547,7 +551,7 @@ class JugglingEnv(gym.Env):
             ball_state[i, :3] = self.ball_positions[i]
             ball_state[i, 3:] = self.ball_velocities[i]
         preview = self._landing_preview()
-        landing_xy = np.zeros(2) if preview is None else preview[1]
+        landing_xy = np.zeros(2) if preview is None else preview
         return np.concatenate((
             self.data.qpos[self.arm_qpos], self.data.qvel[self.arm_dofs], ball_state.ravel(), landing_xy
         )).astype(np.float32)
