@@ -529,7 +529,7 @@ class JugglingEnv(gym.Env):
             self.catch_streak = self.catch_streak + 1 if qualifies else 0
             self.longest_catch_streak = max(self.longest_catch_streak, self.catch_streak)
         else:
-            qualifies = flight.peak > APEX_TARGET_M
+            qualifies = flight.peak > APEX_TARGET_M and side == receiver
         self.catches_above_target += int(qualifies)
         flight.owner, flight.source = side, None
         flight.caught = True

@@ -53,7 +53,7 @@ class FixedSeedEvalCallback(EvalCallback):
         self.eval_every = eval_every
         self.episodes = []
         self.last_eval_step = None
-        self.best_catch_key: tuple[float, float, float] | None = None
+        self.best_catch_key: tuple[float, ...] | None = None
 
     def _on_training_start(self) -> None:
         super()._on_training_start()
@@ -89,11 +89,19 @@ class FixedSeedEvalCallback(EvalCallback):
         mean_catches = sum(info["catches"] for info in self.episodes) / len(self.episodes)
         drop_rate = sum(info["dropped"] for info in self.episodes) / len(self.episodes)
         mean_qualified = sum(info["catches_above_target"] for info in self.episodes) / len(self.episodes)
-        ranked_catches = mean_qualified if self.phase in (1, 2) else mean_catches
-        catch_key = (ranked_catches, -drop_rate, self.last_mean_reward)
+        catch_key = (mean_qualified, -drop_rate, self.last_mean_reward)
+        cascade_metrics = {}
+        cascade_log = ""
+        if self.phase == 3:
+            mean_cascade = sum(
+                info["cascade_steps"] for info in self.episodes if info["air_collision_steps"] == 0
+            ) / len(self.episodes)
+            catch_key = (mean_cascade, *catch_key)
+            cascade_metrics["mean_collision_free_cascade_steps"] = mean_cascade
+            cascade_log = f"collision-free cascade {mean_cascade:.1f} steps, "
         print(
             f"Eval {self.num_timesteps}: mean catches {mean_catches:.2f}, "
-            f"qualified {mean_qualified:.2f}, drop rate {drop_rate:.0%}, "
+            f"qualified {mean_qualified:.2f}, {cascade_log}drop rate {drop_rate:.0%}, "
             f"mean reward {self.last_mean_reward:.3f}"
         )
         if self.best_catch_key is None or catch_key > self.best_catch_key:
@@ -107,10 +115,14 @@ class FixedSeedEvalCallback(EvalCallback):
                     "mean_qualified_catches": mean_qualified,
                     "drop_rate": drop_rate,
                     "mean_reward": self.last_mean_reward,
+                    **cascade_metrics,
                 }, indent=2) + "\n",
                 encoding="utf-8",
             )
-            print("New best checkpoint by catches, drop rate, and reward.")
+            if self.phase == 3:
+                print("New best checkpoint by collision-free cascade, qualified catches, drops, and reward.")
+            else:
+                print("New best checkpoint by catches, drop rate, and reward.")
         return keep_training
 
 
