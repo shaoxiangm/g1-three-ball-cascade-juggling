@@ -453,7 +453,12 @@ class JugglingEnv(gym.Env):
             if side is not None or flight.owner is None:
                 return 0.0, 0.0
             if self.phase == 1:
-                if velocity[2] <= 0.0:
+                launch = self.prior.throw
+                if (
+                    launch is None or self.data.time < launch.start
+                    or self.data.time >= self.prior.recover.end
+                    or velocity[2] <= 0.85 or ball_z < cups[flight.owner, 2] - 0.025
+                ):
                     return 0.0, 0.0
                 flight.peak = ball_z
             elif velocity[2] <= 0.25 or ball_z - cups[flight.owner, 2] <= self.ball_radius:
