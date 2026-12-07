@@ -16,10 +16,10 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 
 if __package__:
-    from .envs.juggling_env import ENV_ID, PHASES
+    from .envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES
     from .eval import BEST_STATS, EVAL_SEEDS, FINAL_STATS, markdown, normalizer_path
 else:
-    from envs.juggling_env import ENV_ID, PHASES
+    from envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES
     from eval import BEST_STATS, EVAL_SEEDS, FINAL_STATS, markdown, normalizer_path
 
 
@@ -96,9 +96,25 @@ class FixedSeedEvalCallback(EvalCallback):
             mean_cascade = sum(
                 info["cascade_steps"] for info in self.episodes if info["air_collision_steps"] == 0
             ) / len(self.episodes)
-            catch_key = (mean_cascade, *catch_key)
-            cascade_metrics["mean_collision_free_cascade_steps"] = mean_cascade
-            cascade_log = f"collision-free cascade {mean_cascade:.1f} steps, "
+            full_episodes = sum(info["steps"] == EPISODE_STEPS for info in self.episodes)
+            collision_rate = sum(info["air_collision_steps"] > 0 for info in self.episodes) / len(self.episodes)
+            passes_gate = (
+                drop_rate == 0.0 and full_episodes == len(self.episodes) and collision_rate <= 0.10
+            )
+            catch_key = (
+                passes_gate, full_episodes, -drop_rate, -collision_rate,
+                mean_cascade, mean_qualified, self.last_mean_reward,
+            )
+            cascade_metrics = {
+                "passes_final_gate": passes_gate,
+                "full_episodes": full_episodes,
+                "air_collision_rate": collision_rate,
+                "mean_collision_free_cascade_steps": mean_cascade,
+            }
+            cascade_log = (
+                f"full episodes {full_episodes}/{len(self.episodes)}, air collision rate {collision_rate:.0%}, "
+                f"collision-free cascade {mean_cascade:.1f} steps, "
+            )
         print(
             f"Eval {self.num_timesteps}: mean catches {mean_catches:.2f}, "
             f"qualified {mean_qualified:.2f}, {cascade_log}drop rate {drop_rate:.0%}, "
@@ -120,7 +136,7 @@ class FixedSeedEvalCallback(EvalCallback):
                 encoding="utf-8",
             )
             if self.phase == 3:
-                print("New best checkpoint by collision-free cascade, qualified catches, drops, and reward.")
+                print("New best checkpoint by final Phase 3 gate, completion, safety, cascade, catches, and reward.")
             else:
                 print("New best checkpoint by catches, drop rate, and reward.")
         return keep_training
