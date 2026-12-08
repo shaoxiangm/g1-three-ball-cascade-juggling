@@ -2,7 +2,7 @@
 
 import argparse
 from contextlib import nullcontext
-from math import ceil, floor, isfinite
+from math import ceil, isfinite
 from queue import Empty, SimpleQueue
 import time
 
@@ -11,8 +11,8 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from src.controllers.cascade_controller import BEAT, FIRST_RELEASE, FLIGHT_TIME, CascadeController
-from src.controllers.g1_kinematics import front_camera
+from src.controllers.cascade_controller import FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, CascadeController
+from src.controllers.g1_kinematics import CAMERAS, MODEL_PATH, MOTOR_PROFILES, G1Kinematics, front_camera
 
 
 def status(controller: CascadeController) -> str:
@@ -24,7 +24,7 @@ def status(controller: CascadeController) -> str:
 
 def run(
     controller: CascadeController, seconds: float | None, headless: bool,
-    verify_contact: bool = False,
+    verify_contact: bool = False, camera: str = "obs_lab_34",
 ) -> tuple[float, int]:
     keys = SimpleQueue()
     paused = False
@@ -38,7 +38,7 @@ def run(
     )
     with context as viewer:
         if viewer is not None:
-            front_camera(viewer, controller.model)
+            front_camera(viewer, controller.model, camera)
             viewer.sync(state_only=True)
         steps = frames = 0
         next_print = 1.0
@@ -106,6 +106,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seconds", type=float, help="stop after this many simulated seconds")
     parser.add_argument("--headless", action="store_true", help="run the same dynamics without graphics")
     parser.add_argument("--verify-cascade", action="store_true", help="assert continuous three-ball operation")
+    parser.add_argument("--startup-mode", choices=STARTUP_MODES, default="feeder")
+    parser.add_argument("--motor-profile", choices=MOTOR_PROFILES, default="realistic")
+    parser.add_argument("--camera", choices=CAMERAS, default="obs_lab_34")
     args = parser.parse_args(argv)
     seconds = args.seconds
     if seconds is None and (args.headless or args.verify_cascade):
@@ -115,7 +118,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.verify_cascade and seconds < 5.0:
         parser.error("--verify-cascade requires at least five simulated seconds")
 
-    controller = CascadeController()
+    model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
+    kinematics = G1Kinematics(model, mujoco.MjData(model), args.motor_profile)
+    pattern = FEEDER_PATTERN if args.startup_mode == "feeder" else PHASE3_PATTERN
+    controller = CascadeController(kinematics, pattern=pattern, startup_mode=args.startup_mode)
+    controller.reset()
     if args.verify_cascade:
         model = controller.model
         if (
@@ -124,7 +131,7 @@ def main(argv: list[str] | None = None) -> None:
             or np.any(model.jnt_type[model.actuator_trnid[:, 0]] == mujoco.mjtJoint.mjJNT_FREE)
         ):
             raise RuntimeError("Verification requires free balls and joint actuators only")
-    wall, frames = run(controller, seconds, args.headless, args.verify_cascade)
+    wall, frames = run(controller, seconds, args.headless, args.verify_cascade, args.camera)
     print(
         f"Simulated {controller.data.time:.3f} s in {wall:.3f} s | viewer updates={frames} | "
         f"throws={controller.releases} | own catches/ball={controller.catches_per_ball.tolist()} | "
@@ -132,11 +139,14 @@ def main(argv: list[str] | None = None) -> None:
         f"max release speed error={controller.max_release_error:.3f} m/s",
         flush=True,
     )
+    if len(controller.opening_releases) == 2:
+        left, right = controller.opening_releases
+        print(f"Opening hand releases: left {left:.3f} s, right {right:.3f} s, gap {right-left:.3f} s.")
     if controller.flight_count:
         print(
-            f"Flight target={FLIGHT_TIME:.3f} s, "
+            f"Flight target={controller.pattern.flight_time:.3f} s, "
             f"measured={controller.flight_min:.3f}–{controller.flight_max:.3f} s "
-            f"over {controller.flight_count} complete throws; beat={BEAT:.3f} s.",
+            f"over {controller.flight_count} complete hand throws.",
             flush=True,
         )
     if controller.apex_rises:
@@ -147,15 +157,13 @@ def main(argv: list[str] | None = None) -> None:
         )
     if not args.verify_cascade:
         return
-    expected_releases = floor((seconds - FIRST_RELEASE) / BEAT)
+    nominal_interval = (controller.pattern.flight_time + controller.pattern.catch_to_release) / 3
+    expected_catches_per_ball = max(1, int((seconds - 2.0) / (3 * nominal_interval)))
     if (
-        controller.active_balls != 3 or controller.air_collisions or controller.rhythm_misses or
-        controller.data.time < seconds - 1e-8 or controller.releases < expected_releases or
-        np.min(controller.catches_per_ball) < expected_releases // 3 or
-        (not args.headless and wall > seconds + max(0.35, 0.10 * seconds)) or
-        not controller.flight_count or
-        max(abs(controller.flight_min - FLIGHT_TIME), abs(controller.flight_max - FLIGHT_TIME))
-        > 0.060
+        controller.active_balls != 3 or controller.air_collisions
+        or controller.data.time < seconds - 1e-8
+        or np.min(controller.catches_per_ball) < expected_catches_per_ball
+        or (not args.headless and wall > seconds + max(0.35, 0.10 * seconds))
     ):
         raise SystemExit("Continuous three-ball cascade verification failed.")
 

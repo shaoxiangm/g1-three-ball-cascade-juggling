@@ -13,12 +13,12 @@ from gymnasium import spaces
 
 if __package__ == "src.envs":
     from ..controllers.single_ball_prior import SingleBallPrior
-    from ..controllers.cascade_controller import CascadeController, PHASE3_PATTERN, predict_landing
-    from ..controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
+    from ..controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
+    from ..controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 else:
     from controllers.single_ball_prior import SingleBallPrior
-    from controllers.cascade_controller import CascadeController, PHASE3_PATTERN, predict_landing
-    from controllers.g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
+    from controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
+    from controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 
 
 ENV_ID = "ThreeBallJuggling-v1"
@@ -32,6 +32,7 @@ PHASE1_DROP_Z = 0.72
 PHASE2_RESET_POSITION_NOISE_M = 0.02
 PHASE2_RESET_VELOCITY_NOISE_MPS = 0.05
 PHASE3_INITIAL_XY_NOISE_M = 0.0003
+FEEDER_PALM_REPEATABILITY_M = 0.00003
 PHASE3_AIR_COLLISION_REWARD = -5.0
 RESIDUAL_LIMIT_M = 0.05
 RESIDUAL_L2_WEIGHT = 0.1
@@ -61,6 +62,7 @@ class JugglingEnv(gym.Env):
     def __init__(
         self, phase: int = 1, frame_skip: int = FRAME_SKIP,
         max_episode_steps: int = EPISODE_STEPS, render_mode: str | None = None,
+        startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
     ):
         super().__init__()
         if phase not in PHASES:
@@ -69,6 +71,12 @@ class JugglingEnv(gym.Env):
             raise ValueError("frame_skip and max_episode_steps must be positive")
         if render_mode not in (None, "human"):
             raise ValueError(f"Unsupported render mode {render_mode}")
+        if startup_mode not in STARTUP_MODES or (phase != 3 and startup_mode != "steady"):
+            raise ValueError("Feeder startup is available only in Phase 3")
+        self.startup_mode = startup_mode
+        if camera not in CAMERAS:
+            raise ValueError(f"Unknown camera: {camera}")
+        self.camera = camera
         self.render_mode = render_mode
         self.viewer = None
         self.hud_font = None
@@ -81,9 +89,11 @@ class JugglingEnv(gym.Env):
         self.data = mujoco.MjData(self.model)
         self.dt = self.model.opt.timestep
 
-        self.kin = G1Kinematics(self.model, self.data)
+        self.kin = G1Kinematics(self.model, self.data, motor_profile)
+        pattern = FEEDER_PATTERN if startup_mode == "feeder" else PHASE3_PATTERN
         self.cascade_prior = (
-            CascadeController(self.kin, pattern=PHASE3_PATTERN) if self.phase == 3 else None
+            CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode)
+            if self.phase == 3 else None
         )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
         self.arm_dofs = np.concatenate([p.dofs for p in self.kin.palms])
@@ -119,16 +129,21 @@ class JugglingEnv(gym.Env):
         super().reset(seed=seed)
         if self.cascade_prior is not None:
             # Horizontal scatter preserves the prescribed ballistic ages and arrival spacing.
-            xy_offsets = self.np_random.uniform(
-                -PHASE3_INITIAL_XY_NOISE_M, PHASE3_INITIAL_XY_NOISE_M, size=(3, 2),
+            scatter = (
+                FEEDER_PALM_REPEATABILITY_M if self.startup_mode == "feeder" else PHASE3_INITIAL_XY_NOISE_M
             )
+            xy_offsets = self.np_random.uniform(-scatter, scatter, size=(3, 2))
             self.cascade_prior.reset(xy_offsets)
-            self.flights = [BallFlight(owner=0, peak=float(self.ball_positions[0][2]))]
-            for ball in range(1, self.active_ball_count):
-                flight = self.cascade_prior.flights[ball]
+            self.flights = [
+                BallFlight(peak=float(position[2])) for position in self.ball_positions
+            ]
+            self.flights[0].owner = 0
+            if self.startup_mode == "feeder":
+                self.flights[1].owner = 1
+            for ball, flight in self.cascade_prior.flights.items():
                 position, velocity = self.ball_positions[ball], self.ball_velocities[ball]
-                peak = position[2] + velocity[2]**2 / (2.0 * self.gravity)
-                self.flights.append(BallFlight(source=1 - flight.receiver, peak=float(peak)))
+                self.flights[ball].source = 1 - flight.receiver
+                self.flights[ball].peak = float(position[2] + velocity[2]**2 / (2.0 * self.gravity))
         else:
             self._reset_single_ball()
         self.home_cups = self.data.site_xpos[self.cup_sites].copy()
@@ -143,7 +158,7 @@ class JugglingEnv(gym.Env):
             ]
 
         self.elapsed_steps = 0
-        self.throws = self.active_ball_count - 1
+        self.throws = self.active_ball_count - 1 if self.startup_mode == "steady" else 0
         self.catches = 0
         self.cross_catches = 0
         self.catches_above_target = 0
@@ -369,7 +384,7 @@ class JugglingEnv(gym.Env):
             self.viewer = viewer.launch_passive(
                 self.model, self.data, show_right_ui=False,
             )
-            front_camera(self.viewer, self.model)
+            front_camera(self.viewer, self.model, self.camera)
             try:
                 from PIL import ImageFont
 
@@ -444,8 +459,13 @@ class JugglingEnv(gym.Env):
         if self.phase == 1 and self.ball_positions[0][2] < PHASE1_DROP_Z:
             self.dropped_balls.add(0)
             dropped = True
+        feeder_support = (
+            self.cascade_prior is not None and self.cascade_prior.feeder is not None
+            and self.cascade_prior.feeder.supports_ball()
+        )
         air_collision = any(
-            support[a] is None and support[b] is None
+            not (feeder_support and 2 in (a, b))
+            and support[a] is None and support[b] is None
             and a not in self.dropped_balls and b not in self.dropped_balls
             for a, b in ball_contacts
         )
@@ -607,6 +627,10 @@ class JugglingEnv(gym.Env):
         earliest = np.inf
         for i, flight in enumerate(self.flights):
             if self.ball_support[i] is not None or i in self.dropped_balls:
+                continue
+            if (
+                i == 2 and self.startup_mode == "feeder" and not self.cascade_prior.feeder.released
+            ):
                 continue
             velocity = self.ball_velocities[i]
             if flight.source is None and velocity[2] >= 0.0:

@@ -11,6 +11,11 @@ SIDES = ("left", "right")
 WORKSPACE = np.array([[0.25, 0.16, 0.92], [0.25, -0.16, 0.92]])
 ROTATION_WEIGHT = 0.30
 REGULARIZATION = np.eye(6) * 0.027**2
+MOTOR_PROFILES = ("ideal", "realistic")
+CAMERAS = ("obs_front", "obs_lab_34")
+MOTOR_TAU = 0.0081
+MOTOR_ARMATURE = np.array([0.0257] * 4 + [0.010] * 3)
+MOTOR_NO_LOAD_SPEED = np.array([35.0] * 4 + [45.0] * 3)
 
 
 @dataclass
@@ -34,7 +39,12 @@ def smoothstep(value: float) -> float:
 
 
 class G1Kinematics:
-    def __init__(self, model: mujoco.MjModel, data: mujoco.MjData):
+    def __init__(
+        self, model: mujoco.MjModel, data: mujoco.MjData, motor_profile: str = "ideal",
+    ):
+        if motor_profile not in MOTOR_PROFILES:
+            raise ValueError(f"Unknown motor profile: {motor_profile}")
+        self.motor_profile = motor_profile
         self.model, self.data = model, data
         by_joint = {
             int(joint): i for i, (joint, _) in enumerate(model.actuator_trnid)
@@ -74,6 +84,14 @@ class G1Kinematics:
                 np.array([by_joint[j] for j in chain]), np.array(fingers),
                 model.jnt_range[chain], home, signs, np.zeros(len(fingers)), bias,
             ))
+        if motor_profile == "realistic":
+            dt = model.opt.timestep
+            self.release_lead = np.expm1(-dt / 0.003) / np.expm1(-dt / MOTOR_TAU) - 1.0
+            for palm in self.palms:
+                model.dof_armature[palm.dofs] = MOTOR_ARMATURE
+                model.dof_damping[palm.dofs] = [0.19] * 4 + [0.18] * 3
+                model.dof_frictionloss[palm.dofs] = [0.005] * 4 + [0.002] * 3
+                model.actuator_dynprm[palm.motors, 0] = MOTOR_TAU
         self.jacp = np.zeros((3, model.nv))
         self.jacr = np.zeros_like(self.jacp)
         self.dot_p = np.zeros_like(self.jacp)
@@ -97,6 +115,7 @@ class G1Kinematics:
             self.model.geom_contype[geom] = 1 if enabled else 0
             self.model.geom_conaffinity[geom] = 15 if enabled else 0
             self.model.geom_group[geom] = 0 if enabled else 5
+            self.model.geom_group[self.model.geom(f"ball_{i}_band").id] = 2 if enabled else 5
 
     def place(self, palm: Palm, target: np.ndarray) -> None:
         self.data.qpos[palm.qpos] = palm.posture
@@ -166,9 +185,18 @@ class G1Kinematics:
         self.torques += self.data.qfrc_bias
         for palm in self.palms:
             limits = self.model.actuator_forcerange[palm.motors]
-            self.data.ctrl[palm.motors] = np.clip(
-                self.torques[palm.dofs], limits[:, 0], limits[:, 1]
-            )
+            command = self.torques[palm.dofs]
+            if self.motor_profile == "realistic":
+                speed = self.data.qvel[palm.dofs]
+                command = command + self.model.dof_damping[palm.dofs] * speed
+                command += self.model.dof_frictionloss[palm.dofs] * np.tanh(speed / 0.05)
+                # Predict the original short-lag motor response one substep ahead.
+                # The voltage envelope bounds this compensation during fast motion.
+                drive = self.data.act[self.model.actuator_actadr[palm.motors]]
+                command += self.release_lead * (command - drive)
+                capacity = np.clip(1.0 - np.abs(speed) / MOTOR_NO_LOAD_SPEED, 0.0, 1.0)
+                limits = limits * capacity[:, None]
+            self.data.ctrl[palm.motors] = np.clip(command, limits[:, 0], limits[:, 1])
 
     @staticmethod
     def finger_pose(palm: Palm, phase: str, progress: float = 0.0):
@@ -190,10 +218,10 @@ class G1Kinematics:
         self.model.actuator_biasprm[palm.fingers, 2] = -kv
 
 
-def front_camera(viewer, model: mujoco.MjModel) -> None:
+def front_camera(viewer, model: mujoco.MjModel, camera: str = "obs_front") -> None:
     with viewer.lock():
         viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
-        viewer.cam.fixedcamid = model.camera("obs_front").id
+        viewer.cam.fixedcamid = model.camera(camera).id
         viewer.opt.geomgroup[5] = False
         for flag in (mujoco.mjtVisFlag.mjVIS_CONTACTPOINT, mujoco.mjtVisFlag.mjVIS_ISLAND,
                      mujoco.mjtVisFlag.mjVIS_ACTIVATION):

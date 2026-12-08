@@ -10,15 +10,17 @@
   </visual>
   <asset>
     <texture name="sky" type="skybox" builtin="gradient" rgb1="0.090 0.125 0.180" rgb2="0.29 0.35 0.44" width="512" height="3072" />
-    <texture name="floor_tiles" type="2d" builtin="checker" rgb1="0.15 0.22 0.30" rgb2="0.21 0.30 0.40" width="512" height="512" />
+    <texture name="floor_tiles" type="2d" builtin="checker" rgb1="0.15 0.22 0.30" rgb2="0.21 0.30 0.40" width="1024" height="1024" mark="edge" markrgb="0.28 0.34 0.42" />
     <material name="tile" texture="floor_tiles" texuniform="true" texrepeat="5 5" reflectance="0.05" shininess="0.22" specular="0.1" />
     <material name="ceramic" rgba="0.94 0.96 0.99 1" shininess="0.66" specular="0.43" />
     <material name="graphite" rgba="0.075 0.097 0.13 1" shininess="0.20" specular="0.10" />
     <material name="left_orange" rgba="1 0.38 0.08 1" shininess="0.44" />
     <material name="right_blue" rgba="0.12 0.45 0.93 1" shininess="0.44" />
-    <material name="coral_ball" rgba="0.97 0.12 0.25 1" shininess="0.44" />
-    <material name="lemon_ball" rgba="1 0.82 0.08 1" shininess="0.44" />
-    <material name="mint_ball" rgba="0.08 0.83 0.62 1" shininess="0.44" />
+    <material name="coral_ball" rgba="0.94 0.07 0.12 1" shininess="0.16" specular="0.12" />
+    <material name="cobalt_ball" rgba="0.07 0.24 0.92 1" shininess="0.16" specular="0.12" />
+    <material name="amber_ball" rgba="1 0.52 0.025 1" shininess="0.16" specular="0.12" />
+    <material name="ball_band" rgba="0.96 0.95 0.86 1" shininess="0.12" specular="0.08" />
+    <mesh name="sand_ball_band" file="sand_ball_band.obj" />
     <material name="black" rgba="0.2 0.2 0.2 1" />
     <material name="metal" rgba="0.7 0.7 0.7 1" />
     <mesh file="unitree_g1/assets/pelvis.STL" />
@@ -94,20 +96,24 @@
     <body name="studio_camera_mount" euler="0 0 1.57079632679">
       <camera name="obs_front" pos="0 -1.25 1.22" xyaxes="1 0 0 0 0.28 0.96" fovy="67" />
     </body>
-    <light name="key" pos="0.5 -0.65 3.4" dir="-0.15 0.14 -1" directional="true" castshadow="true" diffuse="0.65 0.65 0.67" />
-    <light name="fill" pos="1.0 1.8 2.5" dir="-0.22 -0.42 -1" directional="true" castshadow="false" diffuse="0.26 0.31 0.39" />
+    <camera name="obs_lab_34" pos="1.87 1.14 1.66" xyaxes="-0.499865 0.866103 0.000000 -0.294295 -0.169850 0.940501" fovy="52" />
+    <light name="key" pos="0.5 -0.65 3.4" dir="-0.15 0.14 -1" directional="true" castshadow="true" diffuse="0.63 0.61 0.59" />
+    <light name="fill" pos="1.0 1.8 2.5" dir="-0.22 -0.42 -1" directional="true" castshadow="false" diffuse="0.29 0.33 0.40" />
     <geom name="floor" class="skin" type="plane" size="6 6 0.08" material="tile" contype="8" />
     <body name="ball_0" pos="0.5 0.3 0.76">
       <freejoint name="ball_0_free" />
       <geom name="ball_0_geom" class="sand_ball" material="coral_ball" />
+      <geom name="ball_0_band" class="visual" mesh="sand_ball_band" material="ball_band" />
     </body>
     <body name="ball_1" pos="1.5 -0.16 .08" gravcomp="1">
       <freejoint name="ball_1_free" />
-      <geom name="ball_1_geom" class="sand_ball" material="lemon_ball" />
+      <geom name="ball_1_geom" class="sand_ball" material="cobalt_ball" />
+      <geom name="ball_1_band" class="visual" mesh="sand_ball_band" material="ball_band" />
     </body>
     <body name="ball_2" pos="1.5 0.16 .08" gravcomp="1">
       <freejoint name="ball_2_free" />
-      <geom name="ball_2_geom" class="sand_ball" material="mint_ball" />
+      <geom name="ball_2_geom" class="sand_ball" material="amber_ball" />
+      <geom name="ball_2_band" class="visual" mesh="sand_ball_band" material="ball_band" />
     </body>
     <body name="pelvis" pos="0 0 0.85">
       <inertial pos="0 0 -0.07605" quat="1 0 -0.000399148 0" mass="3.813" diaginertia="0.010549 0.0093089 0.0079184" />
@@ -296,7 +302,27 @@
     </body>
     <geom name="pedestal" type="cylinder" pos="0 0 0.44" size=".082 .39" material="graphite" contype="0" conaffinity="0" />
     <geom name="pedestal_base" type="cylinder" pos="0 0 .035" size=".22 .035" material="graphite" contype="0" conaffinity="0" />
+    <body name="lab_feeder" pos="0.235 0.5275 0">
+      <geom name="feeder_base" type="box" size="0.092 0.072 0.022" pos="0 0 0.022" class="visual" material="graphite" />
+      <geom type="box" size="0.024 0.021 0.326" pos="0 0 0.356" class="visual" material="graphite" />
+      <geom type="box" size="0.035 0.033 0.014" pos="0 0 0.665" class="visual" material="metal" />
+      <geom type="capsule" fromto="0 0.013 0.685 0 -0.006 0.757" size="0.022" class="visual" material="graphite" />
+      <geom name="feeder_guide_a" type="sphere" pos="0.015 -0.03782 0.77958" size="0.009" contype="0" conaffinity="0" material="graphite" />
+      <geom name="feeder_guide_b" type="sphere" pos="-0.015 -0.03782 0.77958" size="0.009" contype="0" conaffinity="0" material="graphite" />
+      <body name="feeder_carriage" pos="0 0.009918 0.754352" zaxis="0 -0.268 0.963418">
+        <joint name="feeder_slide" type="slide" axis="0 0 1" range="-0.008 0.145" damping="0.13" armature="0.03" />
+        <inertial pos="0 0 -0.018" mass="0.26" diaginertia="0.00018 0.00018 0.00010" />
+        <geom type="capsule" fromto="0 0 -0.095 0 0 -0.005" size="0.008" class="visual" material="metal" />
+        <geom name="feeder_cup" type="cylinder" size="0.028 0.004" contype="0" conaffinity="0" material="graphite" />
+        <site name="feeder_ball_center" pos="0 0 0.03710" size="0.002" rgba="0 0 0 0" />
+      </body>
+    </body>
   </worldbody>
+  <contact>
+    <pair geom1="ball_2_geom" geom2="feeder_cup" condim="1" solref="0.004 1.4" solimp="0.95 0.99 0.001" />
+    <pair geom1="ball_2_geom" geom2="feeder_guide_a" condim="1" solref="0.004 1.4" solimp="0.95 0.99 0.001" />
+    <pair geom1="ball_2_geom" geom2="feeder_guide_b" condim="1" solref="0.004 1.4" solimp="0.95 0.99 0.001" />
+  </contact>
   <actuator>
     <general class="qdd" name="left_shoulder_pitch_drive" joint="left_shoulder_pitch_joint" ctrlrange="-48 48" forcerange="-48 48" />
     <general class="qdd" name="left_shoulder_roll_drive" joint="left_shoulder_roll_joint" ctrlrange="-42 42" forcerange="-42 42" />
@@ -326,5 +352,6 @@
     <position name="right_hand_middle_1_drive" joint="right_hand_middle_1_joint" kp="2.6" kv=".079" timeconst=".005" inheritrange="1" forcerange="-1.4 1.4" />
     <position name="right_hand_index_0_drive" joint="right_hand_index_0_joint" kp="2.6" kv=".079" timeconst=".005" inheritrange="1" forcerange="-1.4 1.4" />
     <position name="right_hand_index_1_drive" joint="right_hand_index_1_joint" kp="2.6" kv=".079" timeconst=".005" inheritrange="1" forcerange="-1.4 1.4" />
+    <motor name="feeder_drive" joint="feeder_slide" ctrlrange="-85 85" />
   </actuator>
 </mujoco>

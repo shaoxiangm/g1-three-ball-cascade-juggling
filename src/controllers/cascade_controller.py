@@ -1,6 +1,6 @@
 """Model-based three-ball cascade with ballistic preview and physical contact."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 
 import mujoco
@@ -8,6 +8,12 @@ import numpy as np
 
 
 from .g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, Palm, smoothstep
+from .side_feeder import SideFeeder
+
+STARTUP_MODES = ("steady", "feeder")
+OPENING_BEAT = 0.2989
+FEEDER_TRIGGER_DELAY = 0.0042
+FEEDER_CATCH_TO_RELEASE = 0.2498
 GRAVITY = 9.81
 BEAT = 0.29414819091454625
 FLIGHT_TIME = 2.0 * BEAT
@@ -41,6 +47,8 @@ class CascadePattern:
     initial_settle: float
     low_y: float
     initial_ages: tuple[float, float]
+    catch_sink: float = CATCH_SINK
+    load_depth: float = LOW_Z
 
 
 DEMO_PATTERN = CascadePattern(
@@ -69,6 +77,14 @@ PHASE3_PATTERN = CascadePattern(
     initial_settle=0.017,
     low_y=0.107,
     initial_ages=(2 * PHASE3_FLIGHT_TIME / 3, PHASE3_FLIGHT_TIME / 3),
+)
+
+
+# Keep the R016 lane geometry and flight time, with retimed handovers after feeding.
+FEEDER_PATTERN = replace(
+    PHASE3_PATTERN, first_release=0.3037, initial_settle=0.0294,
+    catch_to_release=0.3481, recovery_time=0.1517, low_y=0.1119,
+    catch_sink=0.03015, load_depth=0.04215,
 )
 
 
@@ -178,6 +194,7 @@ class Flight:
     released_at: float | None = None
     palm_z_at_release: float = 0.0
     max_ball_z: float = 0.0
+    from_feeder: bool = False
 
 
 @dataclass
@@ -209,6 +226,7 @@ class CascadeController:
 
     def __init__(
         self, kinematics: G1Kinematics | None = None, *, pattern: CascadePattern = DEMO_PATTERN,
+        startup_mode: str = "steady",
     ) -> None:
         if kinematics is None:
             model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
@@ -217,6 +235,9 @@ class CascadeController:
             self.kin = kinematics
         self.model, self.data = self.kin.model, self.kin.data
         self.pattern = pattern
+        if startup_mode not in STARTUP_MODES:
+            raise ValueError(f"Unknown startup mode: {startup_mode}")
+        self.startup_mode = startup_mode
         self.dt = float(self.model.opt.timestep)
         self.ball_qpos = [self.data.joint(f"ball_{i}_free").qpos for i in range(3)]
         self.ball_qvel = [self.data.joint(f"ball_{i}_free").qvel for i in range(3)]
@@ -254,10 +275,29 @@ class CascadeController:
         self.apex_rises: list[float] = []
         self.last_throw: tuple[float, int] | None = None
         self.rhythm_misses = 0
+        self.opening_releases: list[float] = []
 
         # These are the only writes to ball position and velocity.
         self.ball_qpos[0][:3] = self.data.site_xpos[self.hands[0].palm.site]
         self.ball_qpos[0][2] += 0.001
+        self.feeder = SideFeeder(self.model, self.data) if self.startup_mode == "feeder" else None
+        if self.feeder is not None:
+            self.ball_qpos[1][:3] = self.data.site_xpos[self.hands[1].palm.site]
+            self.ball_qpos[1][2] += 0.001
+            self.ball_qpos[2][:3] = self.data.site_xpos[self.feeder.site]
+        else:
+            self._seed_steady_flights()
+        if xy_offsets is not None:
+            for ball, offset in enumerate(xy_offsets):
+                if ball != 2 or self.feeder is None:
+                    self.ball_qpos[ball][:2] += offset
+        mujoco.mj_forward(self.model, self.data)
+        self.first_release_pending = self.pattern.initial_settle > 0.0 or self.feeder is not None
+        self.right_release_pending = self.feeder is not None
+        if not self.first_release_pending:
+            self._begin_scoop(0, 0, self.pattern.first_release, None)
+
+    def _seed_steady_flights(self) -> None:
         for launcher, age in enumerate(self.pattern.initial_ages):
             ball, receiver = launcher + 1, 1 - launcher
             origin = self.pattern.release[launcher]
@@ -265,13 +305,6 @@ class CascadeController:
             self.ball_qpos[ball][:3] = origin + age * velocity + 0.5 * age**2 * DOWN
             self.ball_qvel[ball][:3] = velocity + age * DOWN
             self.flights[ball] = Flight(receiver, self.pattern.flight_time - age)
-        if xy_offsets is not None:
-            for ball, offset in enumerate(xy_offsets):
-                self.ball_qpos[ball][:2] += offset
-        mujoco.mj_forward(self.model, self.data)
-        self.first_release_pending = self.pattern.initial_settle > 0.0
-        if not self.first_release_pending:
-            self._begin_scoop(0, 0, self.pattern.first_release, None)
 
     def _begin_scoop(self, side: int, ball: int, release: float, flight: Flight | None) -> None:
         hand = self.hands[side]
@@ -295,7 +328,7 @@ class CascadeController:
         inward = -1.0 if side == 0 else 1.0
         command_velocity = hand.desired_velocity + RELEASE_VELOCITY_CORRECTION * [1.0, inward, 1.0]
         x_shift = SCOOP_FORE_AFT * (planned_release[0] - self.pattern.catch[side, 0])
-        low = self.pattern.catch[side] + [x_shift, inward * self.pattern.low_y, -LOW_Z]
+        low = self.pattern.catch[side] + [x_shift, inward * self.pattern.low_y, -self.pattern.load_depth]
         hand.load = ScoopArc(self.data.time, throw_start, position, velocity, low)
         hand.throw = Quintic.between(
             throw_start, release, low, ZERO, ZERO, planned_release,
@@ -331,6 +364,10 @@ class CascadeController:
                 self.rhythm_misses += 1
         self.last_throw = (t, side)
         self.releases += 1
+        if self.feeder is not None and len(self.opening_releases) < 2:
+            self.opening_releases.append(t)
+        if self.feeder is not None and side == 0 and hand.ball == 0 and self.feeder.start_time is None:
+            self.feeder.start_time = self.data.time + FEEDER_TRIGGER_DELAY
         self.flights[hand.ball] = Flight(
             1 - side, hand.release_time + self.pattern.flight_time, t,
             hand.separated_palm_z, float(self.ball_qpos[hand.ball][2]),
@@ -395,7 +432,7 @@ class CascadeController:
                     goal[:2] = np.clip(
                         landing[:2] - self.pattern.catch[side, :2] + tangential_capture, -0.105, 0.105
                     )
-                    goal[2] = -CATCH_SINK * smoothstep(1.0 - eta / 0.057)
+                    goal[2] = -self.pattern.catch_sink * smoothstep(1.0 - eta / 0.057)
                     # Tilt the normal slightly upstream along the incoming tangent.
                     upstream = -v[:2] / max(1.0, -v[2])
                     tilt_goal = smoothstep(1.0 - eta / 0.13) * np.clip(
@@ -416,6 +453,11 @@ class CascadeController:
         if self.first_release_pending and self.data.time >= self.pattern.initial_settle:
             self.first_release_pending = False
             self._begin_scoop(0, 0, self.pattern.first_release, None)
+        if self.right_release_pending and self.data.time >= self.pattern.initial_settle + OPENING_BEAT:
+            self.right_release_pending = False
+            self._begin_scoop(1, 1, self.pattern.first_release + OPENING_BEAT, None)
+        if self.feeder is not None:
+            self.feeder.command()
         self.kin.qacc[:] = 0.0
         references, targets = np.empty((2, 3)), np.empty((2, 3))
         for side, hand in enumerate(self.hands):
@@ -470,6 +512,8 @@ class CascadeController:
                 elif other in self.hand_geoms:
                     supported.add((self.hand_geoms[other], ball))
         held = {ball for _, ball in supported}
+        if self.feeder is not None and self.feeder.supports_ball():
+            held.add(2)
         airborne_collision = any(
             a not in held and b not in held and a not in self.dropped and b not in self.dropped
             for a, b in ball_contacts
@@ -513,10 +557,17 @@ class CascadeController:
                 flight.arrival - 0.16 <= now <= flight.arrival + 0.13 and descending[ball]
                 and np.linalg.norm(self.ball_qpos[ball][:3] - self.data.site_xpos[hand.palm.site]) < 0.090
             ):
-                self._begin_scoop(side, ball, flight.arrival + self.pattern.catch_to_release, flight)
+                release = flight.arrival + self.pattern.catch_to_release
+                if flight.from_feeder:
+                    release = max(now + THROW_STROKE + 0.02, flight.arrival + FEEDER_CATCH_TO_RELEASE)
+                self._begin_scoop(side, ball, release, flight)
                 del self.flights[ball]
 
     def observe_contacts(self, descending: list[bool]) -> None:
+        if self.feeder is not None and self.feeder.observe_release(self.ball_qvel[2][2]):
+            prediction = predict_landing(self.ball_qpos[2][:3], self.ball_qvel[2][:3], self.pattern.catch[0, 2])
+            if prediction is not None:
+                self.flights[2] = Flight(0, self.data.time + prediction[1], from_feeder=True)
         for ball, flight in self.flights.items():
             flight.max_ball_z = max(flight.max_ball_z, float(self.ball_qpos[ball][2]))
         self._contacts(descending)

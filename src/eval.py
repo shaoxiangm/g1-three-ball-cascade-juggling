@@ -11,9 +11,13 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 if __package__:
-    from .envs.juggling_env import ENV_ID, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
+    from .controllers.cascade_controller import STARTUP_MODES
+    from .controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
+    from .envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 else:
-    from envs.juggling_env import ENV_ID, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
+    from controllers.cascade_controller import STARTUP_MODES
+    from controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
+    from envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 
 
 EVAL_SEEDS = (100, 101, 102, 103, 104, 105, 106, 107, 108, 109)
@@ -100,13 +104,17 @@ def markdown(phase: int, episodes: list[dict]) -> str:
 def evaluate(
     phase: int, baseline: str, checkpoint: Path | None, stats_path: Path | None,
     *, episodes: int = len(EVAL_SEEDS), render: bool = False,
+    startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
 ):
     model = PPO.load(checkpoint, device="cpu") if checkpoint else None
     backing = (
         closing(DummyVecEnv([lambda: gym.make(ENV_ID, phase=phase)]))
         if model is not None else nullcontext()
     )
-    with gym.make(ENV_ID, phase=phase, render_mode="human" if render else None) as env, backing as vector:
+    with gym.make(
+        ENV_ID, phase=phase, render_mode="human" if render else None,
+        startup_mode=startup_mode, motor_profile=motor_profile, camera=camera,
+    ) as env, backing as vector:
         normalizer = None
         if model is not None:
             if (model.observation_space.shape != env.observation_space.shape
@@ -148,7 +156,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--render", action="store_true", help="open the native OBS-ready G1 viewer")
     parser.add_argument("--vec-normalize-path", type=Path)
     parser.add_argument("--baseline", choices=("zero", "random"), default="zero")
+    parser.add_argument("--startup-mode", choices=STARTUP_MODES)
+    parser.add_argument("--motor-profile", choices=MOTOR_PROFILES)
+    parser.add_argument("--camera", choices=CAMERAS, default="obs_front")
     args = parser.parse_args(argv)
+    showcase = args.phase == 3 and args.model_path is None and args.baseline == "zero"
+    startup = args.startup_mode or ("feeder" if showcase else "steady")
+    motor = args.motor_profile or ("realistic" if startup == "feeder" else "ideal")
+    if startup == "feeder" and args.phase != 3:
+        parser.error("--startup-mode feeder requires --phase 3")
 
     if args.vec_normalize_path and not args.model_path:
         parser.error("--vec-normalize-path requires --model-path")
@@ -161,8 +177,23 @@ def main(argv: list[str] | None = None) -> None:
             if not path.is_file():
                 parser.error(f"file not found: {path}")
     results = evaluate(args.phase, args.baseline, args.model_path, stats,
-                       episodes=args.episodes, render=args.render)
+                       episodes=args.episodes, render=args.render,
+                       startup_mode=startup, motor_profile=motor, camera=args.camera)
     print(markdown(args.phase, results))
+    if startup == "feeder" and motor == "realistic":
+        stats = _summary(results)
+        completed = sum(row["steps"] == EPISODE_STEPS for row in results)
+        collisions = sum(row["air_collision_steps"] > 0 for row in results)
+        passed = (
+            len(results) == len(EVAL_SEEDS) and collisions == 0
+            and completed >= 9 and stats["drop_rate"] <= 0.10 and stats["cascade"] >= 400
+        )
+        result = "PASS" if passed else "FAIL"
+        if len(results) != len(EVAL_SEEDS):
+            result = "Preview (acceptance requires all ten seeds)"
+        print(f"\nShowcase acceptance: {result} | Full episodes {completed}/{len(results)} | "
+              f"Air collisions {collisions}/{len(results)} | Drops {stats['drop_rate']:.0%} | "
+              f"Longest clean cascade {stats['cascade']} steps")
 
 
 if __name__ == "__main__":

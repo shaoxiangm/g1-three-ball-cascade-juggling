@@ -31,7 +31,7 @@ def check_phase(phase: int) -> None:
         np.testing.assert_allclose(wrapped.action_space.high, RESIDUAL_LIMIT_M)
         assert wrapped.observation_space.contains(obs)
         assert np.isclose(env.dt * env.frame_skip * EPISODE_STEPS, 10.0)
-        assert env.model.nu == 28 and len(env.ball_geom_ids) == 3
+        assert env.model.nu == 29 and len(env.ball_geom_ids) == 3
         assert env.model.neq == 0 and len(env.arm_actuators) == 14
         mesh_ids = env.model.geom_type == mujoco.mjtGeom.mjGEOM_MESH
         assert np.any(mesh_ids)
