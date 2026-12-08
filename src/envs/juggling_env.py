@@ -13,10 +13,12 @@ from gymnasium import spaces
 
 if __package__ == "src.envs":
     from ..controllers.single_ball_prior import SingleBallPrior
+    from ..controllers.realism import realism_options
     from ..controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
     from ..controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 else:
     from controllers.single_ball_prior import SingleBallPrior
+    from controllers.realism import realism_options
     from controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
     from controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 
@@ -63,6 +65,7 @@ class JugglingEnv(gym.Env):
         self, phase: int = 1, frame_skip: int = FRAME_SKIP,
         max_episode_steps: int = EPISODE_STEPS, render_mode: str | None = None,
         startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
+        realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
     ):
         super().__init__()
         if phase not in PHASES:
@@ -71,6 +74,11 @@ class JugglingEnv(gym.Env):
             raise ValueError("frame_skip and max_episode_steps must be positive")
         if render_mode not in (None, "human"):
             raise ValueError(f"Unsupported render mode {render_mode}")
+        startup, motor, settings, effects = realism_options(realism_level, realism_effects)
+        if realism_level is not None:
+            if phase != 3:
+                raise ValueError("Realism presets require Phase 3")
+            startup_mode, motor_profile = startup, motor
         if startup_mode not in STARTUP_MODES or (phase != 3 and startup_mode != "steady"):
             raise ValueError("Feeder startup is available only in Phase 3")
         self.startup_mode = startup_mode
@@ -92,7 +100,8 @@ class JugglingEnv(gym.Env):
         self.kin = G1Kinematics(self.model, self.data, motor_profile)
         pattern = FEEDER_PATTERN if startup_mode == "feeder" else PHASE3_PATTERN
         self.cascade_prior = (
-            CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode)
+            CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode,
+                              l2_settings=settings, effects=effects)
             if self.phase == 3 else None
         )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
@@ -132,8 +141,10 @@ class JugglingEnv(gym.Env):
             scatter = (
                 FEEDER_PALM_REPEATABILITY_M if self.startup_mode == "feeder" else PHASE3_INITIAL_XY_NOISE_M
             )
+            if self.cascade_prior.disturbance is not None:
+                scatter = self.cascade_prior.disturbance.scatter(scatter)
             xy_offsets = self.np_random.uniform(-scatter, scatter, size=(3, 2))
-            self.cascade_prior.reset(xy_offsets)
+            self.cascade_prior.reset(xy_offsets, rng=self.np_random)
             self.flights = [
                 BallFlight(peak=float(position[2])) for position in self.ball_positions
             ]

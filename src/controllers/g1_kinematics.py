@@ -45,6 +45,9 @@ class G1Kinematics:
         if motor_profile not in MOTOR_PROFILES:
             raise ValueError(f"Unknown motor profile: {motor_profile}")
         self.motor_profile = motor_profile
+        self.disturbance = None
+        self.feedback_damping_scale = 1.0
+        self.lead_scale = 1.0
         self.model, self.data = model, data
         by_joint = {
             int(joint): i for i, (joint, _) in enumerate(model.actuator_trnid)
@@ -169,15 +172,23 @@ class G1Kinematics:
         jdot = np.vstack((self.dot_p[:, palm.dofs], ROTATION_WEIGHT * self.dot_r[:, palm.dofs]))
         qvel = self.data.qvel[palm.dofs]
         kp, kv = (1050.0, 58.0) if compliant else (1550.0, 70.0)
+        pose_error = self.pose_error(palm, target, rotation)
+        joint_position = self.data.qpos[palm.qpos]
+        if self.disturbance is not None and "encoder" in self.disturbance.effects:
+            angle_error = self.disturbance.position_error[palm.dofs]
+            pose_error -= jac @ angle_error
+            joint_position = joint_position + angle_error
+            qvel = qvel + self.disturbance.velocity_error[palm.dofs]
+        kv *= self.feedback_damping_scale
         desired = (
             np.r_[acceleration, ROTATION_WEIGHT * angular_acceleration]
-            + kp * self.pose_error(palm, target, rotation)
+            + kp * pose_error
             + kv * (np.r_[velocity, ROTATION_WEIGHT * angular_velocity] - jac @ qvel)
             - jdot @ qvel
         )
         inverse = self.inverse(jac)
         null = np.eye(7) - inverse @ jac
-        posture = 27.0 * (palm.posture - self.data.qpos[palm.qpos]) - 7.0 * qvel
+        posture = 27.0 * (palm.posture - joint_position) - 7.0 * qvel
         return np.clip(inverse @ desired + null @ posture, -1000, 1000)
 
     def write_arm_torques(self) -> None:
@@ -188,15 +199,20 @@ class G1Kinematics:
             command = self.torques[palm.dofs]
             if self.motor_profile == "realistic":
                 speed = self.data.qvel[palm.dofs]
-                command = command + self.model.dof_damping[palm.dofs] * speed
+                damping = self.model.dof_damping if self.disturbance is None else self.disturbance.damping_feedback
+                command = command + damping[palm.dofs] * speed
                 command += self.model.dof_frictionloss[palm.dofs] * np.tanh(speed / 0.05)
                 # Predict the original short-lag motor response one substep ahead.
                 # The voltage envelope bounds this compensation during fast motion.
                 drive = self.data.act[self.model.actuator_actadr[palm.motors]]
-                command += self.release_lead * (command - drive)
+                command += (self.release_lead * self.lead_scale) * (command - drive)
                 capacity = np.clip(1.0 - np.abs(speed) / MOTOR_NO_LOAD_SPEED, 0.0, 1.0)
                 limits = limits * capacity[:, None]
             self.data.ctrl[palm.motors] = np.clip(command, limits[:, 0], limits[:, 1])
+            if self.disturbance is not None:
+                self.disturbance.voltage_limit[palm.motors] = limits[:, 1]
+        if self.disturbance is not None:
+            self.disturbance.deliver()
 
     @staticmethod
     def finger_pose(palm: Palm, phase: str, progress: float = 0.0):

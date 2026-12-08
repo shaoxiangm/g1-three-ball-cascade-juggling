@@ -13,10 +13,12 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 if __package__:
     from .controllers.cascade_controller import STARTUP_MODES
     from .controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
+    from .controllers.realism import EFFECTS, REALISM_LEVELS, realism_options
     from .envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 else:
     from controllers.cascade_controller import STARTUP_MODES
     from controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
+    from controllers.realism import EFFECTS, REALISM_LEVELS, realism_options
     from envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 
 
@@ -105,6 +107,7 @@ def evaluate(
     phase: int, baseline: str, checkpoint: Path | None, stats_path: Path | None,
     *, episodes: int = len(EVAL_SEEDS), render: bool = False,
     startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
+    realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
 ):
     model = PPO.load(checkpoint, device="cpu") if checkpoint else None
     backing = (
@@ -114,6 +117,7 @@ def evaluate(
     with gym.make(
         ENV_ID, phase=phase, render_mode="human" if render else None,
         startup_mode=startup_mode, motor_profile=motor_profile, camera=camera,
+        realism_level=realism_level, realism_effects=realism_effects,
     ) as env, backing as vector:
         normalizer = None
         if model is not None:
@@ -159,10 +163,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--startup-mode", choices=STARTUP_MODES)
     parser.add_argument("--motor-profile", choices=MOTOR_PROFILES)
     parser.add_argument("--camera", choices=CAMERAS, default="obs_front")
+    parser.add_argument("--realism-level", choices=REALISM_LEVELS)
+    parser.add_argument("--realism-effects", nargs="+", choices=EFFECTS, help="enable only these L2 groups")
     args = parser.parse_args(argv)
+    try:
+        preset_startup, preset_motor, settings, _ = realism_options(args.realism_level, args.realism_effects)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.realism_level and (args.phase != 3 or args.startup_mode or args.motor_profile):
+        parser.error("--realism-level requires --phase 3 and replaces the manual startup/motor flags")
     showcase = args.phase == 3 and args.model_path is None and args.baseline == "zero"
-    startup = args.startup_mode or ("feeder" if showcase else "steady")
-    motor = args.motor_profile or ("realistic" if startup == "feeder" else "ideal")
+    startup = preset_startup or args.startup_mode or ("feeder" if showcase else "steady")
+    motor = preset_motor or args.motor_profile or ("realistic" if startup == "feeder" else "ideal")
     if startup == "feeder" and args.phase != 3:
         parser.error("--startup-mode feeder requires --phase 3")
 
@@ -178,9 +190,10 @@ def main(argv: list[str] | None = None) -> None:
                 parser.error(f"file not found: {path}")
     results = evaluate(args.phase, args.baseline, args.model_path, stats,
                        episodes=args.episodes, render=args.render,
-                       startup_mode=startup, motor_profile=motor, camera=args.camera)
+                       startup_mode=startup, motor_profile=motor, camera=args.camera,
+                       realism_level=args.realism_level, realism_effects=args.realism_effects)
     print(markdown(args.phase, results))
-    if startup == "feeder" and motor == "realistic":
+    if startup == "feeder" and motor == "realistic" and settings is None:
         stats = _summary(results)
         completed = sum(row["steps"] == EPISODE_STEPS for row in results)
         collisions = sum(row["air_collision_steps"] > 0 for row in results)

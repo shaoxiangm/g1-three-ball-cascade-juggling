@@ -13,6 +13,8 @@ import numpy as np
 
 from src.controllers.cascade_controller import FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, CascadeController
 from src.controllers.g1_kinematics import CAMERAS, MODEL_PATH, MOTOR_PROFILES, G1Kinematics, front_camera
+from src.controllers.realism import EFFECTS, REALISM_LEVELS, realism_options
+from src.envs.juggling_env import FEEDER_PALM_REPEATABILITY_M
 
 
 def status(controller: CascadeController) -> str:
@@ -24,7 +26,7 @@ def status(controller: CascadeController) -> str:
 
 def run(
     controller: CascadeController, seconds: float | None, headless: bool,
-    verify_contact: bool = False, camera: str = "obs_lab_34",
+    verify_contact: bool = False, camera: str = "obs_lab_34", reset=None,
 ) -> tuple[float, int]:
     keys = SimpleQueue()
     paused = False
@@ -55,7 +57,7 @@ def run(
                 if key == glfw.KEY_P:
                     paused = not paused
                 elif key == glfw.KEY_R:
-                    controller.reset()
+                    (reset or controller.reset)()
                     steps = 0
                     next_print = 1.0
                     paused = False
@@ -106,10 +108,21 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seconds", type=float, help="stop after this many simulated seconds")
     parser.add_argument("--headless", action="store_true", help="run the same dynamics without graphics")
     parser.add_argument("--verify-cascade", action="store_true", help="assert continuous three-ball operation")
-    parser.add_argument("--startup-mode", choices=STARTUP_MODES, default="feeder")
-    parser.add_argument("--motor-profile", choices=MOTOR_PROFILES, default="realistic")
+    parser.add_argument("--startup-mode", choices=STARTUP_MODES)
+    parser.add_argument("--motor-profile", choices=MOTOR_PROFILES)
     parser.add_argument("--camera", choices=CAMERAS, default="obs_lab_34")
+    parser.add_argument("--realism-level", choices=REALISM_LEVELS)
+    parser.add_argument("--realism-effects", nargs="+", choices=EFFECTS)
+    parser.add_argument("--seed", type=int, default=100, help="replay the selected L2 episode")
     args = parser.parse_args(argv)
+    try:
+        preset_startup, preset_motor, settings, effects = realism_options(args.realism_level, args.realism_effects)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.realism_level and (args.startup_mode or args.motor_profile):
+        parser.error("--realism-level replaces the manual startup/motor flags")
+    startup = preset_startup or args.startup_mode or "feeder"
+    motor = preset_motor or args.motor_profile or "realistic"
     seconds = args.seconds
     if seconds is None and (args.headless or args.verify_cascade):
         seconds = 5.0
@@ -119,10 +132,20 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--verify-cascade requires at least five simulated seconds")
 
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
-    kinematics = G1Kinematics(model, mujoco.MjData(model), args.motor_profile)
-    pattern = FEEDER_PATTERN if args.startup_mode == "feeder" else PHASE3_PATTERN
-    controller = CascadeController(kinematics, pattern=pattern, startup_mode=args.startup_mode)
-    controller.reset()
+    kinematics = G1Kinematics(model, mujoco.MjData(model), motor)
+    pattern = FEEDER_PATTERN if startup == "feeder" else PHASE3_PATTERN
+    controller = CascadeController(kinematics, pattern=pattern, startup_mode=startup,
+                                   l2_settings=settings, effects=effects)
+
+    def reset():
+        if controller.disturbance is None:
+            controller.reset()
+        else:
+            rng = np.random.default_rng(args.seed)
+            scatter = controller.disturbance.scatter(FEEDER_PALM_REPEATABILITY_M)
+            controller.reset(rng.uniform(-scatter, scatter, (3, 2)), rng=rng)
+
+    reset()
     if args.verify_cascade:
         model = controller.model
         if (
@@ -131,7 +154,7 @@ def main(argv: list[str] | None = None) -> None:
             or np.any(model.jnt_type[model.actuator_trnid[:, 0]] == mujoco.mjtJoint.mjJNT_FREE)
         ):
             raise RuntimeError("Verification requires free balls and joint actuators only")
-    wall, frames = run(controller, seconds, args.headless, args.verify_cascade, args.camera)
+    wall, frames = run(controller, seconds, args.headless, args.verify_cascade, args.camera, reset)
     print(
         f"Simulated {controller.data.time:.3f} s in {wall:.3f} s | viewer updates={frames} | "
         f"throws={controller.releases} | own catches/ball={controller.catches_per_ball.tolist()} | "

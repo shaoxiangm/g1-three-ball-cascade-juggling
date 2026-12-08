@@ -9,6 +9,7 @@ import numpy as np
 
 from .g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, Palm, smoothstep
 from .side_feeder import SideFeeder
+from .realism import L2Disturbance, L2Settings
 
 STARTUP_MODES = ("steady", "feeder")
 OPENING_BEAT = 0.2989
@@ -226,7 +227,8 @@ class CascadeController:
 
     def __init__(
         self, kinematics: G1Kinematics | None = None, *, pattern: CascadePattern = DEMO_PATTERN,
-        startup_mode: str = "steady",
+        startup_mode: str = "steady", l2_settings: L2Settings | None = None,
+        effects: frozenset[str] = frozenset(),
     ) -> None:
         if kinematics is None:
             model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
@@ -244,6 +246,11 @@ class CascadeController:
         self.ball_geoms = {self.model.geom(f"ball_{i}_geom").id: i for i in range(3)}
         self.hand_geoms = self.kin.contacts
         self.floor = self.model.geom("floor").id
+        self.disturbance = L2Disturbance(self.kin, l2_settings, effects) if l2_settings is not None else None
+        if self.disturbance is not None:
+            if startup_mode != "feeder" or self.kin.motor_profile != "realistic":
+                raise ValueError("L2 requires feeder startup and realistic drives")
+            self.kin.disturbance = self.disturbance
         if kinematics is None:
             self.reset()
 
@@ -255,7 +262,13 @@ class CascadeController:
     def continuous_time(self) -> float:
         return self.data.time if self.failure_time is None else self.failure_time
 
-    def reset(self, xy_offsets: np.ndarray | None = None) -> None:
+    def reset(
+        self, xy_offsets: np.ndarray | None = None, *, rng: np.random.Generator | None = None,
+    ) -> None:
+        if self.disturbance is not None:
+            if rng is None:
+                raise ValueError("L2 reset requires an episode generator")
+            self.disturbance.restore_plant()
         mujoco.mj_resetData(self.model, self.data)
         self.kin.enable_balls(3)
         self.hands = [Hand(palm) for palm in self.kin.palms]
@@ -292,6 +305,8 @@ class CascadeController:
                 if ball != 2 or self.feeder is None:
                     self.ball_qpos[ball][:2] += offset
         mujoco.mj_forward(self.model, self.data)
+        if self.disturbance is not None:
+            self.disturbance.reset(rng, self.feeder)
         self.first_release_pending = self.pattern.initial_settle > 0.0 or self.feeder is not None
         self.right_release_pending = self.feeder is not None
         if not self.first_release_pending:
@@ -450,6 +465,8 @@ class CascadeController:
         return position, velocity, acceleration, tilt, distance
 
     def command(self, residuals: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+        if self.disturbance is not None:
+            self.disturbance.read_encoders()
         if self.first_release_pending and self.data.time >= self.pattern.initial_settle:
             self.first_release_pending = False
             self._begin_scoop(0, 0, self.pattern.first_release, None)
