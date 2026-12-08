@@ -1,0 +1,2426 @@
+{
+  "l1_showcase": {
+    "summary": {
+      "min_joint_margin_rad": -0.041723118564979345,
+      "limit_violations": 10,
+      "joint_limit_events": 143,
+      "joint_limit_substeps": 6570,
+      "wrist_saturation_events": 0,
+      "wrist_saturation_substeps": 0,
+      "wrist_peak": 0.615497581808995,
+      "min_center_m": 0.1065723278369707
+    },
+    "episodes": [
+      {
+        "seed": 100,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.041567565975554555,
+        "joint_limit_events": 15,
+        "joint_limit_substeps": 660,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6153851879884583,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10686887489507643,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20355492415791016,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19308970150564256,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 101,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04068233812590094,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 643,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6143724611778981,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10734702278756343,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.2035323602797054,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19349911376608078,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 102,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.040558014657009256,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 659,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6141226316695694,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.106825683914642,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.2035666641159414,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19357988328433542,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 103,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04036850084697807,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 656,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.613916341724373,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10676801777691464,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20357834237440062,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19353149835595326,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 104,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04172172771713356,
+        "joint_limit_events": 15,
+        "joint_limit_substeps": 666,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6154905999194141,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10680263463078644,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.2035940897792453,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19302390140131664,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 105,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.041723118564979345,
+        "joint_limit_events": 15,
+        "joint_limit_substeps": 663,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.615497581808995,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.1065723278369707,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20362910874649895,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19322983378140637,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 106,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.040755795971439746,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 657,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6143862822062353,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10700492933728552,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20355744646104346,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.1934490743981987,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 107,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04040418829372694,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 655,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6139441373952972,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10672622109077498,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.2035795655831237,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.193561094671906,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 108,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04146603221615175,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 656,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6153033388662005,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10693895277085912,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20353215427927665,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.19321459028306906,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 109,
+        "time_s": 10.000000000000009,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.041487889827741764,
+        "joint_limit_events": 14,
+        "joint_limit_substeps": 655,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6153158284002147,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.10666915397615813,
+            "time_s": 0.7520000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.20360642257151143,
+            "time_s": 1.476000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.193339861635541,
+            "time_s": 1.1400000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      }
+    ]
+  },
+  "l2_mild": {
+    "summary": {
+      "min_joint_margin_rad": 0.08552222734646064,
+      "limit_violations": 0,
+      "joint_limit_events": 0,
+      "joint_limit_substeps": 0,
+      "wrist_saturation_events": 0,
+      "wrist_saturation_substeps": 0,
+      "wrist_peak": 0.8856976285833208,
+      "min_center_m": 0.058739338329007164
+    },
+    "episodes": [
+      {
+        "seed": 100,
+        "time_s": 0.7400000000000005,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.12137497924578855,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7241967452230541,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06534991110171422,
+            "time_s": 0.7400000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.43507770014695046,
+            "time_s": 0.7400000000000005
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3758614576638888,
+            "time_s": 0.6880000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 101,
+        "time_s": 0.7400000000000005,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.09651091983337734,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7390766959169447,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06491233756010473,
+            "time_s": 0.7400000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.392066702088434,
+            "time_s": 0.7400000000000005
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3675789745991488,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 102,
+        "time_s": 0.7560000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.17327985518198874,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8703346622647011,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06491722753577783,
+            "time_s": 0.7560000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.42475216240748986,
+            "time_s": 0.7560000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.37835095923610595,
+            "time_s": 0.6880000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 103,
+        "time_s": 1.1300000000000008,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.1883888084787153,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8856976285833208,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06639394480006602,
+            "time_s": 0.7740000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.15955915997446476,
+            "time_s": 0.9520000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.06223646220484487,
+            "time_s": 1.1300000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 104,
+        "time_s": 0.7460000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.17527274803344706,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8228299163414691,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.0644978835755734,
+            "time_s": 0.7460000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.439873513795857,
+            "time_s": 0.7460000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3620726238436678,
+            "time_s": 0.6920000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 105,
+        "time_s": 1.1560000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": 0.17342684265191877,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8526766106642176,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.11177207572882501,
+            "time_s": 0.7660000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.11128213521212131,
+            "time_s": 0.9660000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.08916292384887324,
+            "time_s": 1.1560000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 106,
+        "time_s": 0.7620000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.08552222734646064,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.4252684165809645,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06470052507784593,
+            "time_s": 0.7620000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.4958359760220824,
+            "time_s": 0.7620000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.37795399000052554,
+            "time_s": 0.6860000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 107,
+        "time_s": 0.7500000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.10908098818199363,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.850040826026077,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06477159128713941,
+            "time_s": 0.7500000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.40739977220590395,
+            "time_s": 0.7500000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.37791256281407076,
+            "time_s": 0.6900000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 108,
+        "time_s": 1.1380000000000008,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.09732751974623,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8319501606138312,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.13367352995247317,
+            "time_s": 0.7600000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.09828419670429647,
+            "time_s": 0.9440000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.058739338329007164,
+            "time_s": 1.1380000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 109,
+        "time_s": 1.1480000000000008,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.19479802501840515,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8354230217360809,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.08115856913901126,
+            "time_s": 0.7740000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.08119101276948482,
+            "time_s": 0.9920000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.06383743638610453,
+            "time_s": 1.1480000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      }
+    ]
+  },
+  "l2_moderate": {
+    "summary": {
+      "min_joint_margin_rad": -0.17901833491665187,
+      "limit_violations": 7,
+      "joint_limit_events": 12,
+      "joint_limit_substeps": 314,
+      "wrist_saturation_events": 0,
+      "wrist_saturation_substeps": 0,
+      "wrist_peak": 0.9221752580094076,
+      "min_center_m": 0.06072944578464936
+    },
+    "episodes": [
+      {
+        "seed": 100,
+        "time_s": 0.9600000000000007,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": -0.0727051383384194,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 54,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8497092805846694,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.35495762471251713,
+            "time_s": 0.35800000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.06072944578464936,
+            "time_s": 0.9600000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.5668293404849595,
+            "time_s": 0.7340000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 101,
+        "time_s": 0.9900000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.09932178707140116,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 49,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.888634962654837,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3392015112204344,
+            "time_s": 0.35200000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.09728134531957358,
+            "time_s": 0.9480000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.5475426103732379,
+            "time_s": 0.8300000000000006
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 102,
+        "time_s": 0.6260000000000004,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": 0.24039553185756013,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6480571416871654,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.38622717697335435,
+            "time_s": 0.35600000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.23768847982926714,
+            "time_s": 0.4120000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.5170655138410514,
+            "time_s": 0.6260000000000004
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 103,
+        "time_s": 1.0620000000000007,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": 0.08828569864804936,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9221752580094076,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3535749509864304,
+            "time_s": 0.35600000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.11679705344287698,
+            "time_s": 0.9900000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.4791725036936107,
+            "time_s": 0.6460000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 104,
+        "time_s": 0.6080000000000004,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": 0.21910135541523013,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.699888473692403,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3870666307199315,
+            "time_s": 0.35800000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.21758770531332614,
+            "time_s": 0.4120000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.4635706439539968,
+            "time_s": 0.6080000000000004
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 105,
+        "time_s": 0.7780000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": -0.04175398895046056,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 13,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8392822592158057,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06442493982494499,
+            "time_s": 0.7780000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.473613060000478,
+            "time_s": 0.7780000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.4021368525528844,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 106,
+        "time_s": 0.4900000000000004,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": -0.004626765700556756,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 11,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6117841507926232,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3801425402297368,
+            "time_s": 0.35400000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.0628360111873543,
+            "time_s": 0.4900000000000004
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.602818495465719,
+            "time_s": 0.46200000000000035
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 107,
+        "time_s": 0.9200000000000007,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.17901833491665187,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 61,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8869909323464352,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.32803468246396217,
+            "time_s": 0.35200000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.26688943790814773,
+            "time_s": 0.9200000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.5948892909409318,
+            "time_s": 0.5780000000000004
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 108,
+        "time_s": 1.0160000000000007,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.09302013629275363,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 45,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8305974824537357,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.34595893717871234,
+            "time_s": 0.35600000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.08583242132355476,
+            "time_s": 0.9820000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.514145194575317,
+            "time_s": 0.8360000000000006
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 109,
+        "time_s": 1.1880000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.06681683205894418,
+        "joint_limit_events": 3,
+        "joint_limit_substeps": 81,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8835005505560876,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3055307511755465,
+            "time_s": 0.7740000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.12763854722943696,
+            "time_s": 0.9820000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.20971383989315878,
+            "time_s": 1.1720000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      }
+    ]
+  },
+  "l3_vision_mild": {
+    "summary": {
+      "min_joint_margin_rad": -0.15256202486303705,
+      "limit_violations": 9,
+      "joint_limit_events": 15,
+      "joint_limit_substeps": 820,
+      "wrist_saturation_events": 0,
+      "wrist_saturation_substeps": 0,
+      "wrist_peak": 0.9331293044649441,
+      "min_center_m": 0.06539688446987955
+    },
+    "episodes": [
+      {
+        "seed": 100,
+        "time_s": 0.7460000000000006,
+        "dropped": false,
+        "dropped_balls": [],
+        "collision": true,
+        "safety_stop": false,
+        "joint_margin_rad": 0.12593364323047007,
+        "joint_limit_events": 0,
+        "joint_limit_substeps": 0,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.793410852421166,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.06539688446987955,
+            "time_s": 0.7460000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.4406977578104394,
+            "time_s": 0.7460000000000006
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.35091553084996074,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 101,
+        "time_s": 1.390000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          2
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.15256202486303705,
+        "joint_limit_events": 3,
+        "joint_limit_substeps": 144,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9322810182778406,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.18580046829499097,
+            "time_s": 0.7320000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.38713569916007085,
+            "time_s": 0.9460000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.32321956814563857,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 102,
+        "time_s": 1.462000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.13873107780332194,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 95,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9331293044649441,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.17275201672751248,
+            "time_s": 0.7380000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.3826953748269172,
+            "time_s": 0.9480000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3273434007130106,
+            "time_s": 0.7000000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 103,
+        "time_s": 1.466000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.08678219423615197,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 102,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7817593068371608,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.19310350420162944,
+            "time_s": 0.7320000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.4822708242227744,
+            "time_s": 0.8860000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.31215914230060926,
+            "time_s": 1.2320000000000009
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 104,
+        "time_s": 1.1620000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.07970624714189212,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 68,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7159022964991634,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.23744123935725228,
+            "time_s": 0.7420000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.5818946829153777,
+            "time_s": 0.3920000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.23437059625715315,
+            "time_s": 1.1620000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 105,
+        "time_s": 1.1640000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.049388992752480654,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 108,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.6686811296389683,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.27312591860363944,
+            "time_s": 0.7380000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.5954291764249666,
+            "time_s": 0.3940000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.2228733626793832,
+            "time_s": 1.1640000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 106,
+        "time_s": 1.1600000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.10773227781787087,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 68,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7492858001938792,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.2715187257265501,
+            "time_s": 0.7260000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.5846559564465919,
+            "time_s": 0.45400000000000035
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.32030850689334917,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 107,
+        "time_s": 1.468000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.024469141833983965,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 53,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8361548372046465,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.12761333124166246,
+            "time_s": 0.7360000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.21188685203376534,
+            "time_s": 1.338000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.31309104188710113,
+            "time_s": 0.7000000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 108,
+        "time_s": 1.462000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.05148214997031619,
+        "joint_limit_events": 1,
+        "joint_limit_substeps": 65,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8034434561801981,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.16551120208876183,
+            "time_s": 0.7400000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.19376166635819908,
+            "time_s": 1.340000000000001
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.23488637838730572,
+            "time_s": 1.2220000000000009
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 109,
+        "time_s": 1.1640000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.07428947014104725,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 117,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7203989328262025,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.31494838750174026,
+            "time_s": 0.7220000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.59413534844231,
+            "time_s": 0.3940000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.32192878002996617,
+            "time_s": 0.7000000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      }
+    ]
+  },
+  "l3_vision_moderate": {
+    "summary": {
+      "min_joint_margin_rad": -0.23154272075086624,
+      "limit_violations": 10,
+      "joint_limit_events": 34,
+      "joint_limit_substeps": 1420,
+      "wrist_saturation_events": 0,
+      "wrist_saturation_substeps": 0,
+      "wrist_peak": 0.9959492001637316,
+      "min_center_m": 0.07644226148997856
+    },
+    "episodes": [
+      {
+        "seed": 100,
+        "time_s": 1.1780000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.16426365100789786,
+        "joint_limit_events": 3,
+        "joint_limit_substeps": 169,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8697782126729426,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.32326340923160246,
+            "time_s": 0.36000000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.5389456645848784,
+            "time_s": 0.9940000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.31806873732821256,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 101,
+        "time_s": 1.1640000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.16553637986819725,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 127,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7780645746737805,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.31416368253379384,
+            "time_s": 0.35600000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.6035161321469534,
+            "time_s": 0.3940000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3242705018879637,
+            "time_s": 0.6960000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 102,
+        "time_s": 1.1820000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.12692162280505803,
+        "joint_limit_events": 3,
+        "joint_limit_substeps": 145,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9222210342067206,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3321255023000857,
+            "time_s": 0.36000000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.6227176929501297,
+            "time_s": 0.9940000000000008
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.33088287052759763,
+            "time_s": 0.7040000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 103,
+        "time_s": 1.1680000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.12304298118228862,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 123,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7400468978142102,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.32229769517598666,
+            "time_s": 0.36000000000000026
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.6049006475643354,
+            "time_s": 0.3960000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.32157585034554087,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 104,
+        "time_s": 1.1820000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.23154272075086624,
+        "joint_limit_events": 4,
+        "joint_limit_substeps": 148,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9029203461575966,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.33693886183786853,
+            "time_s": 0.36200000000000027
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.6046822446439187,
+            "time_s": 0.3960000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3157090063998046,
+            "time_s": 0.6960000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 105,
+        "time_s": 1.1700000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.10811849580301347,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 121,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.7607837151730136,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.30657000116773625,
+            "time_s": 0.7240000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.631195021125273,
+            "time_s": 0.4180000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.33670840017258313,
+            "time_s": 0.7040000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 106,
+        "time_s": 1.1880000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.10718030779846455,
+        "joint_limit_events": 2,
+        "joint_limit_substeps": 122,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.8238173620076282,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.33544031984395334,
+            "time_s": 0.36200000000000027
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.6057374200938401,
+            "time_s": 0.3940000000000003
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3178845118299554,
+            "time_s": 0.6960000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 107,
+        "time_s": 1.392000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          2
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.175086628778101,
+        "joint_limit_events": 4,
+        "joint_limit_substeps": 160,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9738845797649672,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.19341546749747004,
+            "time_s": 0.7300000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.37987158655898134,
+            "time_s": 0.9480000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3271435937799943,
+            "time_s": 0.6980000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 108,
+        "time_s": 1.1660000000000008,
+        "dropped": true,
+        "dropped_balls": [
+          0
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.22309793119297172,
+        "joint_limit_events": 3,
+        "joint_limit_substeps": 147,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9292328229492722,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.3079483965205739,
+            "time_s": 0.7240000000000005
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.5744878563134527,
+            "time_s": 0.9380000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.28266913957987866,
+            "time_s": 1.1240000000000008
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "seed": 109,
+        "time_s": 1.472000000000001,
+        "dropped": true,
+        "dropped_balls": [
+          1
+        ],
+        "collision": false,
+        "safety_stop": false,
+        "joint_margin_rad": -0.13241658890373742,
+        "joint_limit_events": 9,
+        "joint_limit_substeps": 158,
+        "wrist_saturation_events": 0,
+        "wrist_saturation_substeps": 0,
+        "wrist_peak_ratio": 0.9959492001637316,
+        "distances": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "center_m": 0.1088298095354901,
+            "time_s": 0.7500000000000006
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "center_m": 0.07644226148997856,
+            "time_s": 1.0320000000000007
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "center_m": 0.3234179184916827,
+            "time_s": 0.7020000000000005
+          }
+        ],
+        "launches": [],
+        "catch_windows": [
+          [],
+          [],
+          []
+        ]
+      }
+    ]
+  }
+}
