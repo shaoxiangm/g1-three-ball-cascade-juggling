@@ -1,0 +1,42 @@
+{
+  "realism_level": "l3_vision_mild",
+  "output_dir": "results\\g1_r024_parallel_rl_recovery\\track3_smoke_clean",
+  "recovery_config": "results\\g1_r024_parallel_rl_recovery\\selected_base_config.json",
+  "total_timesteps": 50000,
+  "n_envs": 8,
+  "n_steps": 250,
+  "batch_size": 80,
+  "eval_freq": 25000,
+  "seed": 0,
+  "lr_start": 0.0003,
+  "lr_end": 3e-05,
+  "clip_range": 0.15,
+  "log_std_init": -6.725433722188183,
+  "weight_scale": 0.0,
+  "alpha_schedule": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "min_steps_per_stage": 25000,
+  "ramp_full": 3,
+  "ramp_median_steps": 200.0,
+  "recovery_cfg": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0
+  },
+  "dev_eval_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ]
+}

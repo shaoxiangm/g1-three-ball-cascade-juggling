@@ -1,0 +1,9 @@
+{
+  "name": "dwell24_open",
+  "config": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0,
+    "feeder_min_dwell": 0.24,
+    "adaptive_opening": true
+  }
+}

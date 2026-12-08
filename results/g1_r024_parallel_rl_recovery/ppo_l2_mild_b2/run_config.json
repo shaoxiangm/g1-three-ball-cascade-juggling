@@ -1,0 +1,53 @@
+{
+  "realism_level": "l2_mild",
+  "output_dir": "results\\g1_r024_parallel_rl_recovery\\ppo_l2_mild_b2",
+  "recovery_config": "results\\g1_r024_parallel_rl_recovery\\selected_base_config.json",
+  "total_timesteps": 1200000,
+  "n_envs": 4,
+  "n_steps": 500,
+  "batch_size": 80,
+  "eval_freq": 50000,
+  "seed": 40,
+  "lr_start": 5e-05,
+  "lr_end": 5e-06,
+  "clip_range": 0.12,
+  "n_epochs": 5,
+  "target_kl": 0.02,
+  "log_std_init": -7.26443,
+  "weight_scale": 0.0,
+  "norm_reward": true,
+  "alpha_schedule": [
+    0.25,
+    0.6,
+    1.0
+  ],
+  "min_steps_per_stage": 100000,
+  "critic_warmup_steps": 0,
+  "ramp_full": 3,
+  "ramp_median_steps": 160.0,
+  "net_arch": [
+    128,
+    128
+  ],
+  "gamma": 0.995,
+  "resume_from": null,
+  "vec_normalize_path": null,
+  "recovery_cfg": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0,
+    "feeder_min_dwell": 0.24,
+    "adaptive_opening": true
+  },
+  "dev_eval_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "timesteps": 0,
+  "dev_alpha1": {
+    "alpha": 1.0,
+    "full": 0,
+    "drops": 6,
+    "collisions": 4,
+    "longest_clean": 0,
+    "mean_clean": 0.0,
+    "median_steps": 36.5,
+    "mean_catches": 0.2,
+    "mean_reward": 0.30784032617229967
+  },
+  "dev_cur": {
+    "alpha": 0.0,
+    "full": 0,
+    "drops": 10,
+    "collisions": 0,
+    "longest_clean": 0,
+    "mean_clean": 0.0,
+    "median_steps": 28.0,
+    "mean_catches": 0.0,
+    "mean_reward": -0.06616081745596603
+  }
+}

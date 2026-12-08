@@ -1,0 +1,86 @@
+[
+  {
+    "timesteps": 0,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 10,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 410,
+      "mean_clean": 409.2,
+      "median_steps": 500.0,
+      "mean_catches": 26.0,
+      "mean_reward": 118.10832684469642
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 7,
+      "collisions": 3,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 72.0,
+      "mean_catches": 1.2,
+      "mean_reward": 6.732520109694451
+    },
+    "is_best": true
+  },
+  {
+    "timesteps": 50000,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 0,
+      "drops": 2,
+      "collisions": 8,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 38.5,
+      "mean_catches": 0.5,
+      "mean_reward": 2.372726990184128
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 5,
+      "collisions": 5,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 52.0,
+      "mean_catches": 0.5,
+      "mean_reward": 2.7522315458906634
+    },
+    "is_best": false
+  },
+  {
+    "timesteps": 100000,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 0,
+      "drops": 5,
+      "collisions": 5,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 58.0,
+      "mean_catches": 0.0,
+      "mean_reward": 2.510436295409454
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 5,
+      "collisions": 5,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 56.5,
+      "mean_catches": 0.3,
+      "mean_reward": 2.9807931066389757
+    },
+    "is_best": false
+  }
+]

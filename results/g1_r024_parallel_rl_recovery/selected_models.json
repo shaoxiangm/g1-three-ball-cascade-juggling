@@ -1,0 +1,5 @@
+{
+  "l2_mild": "results\\g1_r024_parallel_rl_recovery\\ppo_l2_mild_b3",
+  "l3_vision_mild": "results\\g1_r024_parallel_rl_recovery\\ppo_l3_vision_mild_b3",
+  "l3_vision_moderate": "results\\g1_r024_parallel_rl_recovery\\ppo_l3_vision_moderate_transfer"
+}

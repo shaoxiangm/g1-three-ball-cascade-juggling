@@ -1,0 +1,5637 @@
+{
+  "dev_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "candidates": {
+    "r023_default": {},
+    "l1_base_raw": {
+      "use_l1_base": true
+    },
+    "t1_smooth_ref_wrist": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0
+    },
+    "t1_smooth_wrist_lead": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0
+    },
+    "t1_smooth_compliant": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 550.0,
+      "compliant_kv": 52.0,
+      "compliant_window": 0.045
+    },
+    "t1_smooth_compliant_nolock": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 550.0,
+      "compliant_kv": 52.0,
+      "compliant_window": 0.045,
+      "aim_lock_window": 0.0
+    },
+    "t1_smooth_compliant_shortlock": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 550.0,
+      "compliant_kv": 52.0,
+      "compliant_window": 0.045,
+      "aim_lock_window": 0.024,
+      "catch_orientation_relaxation": 0.45
+    },
+    "t1_soft_lead_all": {
+      "use_l1_base": true,
+      "ref_filter_wn": 38.0,
+      "wrist_filter_wn": 28.0,
+      "lead_scale": 0.8,
+      "wrist_lead_scale": 0.15,
+      "wrist_kv_extra": 10.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 600.0,
+      "compliant_kv": 55.0,
+      "compliant_window": 0.045,
+      "aim_lock_window": 0.024
+    },
+    "t2_late_adapt_vel": {
+      "use_l1_base": true,
+      "late_adapt_tgo": 0.12,
+      "adapt_deadzone_m": 0.01,
+      "adaptation_gain": 0.35,
+      "throw_vel_gain": 8.0,
+      "throw_speed_filter_tau": 0.008
+    },
+    "t2_late_adapt_timing": {
+      "use_l1_base": true,
+      "late_adapt_tgo": 0.12,
+      "adapt_deadzone_m": 0.01,
+      "adaptation_gain": 0.35,
+      "throw_vel_gain": 8.0,
+      "throw_speed_filter_tau": 0.008,
+      "adaptive_timing": true
+    },
+    "t2_late_adapt_strong": {
+      "use_l1_base": true,
+      "late_adapt_tgo": 0.12,
+      "adapt_deadzone_m": 0.008,
+      "adaptation_gain": 0.45,
+      "throw_vel_gain": 12.0,
+      "throw_speed_filter_tau": 0.008,
+      "adaptive_timing": true
+    },
+    "t12_synth_timing": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 550.0,
+      "compliant_kv": 52.0,
+      "compliant_window": 0.045,
+      "aim_lock_window": 0.024,
+      "catch_orientation_relaxation": 0.45,
+      "late_adapt_tgo": 0.12,
+      "adapt_deadzone_m": 0.01,
+      "adaptation_gain": 0.35,
+      "throw_vel_gain": 8.0,
+      "throw_speed_filter_tau": 0.008,
+      "adaptive_timing": true
+    },
+    "t12_synth_nolock": {
+      "use_l1_base": true,
+      "ref_filter_wn": 42.0,
+      "wrist_filter_wn": 32.0,
+      "wrist_lead_scale": 0.25,
+      "wrist_kv_extra": 8.0,
+      "tactile_compliant_catch": true,
+      "compliant_kp": 550.0,
+      "compliant_kv": 52.0,
+      "compliant_window": 0.045,
+      "aim_lock_window": 0.0,
+      "late_adapt_tgo": 0.12,
+      "adapt_deadzone_m": 0.01,
+      "adaptation_gain": 0.35,
+      "throw_vel_gain": 8.0,
+      "throw_speed_filter_tau": 0.008,
+      "adaptive_timing": false
+    }
+  },
+  "results": {
+    "r023_default": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 10,
+          "collisions": 0,
+          "longest_clean": 30,
+          "mean_clean": 3.0,
+          "median_steps": 77.0,
+          "wrist_peak": 0.9284511312672302,
+          "limit_violations": 3,
+          "min_margin_rad": -0.17722062687896267,
+          "mean_catches": 1.3
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 83,
+            "time_s": 1.6600000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8100667960472822,
+            "min_margin_rad": 0.04553986286463019,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 72,
+            "time_s": 1.454000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8562874228537868,
+            "min_margin_rad": 0.04412095590946641,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 124,
+            "time_s": 2.4899999999999474,
+            "dropped": true,
+            "collision": false,
+            "cascade": 30,
+            "wrist_peak": 0.9284511312672302,
+            "min_margin_rad": -0.04633804691059984,
+            "limit_violation": true,
+            "catches": 4
+          },
+          {
+            "seed": 33,
+            "steps": 77,
+            "time_s": 1.5540000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7575569588620726,
+            "min_margin_rad": 0.05950662537688922,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 77,
+            "time_s": 1.5560000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8603911296613754,
+            "min_margin_rad": -0.17722062687896267,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 94,
+            "time_s": 1.8840000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8291199594886154,
+            "min_margin_rad": 0.04919035340345568,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 78,
+            "time_s": 1.5620000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8308780497487415,
+            "min_margin_rad": 0.03133623617577075,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 71,
+            "time_s": 1.426000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9218291439368028,
+            "min_margin_rad": -0.08279463452042934,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 77,
+            "time_s": 1.5480000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.723625509665975,
+            "min_margin_rad": 0.04229539396243531,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 73,
+            "time_s": 1.470000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8821141091430615,
+            "min_margin_rad": 0.060289467555912024,
+            "limit_violation": false,
+            "catches": 1
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 9,
+          "collisions": 1,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 59.0,
+          "wrist_peak": 0.9573929201868464,
+          "limit_violations": 0,
+          "min_margin_rad": 0.06746365320076486,
+          "mean_catches": 0.0
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 58,
+            "time_s": 1.1780000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8589232094128445,
+            "min_margin_rad": 0.11738895604489086,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 62,
+            "time_s": 1.252000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8387660358477006,
+            "min_margin_rad": 0.08123688005570662,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 58,
+            "time_s": 1.1740000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8831564314598055,
+            "min_margin_rad": 0.07274856000599605,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 59,
+            "time_s": 1.1840000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9405006787629738,
+            "min_margin_rad": 0.12478102892143728,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 59,
+            "time_s": 1.1840000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9349459005164035,
+            "min_margin_rad": 0.11587515386611114,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 59,
+            "time_s": 1.1880000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9573929201868464,
+            "min_margin_rad": 0.16940981633876184,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 60,
+            "time_s": 1.2140000000000009,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8135629576845289,
+            "min_margin_rad": 0.10256944284535541,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 37,
+            "steps": 62,
+            "time_s": 1.256000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7110339472188453,
+            "min_margin_rad": 0.08143699028172025,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 60,
+            "time_s": 1.2020000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9225194390945001,
+            "min_margin_rad": 0.16859026919728182,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 58,
+            "time_s": 1.1720000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8535653870841786,
+            "min_margin_rad": 0.06746365320076486,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 7,
+          "collisions": 3,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 68.5,
+          "wrist_peak": 0.9093072417108848,
+          "limit_violations": 1,
+          "min_margin_rad": -0.1387809432225775,
+          "mean_catches": 0.6
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 84,
+            "time_s": 1.6860000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9093072417108848,
+            "min_margin_rad": 0.054916532007087904,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 71,
+            "time_s": 1.422000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8116950563331372,
+            "min_margin_rad": 0.006507948002485664,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 51,
+            "time_s": 1.0240000000000007,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6204111163930416,
+            "min_margin_rad": 0.21524560280040084,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 66,
+            "time_s": 1.336000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6481975487355669,
+            "min_margin_rad": 0.23929209057891532,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 84,
+            "time_s": 1.6840000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9042667513835264,
+            "min_margin_rad": 0.028665250878540327,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 74,
+            "time_s": 1.480000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8988427577382694,
+            "min_margin_rad": 0.012972541116811565,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 39,
+            "time_s": 0.7900000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7810925894911132,
+            "min_margin_rad": 0.033233817730192294,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 37,
+            "steps": 64,
+            "time_s": 1.280000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8626594492049221,
+            "min_margin_rad": -0.1387809432225775,
+            "limit_violation": true,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 81,
+            "time_s": 1.6260000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8184488636694665,
+            "min_margin_rad": 0.06141501321231724,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7720000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7812800561898582,
+            "min_margin_rad": 0.0261846299646189,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "l1_base_raw": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 74.5,
+          "wrist_peak": 0.9060375058896055,
+          "limit_violations": 1,
+          "min_margin_rad": -0.07587364896236304,
+          "mean_catches": 1.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7620000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.774851776265946,
+            "min_margin_rad": 0.1707103088381765,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 77,
+            "time_s": 1.5520000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7819174189715593,
+            "min_margin_rad": 0.173805581272243,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 98,
+            "time_s": 1.9600000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9060375058896055,
+            "min_margin_rad": -0.07587364896236304,
+            "limit_violation": true,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 64,
+            "time_s": 1.290000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6959976542376215,
+            "min_margin_rad": 0.17065776580675052,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 77,
+            "time_s": 1.5580000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.629291152116208,
+            "min_margin_rad": 0.17946110843652097,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 73,
+            "time_s": 1.464000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7554112579419686,
+            "min_margin_rad": 0.17463630762800464,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 76,
+            "time_s": 1.5380000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7313167888795131,
+            "min_margin_rad": 0.1678641695495524,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 70,
+            "time_s": 1.416000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8646749691178189,
+            "min_margin_rad": 0.16963619037473143,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6410208307860642,
+            "min_margin_rad": 0.17937584173018872,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 129,
+            "time_s": 2.5979999999999355,
+            "dropped": false,
+            "collision": true,
+            "cascade": 40,
+            "wrist_peak": 0.8796121777114021,
+            "min_margin_rad": 0.11737053461549962,
+            "limit_violation": false,
+            "catches": 4
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 64,
+          "mean_clean": 6.4,
+          "median_steps": 67.5,
+          "wrist_peak": 0.9415617698316835,
+          "limit_violations": 1,
+          "min_margin_rad": -0.05919514041747931,
+          "mean_catches": 1.6
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 84,
+            "time_s": 1.6840000000000013,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9041396163410288,
+            "min_margin_rad": 0.1463673039998068,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 31,
+            "steps": 57,
+            "time_s": 1.1480000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8023030485339582,
+            "min_margin_rad": 0.15952366568766174,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3818944951394803,
+            "min_margin_rad": 0.17794772767165634,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1600000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7346696368278504,
+            "min_margin_rad": 0.17735807766094136,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7647570411115723,
+            "min_margin_rad": 0.17196180422546692,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 57,
+            "time_s": 1.1560000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7051824507759313,
+            "min_margin_rad": 0.17649643284549255,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 57,
+            "time_s": 1.1560000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6064646803946968,
+            "min_margin_rad": 0.17106865982357244,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 87,
+            "time_s": 1.7440000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9032187317611232,
+            "min_margin_rad": -0.05919514041747931,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 87,
+            "time_s": 1.7480000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6896555583629586,
+            "min_margin_rad": 0.09052555135642226,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 162,
+            "time_s": 3.2419999999998645,
+            "dropped": true,
+            "collision": false,
+            "cascade": 64,
+            "wrist_peak": 0.9415617698316835,
+            "min_margin_rad": 0.15571961832699133,
+            "limit_violation": false,
+            "catches": 6
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 76,
+          "mean_clean": 7.6,
+          "median_steps": 47.5,
+          "wrist_peak": 0.9158104855637834,
+          "limit_violations": 2,
+          "min_margin_rad": -0.18200082461075695,
+          "mean_catches": 1.1
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7620000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8257279939310121,
+            "min_margin_rad": 0.17803500290377205,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 98,
+            "time_s": 1.9780000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8355439102837918,
+            "min_margin_rad": 0.11119030621503945,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 167,
+            "time_s": 3.3439999999998533,
+            "dropped": true,
+            "collision": false,
+            "cascade": 76,
+            "wrist_peak": 0.9158104855637834,
+            "min_margin_rad": -0.15723108893877846,
+            "limit_violation": true,
+            "catches": 6
+          },
+          {
+            "seed": 33,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.47199825268378764,
+            "min_margin_rad": 0.17584267700033562,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 37,
+            "time_s": 0.7560000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.889226216661785,
+            "min_margin_rad": 0.1632213938922955,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 79,
+            "time_s": 1.5920000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8456572166864706,
+            "min_margin_rad": -0.18200082461075695,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 57,
+            "time_s": 1.1540000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7647610358734177,
+            "min_margin_rad": 0.1705718284993667,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 58,
+            "time_s": 1.1700000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8147000503423725,
+            "min_margin_rad": 0.17202870534507775,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7780000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.691910038058153,
+            "min_margin_rad": 0.17078100945597163,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7620000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7032101447331484,
+            "min_margin_rad": 0.16918045086890254,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_smooth_ref_wrist": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 60.0,
+          "wrist_peak": 0.8869141999025716,
+          "limit_violations": 0,
+          "min_margin_rad": 0.1712283280946847,
+          "mean_catches": 0.9
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 64,
+            "time_s": 1.286000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.609240846177708,
+            "min_margin_rad": 0.17209503050222041,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 56,
+            "time_s": 1.1320000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7437714809612889,
+            "min_margin_rad": 0.17659939954842163,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 58,
+            "time_s": 1.1660000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.44692810503918323,
+            "min_margin_rad": 0.1732154414427136,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 33,
+            "steps": 88,
+            "time_s": 1.7660000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.3808627017606066,
+            "min_margin_rad": 0.17304256383294647,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 83,
+            "time_s": 1.6760000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5048736192220773,
+            "min_margin_rad": 0.175386679758885,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 73,
+            "time_s": 1.472000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6198736654161656,
+            "min_margin_rad": 0.1712283280946847,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 62,
+            "time_s": 1.258000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.43566634857597364,
+            "min_margin_rad": 0.17234411128721505,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 55,
+            "time_s": 1.1080000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8869141999025716,
+            "min_margin_rad": 0.1717466935102525,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7600000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.32744287721629084,
+            "min_margin_rad": 0.18269040487400878,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 57,
+            "time_s": 1.1580000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.40836700831004763,
+            "min_margin_rad": 0.17400983416585714,
+            "limit_violation": false,
+            "catches": 1
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 1,
+          "collisions": 9,
+          "longest_clean": 87,
+          "mean_clean": 8.7,
+          "median_steps": 38.0,
+          "wrist_peak": 0.6981908294455657,
+          "limit_violations": 0,
+          "min_margin_rad": 0.17012165424802483,
+          "mean_catches": 1.0
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 37,
+            "time_s": 0.7480000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.349583088194645,
+            "min_margin_rad": 0.18290768661720325,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 37,
+            "time_s": 0.7560000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3916144839383044,
+            "min_margin_rad": 0.18379761827338648,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3791001497057808,
+            "min_margin_rad": 0.18145518584683473,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3974846290275726,
+            "min_margin_rad": 0.20289513215938504,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 37,
+            "time_s": 0.7560000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3461133961794486,
+            "min_margin_rad": 0.18210678989704476,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 75,
+            "time_s": 1.5160000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.45612225097606407,
+            "min_margin_rad": 0.17474746287779697,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 178,
+            "time_s": 3.571999999999828,
+            "dropped": true,
+            "collision": false,
+            "cascade": 87,
+            "wrist_peak": 0.6981908294455657,
+            "min_margin_rad": 0.17012165424802483,
+            "limit_violation": false,
+            "catches": 7
+          },
+          {
+            "seed": 37,
+            "steps": 38,
+            "time_s": 0.7600000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4167481753808989,
+            "min_margin_rad": 0.17815900686108743,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 58,
+            "time_s": 1.1620000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.43481455246016815,
+            "min_margin_rad": 0.17724582353369,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 58,
+            "time_s": 1.1720000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.43196774359195506,
+            "min_margin_rad": 0.17032370349288528,
+            "limit_violation": false,
+            "catches": 1
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 2,
+          "collisions": 8,
+          "longest_clean": 34,
+          "mean_clean": 3.4,
+          "median_steps": 38.5,
+          "wrist_peak": 0.6991542195730024,
+          "limit_violations": 0,
+          "min_margin_rad": 0.14634648313331766,
+          "mean_catches": 1.3
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 37,
+            "time_s": 0.7580000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3585908275796944,
+            "min_margin_rad": 0.1828288814461725,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.38817807193512965,
+            "min_margin_rad": 0.18350578106367887,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 58,
+            "time_s": 1.1700000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3729559514073018,
+            "min_margin_rad": 0.18202752758947938,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1600000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.36145484894868146,
+            "min_margin_rad": 0.20788824649312976,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3566413845732481,
+            "min_margin_rad": 0.18172321050084128,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 178,
+            "time_s": 3.565999999999829,
+            "dropped": false,
+            "collision": true,
+            "cascade": 86,
+            "wrist_peak": 0.6991542195730024,
+            "min_margin_rad": 0.14634648313331766,
+            "limit_violation": false,
+            "catches": 8
+          },
+          {
+            "seed": 36,
+            "steps": 124,
+            "time_s": 2.4979999999999465,
+            "dropped": true,
+            "collision": false,
+            "cascade": 34,
+            "wrist_peak": 0.6493021838016857,
+            "min_margin_rad": 0.15217941837438387,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 37,
+            "steps": 38,
+            "time_s": 0.7720000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.42195699588215047,
+            "min_margin_rad": 0.17771323458777788,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7900000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4412183799368364,
+            "min_margin_rad": 0.17377193700304594,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5721906975337363,
+            "min_margin_rad": 0.16520486298163606,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_smooth_wrist_lead": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 4,
+          "collisions": 6,
+          "longest_clean": 22,
+          "mean_clean": 2.2,
+          "median_steps": 55.5,
+          "wrist_peak": 0.9219286929440853,
+          "limit_violations": 0,
+          "min_margin_rad": 0.12742202616598042,
+          "mean_catches": 1.0
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.48454818950662837,
+            "min_margin_rad": 0.1709079626597816,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 109,
+            "time_s": 2.185999999999981,
+            "dropped": true,
+            "collision": false,
+            "cascade": 22,
+            "wrist_peak": 0.8397110471230519,
+            "min_margin_rad": 0.12742202616598042,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 32,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.47327955372161906,
+            "min_margin_rad": 0.1831157021794234,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 104,
+            "time_s": 2.0899999999999914,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5277462599073556,
+            "min_margin_rad": 0.14750305258527674,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 56,
+            "time_s": 1.1340000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8008735773369035,
+            "min_margin_rad": 0.17753757839681028,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4583082190061173,
+            "min_margin_rad": 0.18322940703382207,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 81,
+            "time_s": 1.6200000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.37438987245664596,
+            "min_margin_rad": 0.1727431613652215,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 55,
+            "time_s": 1.1160000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9219286929440853,
+            "min_margin_rad": 0.1670719542620882,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.42612335437221355,
+            "min_margin_rad": 0.18318107303245368,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.484692677183255,
+            "min_margin_rad": 0.18316968805842504,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 118,
+          "mean_clean": 19.3,
+          "median_steps": 59.5,
+          "wrist_peak": 0.8201061317352882,
+          "limit_violations": 0,
+          "min_margin_rad": 0.07942096334749871,
+          "mean_catches": 1.5
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 61,
+            "time_s": 1.2300000000000009,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5011875066675266,
+            "min_margin_rad": 0.1846215584635933,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 65,
+            "time_s": 1.318000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5675357981778413,
+            "min_margin_rad": 0.18311246942811055,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 58,
+            "time_s": 1.1780000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6350744860897627,
+            "min_margin_rad": 0.1822201823697125,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1680000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5212088700751538,
+            "min_margin_rad": 0.18302750606154405,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 166,
+            "time_s": 3.329999999999855,
+            "dropped": true,
+            "collision": false,
+            "cascade": 75,
+            "wrist_peak": 0.8201061317352882,
+            "min_margin_rad": 0.07942096334749871,
+            "limit_violation": false,
+            "catches": 6
+          },
+          {
+            "seed": 35,
+            "steps": 58,
+            "time_s": 1.1660000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.534414386016381,
+            "min_margin_rad": 0.21337234199188782,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 211,
+            "time_s": 4.237999999999755,
+            "dropped": true,
+            "collision": false,
+            "cascade": 118,
+            "wrist_peak": 0.6185871141339228,
+            "min_margin_rad": 0.11094206272795848,
+            "limit_violation": false,
+            "catches": 8
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7900000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5907029837672209,
+            "min_margin_rad": 0.1696018840225031,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 67,
+            "time_s": 1.346000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5561312330530215,
+            "min_margin_rad": 0.17663653225111453,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7800000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.48428183209854775,
+            "min_margin_rad": 0.1737929636434905,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 61.5,
+          "wrist_peak": 0.6368403088667083,
+          "limit_violations": 0,
+          "min_margin_rad": 0.14181793699902645,
+          "mean_catches": 0.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5444002989448065,
+            "min_margin_rad": 0.1833146404117323,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 61,
+            "time_s": 1.2380000000000009,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4804059781008681,
+            "min_margin_rad": 0.1825464295108692,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5800365585754766,
+            "min_margin_rad": 0.1825570322955985,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 47,
+            "time_s": 0.9440000000000007,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.607401357428358,
+            "min_margin_rad": 0.18438726242055226,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 67,
+            "time_s": 1.350000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5671794008680658,
+            "min_margin_rad": 0.17943732945405633,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 68,
+            "time_s": 1.362000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6368403088667083,
+            "min_margin_rad": 0.1831423877361431,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 76,
+            "time_s": 1.5340000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.495453409945121,
+            "min_margin_rad": 0.14181793699902645,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 62,
+            "time_s": 1.254000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5845139889237287,
+            "min_margin_rad": 0.1696809460952029,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 74,
+            "time_s": 1.496000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.521482656078384,
+            "min_margin_rad": 0.1601641475785942,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7920000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4141800990057699,
+            "min_margin_rad": 0.16875559344855007,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_smooth_compliant": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 22,
+          "mean_clean": 2.2,
+          "median_steps": 98.0,
+          "wrist_peak": 0.9201266610833941,
+          "limit_violations": 0,
+          "min_margin_rad": 0.12554409531877408,
+          "mean_catches": 1.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5111619491631127,
+            "min_margin_rad": 0.16817451548769458,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 109,
+            "time_s": 2.1959999999999797,
+            "dropped": true,
+            "collision": false,
+            "cascade": 22,
+            "wrist_peak": 0.8400314108889556,
+            "min_margin_rad": 0.12711740361053847,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 96,
+            "time_s": 1.9220000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5865393732748839,
+            "min_margin_rad": 0.14216403051037618,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 100,
+            "time_s": 2.002000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5258624184479729,
+            "min_margin_rad": 0.14558549758395878,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 107,
+            "time_s": 2.157999999999984,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8027024360990597,
+            "min_margin_rad": 0.13917448902298757,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 35,
+            "steps": 79,
+            "time_s": 1.5820000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.555490283640612,
+            "min_margin_rad": 0.1647713858590074,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 64,
+            "time_s": 1.296000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4158827710263247,
+            "min_margin_rad": 0.16825769028257187,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 55,
+            "time_s": 1.1140000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9201266610833941,
+            "min_margin_rad": 0.16590018515226257,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 106,
+            "time_s": 2.1239999999999877,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9042136471026883,
+            "min_margin_rad": 0.1522598664086232,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 39,
+            "steps": 109,
+            "time_s": 2.185999999999981,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7039847832541034,
+            "min_margin_rad": 0.12554409531877408,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 4,
+          "collisions": 6,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 68.0,
+          "wrist_peak": 0.5929765849405352,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15808461586481237,
+          "mean_catches": 0.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 73,
+            "time_s": 1.476000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.41499781279841935,
+            "min_margin_rad": 0.17264461598007008,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 76,
+            "time_s": 1.5260000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.48283147158889567,
+            "min_margin_rad": 0.16783609964594803,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7820000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.41217730022389676,
+            "min_margin_rad": 0.1700677954021672,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1740000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5493358922622452,
+            "min_margin_rad": 0.18929679972529123,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5119584884021746,
+            "min_margin_rad": 0.180481772725803,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5360000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5929765849405352,
+            "min_margin_rad": 0.15808461586481237,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.49202673510224615,
+            "min_margin_rad": 0.16344095788513102,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 64,
+            "time_s": 1.282000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5532179122865156,
+            "min_margin_rad": 0.17704610003397359,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 72,
+            "time_s": 1.448000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5589415741928339,
+            "min_margin_rad": 0.16738187553371553,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3796468664369152,
+            "min_margin_rad": 0.1690832153929609,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 4,
+          "collisions": 6,
+          "longest_clean": 34,
+          "mean_clean": 3.4,
+          "median_steps": 62.5,
+          "wrist_peak": 0.9751664815610599,
+          "limit_violations": 1,
+          "min_margin_rad": -0.19721283140839896,
+          "mean_catches": 1.3
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 86,
+            "time_s": 1.7240000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4025864251440394,
+            "min_margin_rad": 0.17374635625065515,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 110,
+            "time_s": 2.2059999999999786,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.804490818429375,
+            "min_margin_rad": 0.09791256283565763,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 125,
+            "time_s": 2.503999999999946,
+            "dropped": true,
+            "collision": false,
+            "cascade": 34,
+            "wrist_peak": 0.9751664815610599,
+            "min_margin_rad": 0.14688102725885965,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 33,
+            "steps": 39,
+            "time_s": 0.7920000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4048717155492255,
+            "min_margin_rad": 0.17295978743011964,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7720000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5080549732952891,
+            "min_margin_rad": 0.1802323244434152,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 95,
+            "time_s": 1.9080000000000015,
+            "dropped": false,
+            "collision": true,
+            "cascade": 1,
+            "wrist_peak": 0.6036670100770254,
+            "min_margin_rad": 0.15618490905199778,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 36,
+            "steps": 143,
+            "time_s": 2.873999999999905,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.970677575817624,
+            "min_margin_rad": -0.19721283140839896,
+            "limit_violation": true,
+            "catches": 3
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7880000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5567257625998139,
+            "min_margin_rad": 0.17658103009659576,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7960000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.418756543123478,
+            "min_margin_rad": 0.1781464270444626,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4333708187501064,
+            "min_margin_rad": 0.1661665110914341,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_smooth_compliant_nolock": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 7,
+          "collisions": 3,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 82.0,
+          "wrist_peak": 0.9224374349445043,
+          "limit_violations": 0,
+          "min_margin_rad": 0.12378703643683919,
+          "mean_catches": 1.7
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5111619491631127,
+            "min_margin_rad": 0.16817451548769458,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 69,
+            "time_s": 1.388000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8417909373766153,
+            "min_margin_rad": 0.1648931013583974,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 112,
+            "time_s": 2.247999999999974,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7018716139963396,
+            "min_margin_rad": 0.12378703643683919,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 33,
+            "steps": 97,
+            "time_s": 1.9540000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.48962217270423053,
+            "min_margin_rad": 0.15360963492326718,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 94,
+            "time_s": 1.8980000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8010478153367399,
+            "min_margin_rad": 0.1669247904313209,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 80,
+            "time_s": 1.6000000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.555490283640612,
+            "min_margin_rad": 0.1647713858590074,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 84,
+            "time_s": 1.6960000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4158827710263247,
+            "min_margin_rad": 0.16825769028257187,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 92,
+            "time_s": 1.8420000000000014,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9224374349445043,
+            "min_margin_rad": 0.16590018515226257,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 76,
+            "time_s": 1.5200000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.42993516125280756,
+            "min_margin_rad": 0.1717183252635779,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 39,
+            "steps": 75,
+            "time_s": 1.5060000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5742884752498595,
+            "min_margin_rad": 0.16767964098576682,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 4,
+          "collisions": 6,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 68.0,
+          "wrist_peak": 0.5929765849405352,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15808461586481237,
+          "mean_catches": 0.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 73,
+            "time_s": 1.476000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.41499781279841935,
+            "min_margin_rad": 0.17264461598007008,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 76,
+            "time_s": 1.5260000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.48283147158889567,
+            "min_margin_rad": 0.16783609964594803,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7820000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.41217730022389676,
+            "min_margin_rad": 0.1700677954021672,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1740000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5493358922622452,
+            "min_margin_rad": 0.18929679972529123,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5119584884021746,
+            "min_margin_rad": 0.180481772725803,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5360000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5929765849405352,
+            "min_margin_rad": 0.15808461586481237,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.49202673510224615,
+            "min_margin_rad": 0.16344095788513102,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 64,
+            "time_s": 1.282000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5532179122865156,
+            "min_margin_rad": 0.17704610003397359,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 72,
+            "time_s": 1.448000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5589415741928339,
+            "min_margin_rad": 0.16738187553371553,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3796468664369152,
+            "min_margin_rad": 0.1690832153929609,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 62.5,
+          "wrist_peak": 0.6662792667831872,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15587668382660813,
+          "mean_catches": 1.0
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 86,
+            "time_s": 1.7200000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6662792667831872,
+            "min_margin_rad": 0.17374635625065515,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 108,
+            "time_s": 2.175999999999982,
+            "dropped": false,
+            "collision": true,
+            "cascade": 14,
+            "wrist_peak": 0.5351507208082673,
+            "min_margin_rad": 0.16345105540849114,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 32,
+            "steps": 99,
+            "time_s": 1.9860000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6355340104344659,
+            "min_margin_rad": 0.15587668382660813,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 39,
+            "time_s": 0.7920000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4048717155492255,
+            "min_margin_rad": 0.17295978743011964,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7720000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5080549732952891,
+            "min_margin_rad": 0.1802323244434152,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 99,
+            "time_s": 1.9860000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6036670100770254,
+            "min_margin_rad": 0.1575810331429579,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 90,
+            "time_s": 1.8080000000000014,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6060395965087892,
+            "min_margin_rad": 0.165410966469681,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7880000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5567257625998139,
+            "min_margin_rad": 0.17658103009659576,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7960000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.418756543123478,
+            "min_margin_rad": 0.1781464270444626,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4333708187501064,
+            "min_margin_rad": 0.1661665110914341,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_smooth_compliant_shortlock": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 95.5,
+          "wrist_peak": 0.9253856255564337,
+          "limit_violations": 0,
+          "min_margin_rad": 0.13231001819871935,
+          "mean_catches": 2.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5111619491631127,
+            "min_margin_rad": 0.16817451548769458,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 94,
+            "time_s": 1.8840000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8382164310957646,
+            "min_margin_rad": 0.1660754801757096,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 147,
+            "time_s": 2.955999999999896,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6358535284638022,
+            "min_margin_rad": 0.13231001819871935,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 33,
+            "steps": 108,
+            "time_s": 2.175999999999982,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7135122544980135,
+            "min_margin_rad": 0.16231657313107895,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 34,
+            "steps": 95,
+            "time_s": 1.9100000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.804406151222995,
+            "min_margin_rad": 0.1665961359035928,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 81,
+            "time_s": 1.6200000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.555490283640612,
+            "min_margin_rad": 0.1647713858590074,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 64,
+            "time_s": 1.294000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4158827710263247,
+            "min_margin_rad": 0.16825769028257187,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 135,
+            "time_s": 2.7159999999999225,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9253856255564337,
+            "min_margin_rad": 0.16590018515226257,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 38,
+            "steps": 114,
+            "time_s": 2.2799999999999705,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4313761079283682,
+            "min_margin_rad": 0.16483095662488823,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 39,
+            "steps": 96,
+            "time_s": 1.9220000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5650692651409428,
+            "min_margin_rad": 0.15787782649138826,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 4,
+          "collisions": 6,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 68.0,
+          "wrist_peak": 0.5929765849405352,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15809157867601353,
+          "mean_catches": 0.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 73,
+            "time_s": 1.476000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.41499781279841935,
+            "min_margin_rad": 0.17264461598007008,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 76,
+            "time_s": 1.5260000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.48283147158889567,
+            "min_margin_rad": 0.16783609964594803,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7820000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.41217730022389676,
+            "min_margin_rad": 0.1700677954021672,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 58,
+            "time_s": 1.1740000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5493358922622452,
+            "min_margin_rad": 0.18929679972529123,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5119584884021746,
+            "min_margin_rad": 0.180481772725803,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5360000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5929765849405352,
+            "min_margin_rad": 0.15809157867601353,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.49202673510224615,
+            "min_margin_rad": 0.16344095788513102,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 64,
+            "time_s": 1.282000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5532179122865156,
+            "min_margin_rad": 0.17704610003397359,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 72,
+            "time_s": 1.448000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5589415741928339,
+            "min_margin_rad": 0.16738590255519736,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.3796468664369152,
+            "min_margin_rad": 0.1690832153929609,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 5,
+          "collisions": 5,
+          "longest_clean": 44,
+          "mean_clean": 4.4,
+          "median_steps": 62.5,
+          "wrist_peak": 0.7582675322450761,
+          "limit_violations": 0,
+          "min_margin_rad": 0.046309876905445746,
+          "mean_catches": 1.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 86,
+            "time_s": 1.7200000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4025864251440394,
+            "min_margin_rad": 0.17374635625065515,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 107,
+            "time_s": 2.157999999999984,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5348126651492964,
+            "min_margin_rad": 0.16422175237995007,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 148,
+            "time_s": 2.9619999999998954,
+            "dropped": true,
+            "collision": false,
+            "cascade": 44,
+            "wrist_peak": 0.7582675322450761,
+            "min_margin_rad": 0.046309876905445746,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 33,
+            "steps": 39,
+            "time_s": 0.7920000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4048717155492255,
+            "min_margin_rad": 0.17295978743011964,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7720000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5080549732952891,
+            "min_margin_rad": 0.1802323244434152,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 98,
+            "time_s": 1.9780000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6036670100770254,
+            "min_margin_rad": 0.15750878225691411,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 36,
+            "steps": 98,
+            "time_s": 1.9620000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6028563818829277,
+            "min_margin_rad": 0.16527490147976165,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7880000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5567257625998139,
+            "min_margin_rad": 0.17658103009659576,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7960000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.418756543123478,
+            "min_margin_rad": 0.1781464270444626,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4333708187501064,
+            "min_margin_rad": 0.1661665110914341,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t1_soft_lead_all": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 50,
+          "mean_clean": 7.8,
+          "median_steps": 100.5,
+          "wrist_peak": 0.9205868843891208,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15444265273899416,
+          "mean_catches": 2.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 76,
+            "time_s": 1.5380000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.45568826497664233,
+            "min_margin_rad": 0.17099069504608644,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 117,
+            "time_s": 2.339999999999964,
+            "dropped": true,
+            "collision": false,
+            "cascade": 28,
+            "wrist_peak": 0.8435559086862796,
+            "min_margin_rad": 0.15919318891597256,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 105,
+            "time_s": 2.109999999999989,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4748859009392491,
+            "min_margin_rad": 0.16728072441001474,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 33,
+            "steps": 97,
+            "time_s": 1.9500000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4922927847222924,
+            "min_margin_rad": 0.15444265273899416,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 125,
+            "time_s": 2.5159999999999445,
+            "dropped": false,
+            "collision": true,
+            "cascade": 37,
+            "wrist_peak": 0.8158926294744214,
+            "min_margin_rad": 0.17249628333013134,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5220000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5264568696031523,
+            "min_margin_rad": 0.16530064785104392,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 38,
+            "time_s": 0.7700000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5480497509974085,
+            "min_margin_rad": 0.18254249459095484,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 37,
+            "steps": 96,
+            "time_s": 1.9260000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9205868843891208,
+            "min_margin_rad": 0.16282026652715698,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 142,
+            "time_s": 2.847999999999908,
+            "dropped": true,
+            "collision": false,
+            "cascade": 50,
+            "wrist_peak": 0.42100411526031306,
+            "min_margin_rad": 0.15676004833351698,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 39,
+            "steps": 104,
+            "time_s": 2.0959999999999908,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4969997099770217,
+            "min_margin_rad": 0.16705999490979884,
+            "limit_violation": false,
+            "catches": 3
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 9,
+          "collisions": 1,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 59.0,
+          "wrist_peak": 0.673540059546448,
+          "limit_violations": 0,
+          "min_margin_rad": 0.14693861378373763,
+          "mean_catches": 0.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 81,
+            "time_s": 1.6260000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6627470493391666,
+            "min_margin_rad": 0.16510685817610904,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 72,
+            "time_s": 1.444000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5911682791000279,
+            "min_margin_rad": 0.16069804597298432,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 59,
+            "time_s": 1.1840000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.673540059546448,
+            "min_margin_rad": 0.1785968324861107,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 57,
+            "time_s": 1.1440000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4190973997746175,
+            "min_margin_rad": 0.18166845443244828,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 58,
+            "time_s": 1.1620000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5046923121072847,
+            "min_margin_rad": 0.17889330353458233,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 59,
+            "time_s": 1.1960000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6109953306501301,
+            "min_margin_rad": 0.16589063161053752,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.48314051716141476,
+            "min_margin_rad": 0.17579591773992043,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 37,
+            "steps": 75,
+            "time_s": 1.5080000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6228782137475477,
+            "min_margin_rad": 0.15383782169908988,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 52,
+            "time_s": 1.0400000000000007,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.44265236608396963,
+            "min_margin_rad": 0.19361846390467785,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 72,
+            "time_s": 1.448000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5652231972334995,
+            "min_margin_rad": 0.14693861378373763,
+            "limit_violation": false,
+            "catches": 1
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 59.0,
+          "wrist_peak": 0.7258898471701771,
+          "limit_violations": 0,
+          "min_margin_rad": 0.15468969994141202,
+          "mean_catches": 0.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.484000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5960021453506384,
+            "min_margin_rad": 0.1654719263725397,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 39,
+            "time_s": 0.7920000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.43452682052037794,
+            "min_margin_rad": 0.17712735888260567,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 59,
+            "time_s": 1.1840000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6582911733760112,
+            "min_margin_rad": 0.1721714743295335,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 50,
+            "time_s": 1.0180000000000007,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7258898471701771,
+            "min_margin_rad": 0.18147901572553216,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 58,
+            "time_s": 1.1680000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5132470698842504,
+            "min_margin_rad": 0.17879389041562188,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 60,
+            "time_s": 1.2000000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5371196669985199,
+            "min_margin_rad": 0.16526872361524525,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 90,
+            "time_s": 1.8020000000000014,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6713347305234292,
+            "min_margin_rad": 0.15468969994141202,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 59,
+            "time_s": 1.1860000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6185660746807874,
+            "min_margin_rad": 0.1708266204782911,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 50,
+            "time_s": 1.0160000000000007,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.518556859796554,
+            "min_margin_rad": 0.1690737083817322,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 65,
+            "time_s": 1.312000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.43325161261733297,
+            "min_margin_rad": 0.16652908617685247,
+            "limit_violation": false,
+            "catches": 1
+          }
+        ]
+      }
+    },
+    "t2_late_adapt_vel": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 35,
+          "mean_clean": 3.5,
+          "median_steps": 74.0,
+          "wrist_peak": 0.9033724623472387,
+          "limit_violations": 1,
+          "min_margin_rad": -0.1666286942233688,
+          "mean_catches": 1.5
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7600000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7725096957413459,
+            "min_margin_rad": 0.17036463678966807,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 77,
+            "time_s": 1.5520000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7816873954591053,
+            "min_margin_rad": 0.1739421948881985,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 75,
+            "time_s": 1.5120000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7820657266141209,
+            "min_margin_rad": 0.17157883882086988,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 63,
+            "time_s": 1.272000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6977100770244974,
+            "min_margin_rad": 0.17030479670467225,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 78,
+            "time_s": 1.5600000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6297522813592192,
+            "min_margin_rad": 0.17942739030668986,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 73,
+            "time_s": 1.464000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7534922482700371,
+            "min_margin_rad": 0.1734844433637721,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.726436485182299,
+            "min_margin_rad": 0.166935813740273,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 71,
+            "time_s": 1.424000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8631455298572999,
+            "min_margin_rad": 0.16959183707245762,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6371594603948626,
+            "min_margin_rad": 0.17895558026230507,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 124,
+            "time_s": 2.4979999999999465,
+            "dropped": true,
+            "collision": false,
+            "cascade": 35,
+            "wrist_peak": 0.9033724623472387,
+            "min_margin_rad": -0.1666286942233688,
+            "limit_violation": true,
+            "catches": 4
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 5,
+          "collisions": 5,
+          "longest_clean": 90,
+          "mean_clean": 12.0,
+          "median_steps": 81.0,
+          "wrist_peak": 0.9426953100553742,
+          "limit_violations": 0,
+          "min_margin_rad": 0.09316823172226707,
+          "mean_catches": 2.0
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 104,
+            "time_s": 2.093999999999991,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9121639842974275,
+            "min_margin_rad": 0.14573348738555936,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 31,
+            "steps": 57,
+            "time_s": 1.1480000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8074264395390828,
+            "min_margin_rad": 0.1553343419920037,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.36730586582972935,
+            "min_margin_rad": 0.1775556079792855,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 125,
+            "time_s": 2.501999999999946,
+            "dropped": true,
+            "collision": false,
+            "cascade": 30,
+            "wrist_peak": 0.863313327748256,
+            "min_margin_rad": 0.17072487456167584,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 34,
+            "steps": 74,
+            "time_s": 1.498000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7096852818140686,
+            "min_margin_rad": 0.17163121870443243,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 57,
+            "time_s": 1.1560000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7146135224414046,
+            "min_margin_rad": 0.17657693527043494,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 57,
+            "time_s": 1.1560000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.635980331166006,
+            "min_margin_rad": 0.17055970248730246,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 88,
+            "time_s": 1.7760000000000014,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8255017306719133,
+            "min_margin_rad": 0.11895512275038511,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 88,
+            "time_s": 1.7760000000000014,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.711154271296296,
+            "min_margin_rad": 0.17172224395879176,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 181,
+            "time_s": 3.6219999999998227,
+            "dropped": true,
+            "collision": false,
+            "cascade": 90,
+            "wrist_peak": 0.9426953100553742,
+            "min_margin_rad": 0.09316823172226707,
+            "limit_violation": false,
+            "catches": 7
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 82,
+          "mean_clean": 12.0,
+          "median_steps": 47.5,
+          "wrist_peak": 0.912464072945984,
+          "limit_violations": 2,
+          "min_margin_rad": -0.18985638160096885,
+          "mean_catches": 1.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7620000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8297403080767225,
+            "min_margin_rad": 0.17824090306406526,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 130,
+            "time_s": 2.601999999999935,
+            "dropped": true,
+            "collision": false,
+            "cascade": 38,
+            "wrist_peak": 0.7888279587084972,
+            "min_margin_rad": 0.13930878438930838,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 174,
+            "time_s": 3.483999999999838,
+            "dropped": true,
+            "collision": false,
+            "cascade": 82,
+            "wrist_peak": 0.912464072945984,
+            "min_margin_rad": -0.17983370148959432,
+            "limit_violation": true,
+            "catches": 7
+          },
+          {
+            "seed": 33,
+            "steps": 38,
+            "time_s": 0.7660000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.485609661469562,
+            "min_margin_rad": 0.17650137787768538,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 37,
+            "time_s": 0.7560000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8898867152180976,
+            "min_margin_rad": 0.16371459459062154,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 78,
+            "time_s": 1.5600000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8757251432564189,
+            "min_margin_rad": -0.18985638160096885,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 57,
+            "time_s": 1.1540000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7697445554183179,
+            "min_margin_rad": 0.17058938128025058,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 37,
+            "steps": 58,
+            "time_s": 1.1700000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.813282150701446,
+            "min_margin_rad": 0.16805429307121522,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7780000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6887993362500598,
+            "min_margin_rad": 0.17251128000487537,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7115218146402007,
+            "min_margin_rad": 0.1671340943267019,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t2_late_adapt_timing": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 17,
+          "mean_clean": 1.7,
+          "median_steps": 74.0,
+          "wrist_peak": 0.9005806038392137,
+          "limit_violations": 0,
+          "min_margin_rad": 0.09960683278352866,
+          "mean_catches": 1.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7600000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7725096957413459,
+            "min_margin_rad": 0.17036463678966807,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 78,
+            "time_s": 1.5780000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7816873954591053,
+            "min_margin_rad": 0.1739421948881985,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 75,
+            "time_s": 1.5020000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7820657266141211,
+            "min_margin_rad": 0.17157883882086988,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 63,
+            "time_s": 1.272000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6977100770244974,
+            "min_margin_rad": 0.17030479670467225,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 78,
+            "time_s": 1.5600000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6297522813592192,
+            "min_margin_rad": 0.1795452873133514,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 73,
+            "time_s": 1.464000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7534922482700371,
+            "min_margin_rad": 0.1734844433637721,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.726436485182299,
+            "min_margin_rad": 0.166935813740273,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 71,
+            "time_s": 1.424000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8631455298572999,
+            "min_margin_rad": 0.16959183707245762,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6371594603948626,
+            "min_margin_rad": 0.17895558026230507,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 106,
+            "time_s": 2.1259999999999875,
+            "dropped": true,
+            "collision": false,
+            "cascade": 17,
+            "wrist_peak": 0.9005806038392137,
+            "min_margin_rad": 0.09960683278352866,
+            "limit_violation": false,
+            "catches": 3
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 42,
+          "mean_clean": 4.2,
+          "median_steps": 86.0,
+          "wrist_peak": 0.9267631208104972,
+          "limit_violations": 0,
+          "min_margin_rad": 0.1093427784521308,
+          "mean_catches": 1.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 99,
+            "time_s": 1.9840000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9267631208104972,
+            "min_margin_rad": 0.11863629571388068,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 31,
+            "steps": 57,
+            "time_s": 1.1480000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8074264395390828,
+            "min_margin_rad": 0.1553343419920037,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 133,
+            "time_s": 2.6779999999999267,
+            "dropped": true,
+            "collision": false,
+            "cascade": 42,
+            "wrist_peak": 0.8796185373632955,
+            "min_margin_rad": 0.1093427784521308,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 33,
+            "steps": 98,
+            "time_s": 1.9780000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.863758578990409,
+            "min_margin_rad": 0.15062132879515588,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 73,
+            "time_s": 1.474000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7479731033496689,
+            "min_margin_rad": 0.17163121870443243,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 57,
+            "time_s": 1.1580000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.665508757360924,
+            "min_margin_rad": 0.17491877054123095,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 96,
+            "time_s": 1.9300000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8843265940270494,
+            "min_margin_rad": 0.12860823226435647,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 86,
+            "time_s": 1.7380000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8255017306719017,
+            "min_margin_rad": 0.11895512275038711,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 86,
+            "time_s": 1.7340000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7111542712962935,
+            "min_margin_rad": 0.17172224395879176,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 76,
+            "time_s": 1.5240000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9184475044748232,
+            "min_margin_rad": 0.1362563576496314,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 0,
+          "mean_clean": 0.0,
+          "median_steps": 81.5,
+          "wrist_peak": 0.9128055376313621,
+          "limit_violations": 2,
+          "min_margin_rad": -0.12426324882087725,
+          "mean_catches": 0.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 76,
+            "time_s": 1.5340000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6461406027038904,
+            "min_margin_rad": 0.17264467664137673,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 106,
+            "time_s": 2.131999999999987,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9083325045691407,
+            "min_margin_rad": -0.10427589542765903,
+            "limit_violation": true,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 99,
+            "time_s": 1.9840000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8935239812019943,
+            "min_margin_rad": 0.07122031422742037,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 76,
+            "time_s": 1.5300000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5812141768621805,
+            "min_margin_rad": 0.17197077801320315,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 89,
+            "time_s": 1.7880000000000014,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.8311304186240646,
+            "min_margin_rad": 0.17004087400768908,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5280000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8811098459617972,
+            "min_margin_rad": 0.15921867139868628,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 87,
+            "time_s": 1.7560000000000013,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.866137519811037,
+            "min_margin_rad": 0.1331180634258382,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 91,
+            "time_s": 1.8300000000000014,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9128055376313621,
+            "min_margin_rad": -0.12426324882087725,
+            "limit_violation": true,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7780000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6887993362500598,
+            "min_margin_rad": 0.17251128000487537,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7115218146402007,
+            "min_margin_rad": 0.1671340943267019,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t2_late_adapt_strong": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 17,
+          "mean_clean": 1.7,
+          "median_steps": 75.0,
+          "wrist_peak": 0.9322859088758968,
+          "limit_violations": 0,
+          "min_margin_rad": 0.16537811418254433,
+          "mean_catches": 1.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 38,
+            "time_s": 0.7600000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7721348050170033,
+            "min_margin_rad": 0.17023067185696394,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 31,
+            "steps": 78,
+            "time_s": 1.5780000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.781667720012198,
+            "min_margin_rad": 0.17367083057468524,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 82,
+            "time_s": 1.6500000000000012,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9322859088758968,
+            "min_margin_rad": 0.1714291884261978,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 33,
+            "steps": 63,
+            "time_s": 1.266000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6998903470920554,
+            "min_margin_rad": 0.1702636737342038,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 78,
+            "time_s": 1.5600000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6301557853697773,
+            "min_margin_rad": 0.17921328192743413,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 35,
+            "steps": 73,
+            "time_s": 1.464000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7539648235229934,
+            "min_margin_rad": 0.17283621653896253,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 77,
+            "time_s": 1.5400000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7224448334677882,
+            "min_margin_rad": 0.16589720764534355,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 71,
+            "time_s": 1.424000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8626390534920595,
+            "min_margin_rad": 0.1696239601331757,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7620000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6309506704933051,
+            "min_margin_rad": 0.17882006797841643,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 106,
+            "time_s": 2.137999999999986,
+            "dropped": true,
+            "collision": false,
+            "cascade": 17,
+            "wrist_peak": 0.9075476640199046,
+            "min_margin_rad": 0.16537811418254433,
+            "limit_violation": false,
+            "catches": 3
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 5,
+          "collisions": 5,
+          "longest_clean": 15,
+          "mean_clean": 1.5,
+          "median_steps": 87.0,
+          "wrist_peak": 0.9277876474950632,
+          "limit_violations": 1,
+          "min_margin_rad": -0.1567884882280608,
+          "mean_catches": 1.7
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 99,
+            "time_s": 1.9820000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9252455534266152,
+            "min_margin_rad": 0.1207605541989647,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 31,
+            "steps": 57,
+            "time_s": 1.1480000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.798817932974151,
+            "min_margin_rad": 0.1591814093593844,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 32,
+            "steps": 107,
+            "time_s": 2.147999999999985,
+            "dropped": true,
+            "collision": false,
+            "cascade": 15,
+            "wrist_peak": 0.9277876474950632,
+            "min_margin_rad": -0.1567884882280608,
+            "limit_violation": true,
+            "catches": 3
+          },
+          {
+            "seed": 33,
+            "steps": 75,
+            "time_s": 1.5140000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6320769781947828,
+            "min_margin_rad": 0.1727302274656657,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 73,
+            "time_s": 1.472000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7115041841647709,
+            "min_margin_rad": 0.17131129134180179,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 57,
+            "time_s": 1.1580000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6774466121519375,
+            "min_margin_rad": 0.1747833984862215,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 96,
+            "time_s": 1.9340000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8780704749265309,
+            "min_margin_rad": 0.14002088841546967,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 87,
+            "time_s": 1.7400000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8298925606035774,
+            "min_margin_rad": 0.11247377634881461,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 95,
+            "time_s": 1.9020000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7163494239285698,
+            "min_margin_rad": 0.1722285740091387,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 87,
+            "time_s": 1.7400000000000013,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9170463159323875,
+            "min_margin_rad": 0.12627049631117337,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 7,
+          "collisions": 3,
+          "longest_clean": 8,
+          "mean_clean": 0.8,
+          "median_steps": 76.0,
+          "wrist_peak": 0.9500532549575684,
+          "limit_violations": 3,
+          "min_margin_rad": -0.2554380101899354,
+          "mean_catches": 1.4
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 76,
+            "time_s": 1.5340000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6459337408368065,
+            "min_margin_rad": 0.17274244997671606,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 99,
+            "time_s": 1.9940000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9323095343328541,
+            "min_margin_rad": -0.13273200331794266,
+            "limit_violation": true,
+            "catches": 0
+          },
+          {
+            "seed": 32,
+            "steps": 99,
+            "time_s": 1.9820000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8949548662727658,
+            "min_margin_rad": 0.08143795712341273,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 33,
+            "steps": 76,
+            "time_s": 1.5300000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.581504776635342,
+            "min_margin_rad": 0.17218410115653926,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 34,
+            "steps": 121,
+            "time_s": 2.4259999999999544,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.9277739110054066,
+            "min_margin_rad": -0.13766170652548881,
+            "limit_violation": true,
+            "catches": 3
+          },
+          {
+            "seed": 35,
+            "steps": 76,
+            "time_s": 1.5300000000000011,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.884039537618027,
+            "min_margin_rad": 0.13775299708519673,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 131,
+            "time_s": 2.619999999999933,
+            "dropped": true,
+            "collision": false,
+            "cascade": 8,
+            "wrist_peak": 0.9500532549575684,
+            "min_margin_rad": -0.2554380101899354,
+            "limit_violation": true,
+            "catches": 4
+          },
+          {
+            "seed": 37,
+            "steps": 75,
+            "time_s": 1.5180000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.9092464125720998,
+            "min_margin_rad": 0.11166406329999368,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 38,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.686106950014399,
+            "min_margin_rad": 0.17371351872240948,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7640000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.7141583385954319,
+            "min_margin_rad": 0.16622033356092025,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t12_synth_timing": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 8,
+          "collisions": 2,
+          "longest_clean": 56,
+          "mean_clean": 9.0,
+          "median_steps": 99.5,
+          "wrist_peak": 0.9253458136709358,
+          "limit_violations": 0,
+          "min_margin_rad": 0.12078592709365199,
+          "mean_catches": 2.6
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5060601953915612,
+            "min_margin_rad": 0.16628224451778428,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 94,
+            "time_s": 1.8880000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8382576504884277,
+            "min_margin_rad": 0.16187159359343983,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 147,
+            "time_s": 2.9539999999998963,
+            "dropped": true,
+            "collision": false,
+            "cascade": 56,
+            "wrist_peak": 0.6315889861635856,
+            "min_margin_rad": 0.12780352656682203,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 33,
+            "steps": 111,
+            "time_s": 2.2359999999999753,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.7711627034756472,
+            "min_margin_rad": 0.12078592709365199,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 103,
+            "time_s": 2.0619999999999945,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8043491900079697,
+            "min_margin_rad": 0.16387131643581565,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 35,
+            "steps": 83,
+            "time_s": 1.6720000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5534398106262645,
+            "min_margin_rad": 0.1641735734395704,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 64,
+            "time_s": 1.286000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4222560455877861,
+            "min_margin_rad": 0.16707793771365487,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 128,
+            "time_s": 2.5779999999999377,
+            "dropped": true,
+            "collision": false,
+            "cascade": 34,
+            "wrist_peak": 0.9253458136709358,
+            "min_margin_rad": 0.16598144421970362,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 38,
+            "steps": 150,
+            "time_s": 3.0159999999998894,
+            "dropped": false,
+            "collision": true,
+            "cascade": 37,
+            "wrist_peak": 0.6468212877917034,
+            "min_margin_rad": 0.13243170486864742,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 39,
+            "steps": 96,
+            "time_s": 1.9240000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5826808066322722,
+            "min_margin_rad": 0.15558364444570083,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 5,
+          "collisions": 5,
+          "longest_clean": 56,
+          "mean_clean": 7.6,
+          "median_steps": 73.0,
+          "wrist_peak": 0.6069222545949847,
+          "limit_violations": 0,
+          "min_margin_rad": 0.11996901650729108,
+          "mean_catches": 1.5
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.480000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4286884110032663,
+            "min_margin_rad": 0.1715959285360984,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 116,
+            "time_s": 2.327999999999965,
+            "dropped": true,
+            "collision": false,
+            "cascade": 20,
+            "wrist_peak": 0.48942183223803765,
+            "min_margin_rad": 0.1654565222572697,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7800000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.42016068698457865,
+            "min_margin_rad": 0.16935644285484552,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 41,
+            "time_s": 0.8220000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.40394353665633664,
+            "min_margin_rad": 0.1894392452866802,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 109,
+            "time_s": 2.185999999999981,
+            "dropped": false,
+            "collision": true,
+            "cascade": 18,
+            "wrist_peak": 0.509672199427388,
+            "min_margin_rad": 0.1617264580995379,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 35,
+            "steps": 58,
+            "time_s": 1.1760000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4030837541599864,
+            "min_margin_rad": 0.20914740601503223,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 148,
+            "time_s": 2.9679999999998947,
+            "dropped": true,
+            "collision": false,
+            "cascade": 56,
+            "wrist_peak": 0.6069222545949847,
+            "min_margin_rad": 0.11996901650729108,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 37,
+            "steps": 75,
+            "time_s": 1.5120000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4218228282578692,
+            "min_margin_rad": 0.16854935512912061,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 72,
+            "time_s": 1.450000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5325097810544253,
+            "min_margin_rad": 0.16649594417840285,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.39455965172980484,
+            "min_margin_rad": 0.16719296136949957,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 5,
+          "collisions": 5,
+          "longest_clean": 34,
+          "mean_clean": 3.4,
+          "median_steps": 63.0,
+          "wrist_peak": 0.9588180297929384,
+          "limit_violations": 1,
+          "min_margin_rad": -0.11168135652057609,
+          "mean_catches": 1.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 87,
+            "time_s": 1.7460000000000013,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6051119312108506,
+            "min_margin_rad": 0.14078346994414837,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 106,
+            "time_s": 2.1239999999999877,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5254915672616264,
+            "min_margin_rad": 0.15444789855050778,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 140,
+            "time_s": 2.8159999999999115,
+            "dropped": true,
+            "collision": false,
+            "cascade": 34,
+            "wrist_peak": 0.9588180297929384,
+            "min_margin_rad": -0.11168135652057609,
+            "limit_violation": true,
+            "catches": 3
+          },
+          {
+            "seed": 33,
+            "steps": 39,
+            "time_s": 0.7880000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4059852703782852,
+            "min_margin_rad": 0.1738443253004831,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4688337114775408,
+            "min_margin_rad": 0.1810484645058812,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 111,
+            "time_s": 2.229999999999976,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.6382140901497919,
+            "min_margin_rad": 0.15669364849979162,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 36,
+            "steps": 98,
+            "time_s": 1.9600000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.58280007922324,
+            "min_margin_rad": 0.1682628645987665,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5180367834140281,
+            "min_margin_rad": 0.18038074537945503,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7940000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.41967318163374856,
+            "min_margin_rad": 0.17841593649471044,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7800000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4452286803529391,
+            "min_margin_rad": 0.16471812714589507,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    },
+    "t12_synth_nolock": {
+      "l3_vision_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 7,
+          "collisions": 3,
+          "longest_clean": 53,
+          "mean_clean": 9.1,
+          "median_steps": 79.0,
+          "wrist_peak": 0.9683491081475674,
+          "limit_violations": 1,
+          "min_margin_rad": -0.1778156632599326,
+          "mean_catches": 2.2
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.488000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5060601953915612,
+            "min_margin_rad": 0.16628224451778428,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 69,
+            "time_s": 1.386000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8417928208463914,
+            "min_margin_rad": 0.17089419122304528,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 32,
+            "steps": 148,
+            "time_s": 2.975999999999894,
+            "dropped": true,
+            "collision": false,
+            "cascade": 53,
+            "wrist_peak": 0.6210054033489641,
+            "min_margin_rad": 0.13190282134378384,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 33,
+            "steps": 97,
+            "time_s": 1.9540000000000015,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4915729900831588,
+            "min_margin_rad": 0.157527625731823,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 34,
+            "steps": 100,
+            "time_s": 2.014,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.8006399338445507,
+            "min_margin_rad": 0.1626123454396522,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 35,
+            "steps": 82,
+            "time_s": 1.6460000000000012,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5534398106262645,
+            "min_margin_rad": 0.1641735734395704,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 36,
+            "steps": 64,
+            "time_s": 1.292000000000001,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4222560455877861,
+            "min_margin_rad": 0.16707793771365487,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 124,
+            "time_s": 2.4979999999999465,
+            "dropped": true,
+            "collision": false,
+            "cascade": 38,
+            "wrist_peak": 0.9683491081475674,
+            "min_margin_rad": -0.1778156632599326,
+            "limit_violation": true,
+            "catches": 4
+          },
+          {
+            "seed": 38,
+            "steps": 76,
+            "time_s": 1.5200000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.44586339207440995,
+            "min_margin_rad": 0.170476478718937,
+            "limit_violation": false,
+            "catches": 2
+          },
+          {
+            "seed": 39,
+            "steps": 75,
+            "time_s": 1.5040000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.6004749970548878,
+            "min_margin_rad": 0.16671062538926296,
+            "limit_violation": false,
+            "catches": 2
+          }
+        ]
+      },
+      "l2_mild": {
+        "summary": {
+          "full": 0,
+          "drops": 6,
+          "collisions": 4,
+          "longest_clean": 70,
+          "mean_clean": 15.9,
+          "median_steps": 73.0,
+          "wrist_peak": 0.9423816336793653,
+          "limit_violations": 1,
+          "min_margin_rad": -0.1946193922377728,
+          "mean_catches": 1.8
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 74,
+            "time_s": 1.480000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.4286884110032663,
+            "min_margin_rad": 0.1715959285360984,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 130,
+            "time_s": 2.6079999999999344,
+            "dropped": true,
+            "collision": false,
+            "cascade": 33,
+            "wrist_peak": 0.48942183223803765,
+            "min_margin_rad": 0.16205760669970526,
+            "limit_violation": false,
+            "catches": 4
+          },
+          {
+            "seed": 32,
+            "steps": 39,
+            "time_s": 0.7800000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.42016068698457865,
+            "min_margin_rad": 0.16935644285484552,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 33,
+            "steps": 38,
+            "time_s": 0.7780000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5571268611214009,
+            "min_margin_rad": 0.18943924528668066,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 161,
+            "time_s": 3.2239999999998665,
+            "dropped": true,
+            "collision": false,
+            "cascade": 70,
+            "wrist_peak": 0.9423816336793653,
+            "min_margin_rad": -0.1946193922377728,
+            "limit_violation": true,
+            "catches": 6
+          },
+          {
+            "seed": 35,
+            "steps": 58,
+            "time_s": 1.1760000000000008,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.695630696551944,
+            "min_margin_rad": 0.20914740601503223,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 36,
+            "steps": 148,
+            "time_s": 2.965999999999895,
+            "dropped": true,
+            "collision": false,
+            "cascade": 56,
+            "wrist_peak": 0.6043034578824968,
+            "min_margin_rad": 0.12074138092913089,
+            "limit_violation": false,
+            "catches": 5
+          },
+          {
+            "seed": 37,
+            "steps": 75,
+            "time_s": 1.5160000000000011,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4218228282578692,
+            "min_margin_rad": 0.16854935512912061,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 38,
+            "steps": 72,
+            "time_s": 1.450000000000001,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5325097810544253,
+            "min_margin_rad": 0.166255377025599,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 39,
+            "steps": 38,
+            "time_s": 0.7760000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.39455965172980484,
+            "min_margin_rad": 0.16719296136949957,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      },
+      "l3_vision_moderate": {
+        "summary": {
+          "full": 0,
+          "drops": 3,
+          "collisions": 7,
+          "longest_clean": 26,
+          "mean_clean": 4.9,
+          "median_steps": 49.0,
+          "wrist_peak": 0.6787582248637575,
+          "limit_violations": 0,
+          "min_margin_rad": 0.06705847892748551,
+          "mean_catches": 1.1
+        },
+        "episodes": [
+          {
+            "seed": 30,
+            "steps": 59,
+            "time_s": 1.1820000000000008,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.40007828169579607,
+            "min_margin_rad": 0.17257546337606833,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 31,
+            "steps": 118,
+            "time_s": 2.365999999999961,
+            "dropped": true,
+            "collision": false,
+            "cascade": 26,
+            "wrist_peak": 0.5280803308719076,
+            "min_margin_rad": 0.15836882018269915,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 32,
+            "steps": 115,
+            "time_s": 2.3059999999999676,
+            "dropped": true,
+            "collision": false,
+            "cascade": 23,
+            "wrist_peak": 0.6787582248637575,
+            "min_margin_rad": 0.06705847892748551,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 33,
+            "steps": 39,
+            "time_s": 0.7880000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4059852703782852,
+            "min_margin_rad": 0.1738443253004831,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 34,
+            "steps": 38,
+            "time_s": 0.7680000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4688337114775408,
+            "min_margin_rad": 0.1810484645058812,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 35,
+            "steps": 109,
+            "time_s": 2.1899999999999804,
+            "dropped": true,
+            "collision": false,
+            "cascade": 0,
+            "wrist_peak": 0.5343913248373717,
+            "min_margin_rad": 0.15590913468579504,
+            "limit_violation": false,
+            "catches": 3
+          },
+          {
+            "seed": 36,
+            "steps": 89,
+            "time_s": 1.7920000000000014,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5577093393695708,
+            "min_margin_rad": 0.16811810317371223,
+            "limit_violation": false,
+            "catches": 1
+          },
+          {
+            "seed": 37,
+            "steps": 39,
+            "time_s": 0.7840000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.5180367834140281,
+            "min_margin_rad": 0.18038074537945503,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 38,
+            "steps": 39,
+            "time_s": 0.7940000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.41967318163374856,
+            "min_margin_rad": 0.17841593649471044,
+            "limit_violation": false,
+            "catches": 0
+          },
+          {
+            "seed": 39,
+            "steps": 39,
+            "time_s": 0.7800000000000006,
+            "dropped": false,
+            "collision": true,
+            "cascade": 0,
+            "wrist_peak": 0.4452286803529391,
+            "min_margin_rad": 0.16471812714589507,
+            "limit_violation": false,
+            "catches": 0
+          }
+        ]
+      }
+    }
+  },
+  "ranking": [
+    {
+      "name": "t12_synth_nolock",
+      "score": [
+        0,
+        29.9,
+        5.1,
+        201.0,
+        -2,
+        -0.9683
+      ]
+    },
+    {
+      "name": "t2_late_adapt_vel",
+      "score": [
+        0,
+        27.5,
+        4.7,
+        202.5,
+        -3,
+        -0.9427
+      ]
+    },
+    {
+      "name": "t1_smooth_wrist_lead",
+      "score": [
+        0,
+        21.5,
+        2.9,
+        176.5,
+        0,
+        -0.9219
+      ]
+    },
+    {
+      "name": "t12_synth_timing",
+      "score": [
+        0,
+        20.0,
+        5.3,
+        235.5,
+        -1,
+        -0.9588
+      ]
+    },
+    {
+      "name": "l1_base_raw",
+      "score": [
+        0,
+        14.0,
+        4.1,
+        189.5,
+        -4,
+        -0.9416
+      ]
+    },
+    {
+      "name": "t1_smooth_ref_wrist",
+      "score": [
+        0,
+        12.1,
+        3.2,
+        136.5,
+        0,
+        -0.8869
+      ]
+    },
+    {
+      "name": "t1_soft_lead_all",
+      "score": [
+        0,
+        7.8,
+        3.0,
+        218.5,
+        0,
+        -0.9206
+      ]
+    },
+    {
+      "name": "t2_late_adapt_timing",
+      "score": [
+        0,
+        5.9,
+        4.0,
+        241.5,
+        -2,
+        -0.9268
+      ]
+    },
+    {
+      "name": "t1_smooth_compliant",
+      "score": [
+        0,
+        5.6,
+        3.9,
+        228.5,
+        -1,
+        -0.9752
+      ]
+    },
+    {
+      "name": "t1_smooth_compliant_shortlock",
+      "score": [
+        0,
+        4.4,
+        4.2,
+        226.0,
+        0,
+        -0.9254
+      ]
+    },
+    {
+      "name": "t2_late_adapt_strong",
+      "score": [
+        0,
+        4.0,
+        4.3,
+        238.0,
+        -4,
+        -0.9501
+      ]
+    },
+    {
+      "name": "r023_default",
+      "score": [
+        0,
+        3.0,
+        1.9,
+        204.5,
+        -4,
+        -0.9574
+      ]
+    },
+    {
+      "name": "t1_smooth_compliant_nolock",
+      "score": [
+        0,
+        0.0,
+        3.5,
+        212.5,
+        0,
+        -0.9224
+      ]
+    }
+  ],
+  "selected_name": "l1_base_raw",
+  "selected_config": {
+    "use_l1_base": true
+  },
+  "selected_l1_dev_check": {
+    "full": 0,
+    "drops": 9,
+    "collisions": 1,
+    "longest_clean": 172,
+    "mean_clean": 102.2,
+    "median_steps": 201.5,
+    "wrist_peak": 0.961508740987378,
+    "limit_violations": 3,
+    "min_margin_rad": -0.18572825919855784,
+    "mean_catches": 9.3
+  }
+}

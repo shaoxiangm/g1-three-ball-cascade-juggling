@@ -1,0 +1,114 @@
+[
+  {
+    "timesteps": 0,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 10,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 410,
+      "mean_clean": 409.2,
+      "median_steps": 500.0,
+      "mean_catches": 26.0,
+      "mean_reward": 118.10832684469642
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 7,
+      "collisions": 3,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 72.0,
+      "mean_catches": 1.2,
+      "mean_reward": 6.732520109694451
+    },
+    "is_best": true
+  },
+  {
+    "timesteps": 10000,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 0,
+      "drops": 0,
+      "collisions": 10,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 58.0,
+      "mean_catches": 0.6,
+      "mean_reward": 0.8374039510942566
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 6,
+      "collisions": 4,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 71.5,
+      "mean_catches": 0.7,
+      "mean_reward": 4.621265749566374
+    },
+    "is_best": true
+  },
+  {
+    "timesteps": 20000,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 0,
+      "drops": 1,
+      "collisions": 9,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 58.0,
+      "mean_catches": 1.0,
+      "mean_reward": 2.474640737179834
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 9,
+      "collisions": 1,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 79.5,
+      "mean_catches": 1.3,
+      "mean_reward": 9.75186335351682
+    },
+    "is_best": false
+  },
+  {
+    "timesteps": 30000,
+    "stage_idx": 0,
+    "cur_alpha": 0.0,
+    "cur_eval": {
+      "alpha": 0.0,
+      "full": 0,
+      "drops": 0,
+      "collisions": 10,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 58.0,
+      "mean_catches": 1.2,
+      "mean_reward": 2.599324548765435
+    },
+    "alpha1_eval": {
+      "alpha": 1.0,
+      "full": 0,
+      "drops": 6,
+      "collisions": 4,
+      "longest_clean": 0,
+      "mean_clean": 0.0,
+      "median_steps": 73.5,
+      "mean_catches": 0.9,
+      "mean_reward": 6.0506711468832695
+    },
+    "is_best": true
+  }
+]
