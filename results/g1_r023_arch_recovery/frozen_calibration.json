@@ -1,0 +1,48 @@
+{
+  "development_source": "tiltfocus",
+  "development_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "development_min_center_mm": 120.70255246008854,
+  "development_max_landing_error_mm": 17.104276369496127,
+  "right_catch_delta_xy": [
+    -0.022772397096330423,
+    -0.015636704440500554
+  ],
+  "opening_beat_delta": 0.02497385850207294,
+  "feeder_delay_delta": 0.02696151612480211,
+  "feedforward": {
+    "opening_velocity_trim": [
+      [
+        -0.0067873316690774625,
+        -0.1704050767757867,
+        -0.011595214363531128
+      ],
+      [
+        -0.0336487446967456,
+        -0.2513689503039134,
+        -0.12238454437434931
+      ]
+    ],
+    "return_velocity_trim": [
+      -0.07,
+      -0.105,
+      -0.025
+    ],
+    "opening_depth_offset": 0.0048770674894020385,
+    "opening_right_scoop_offset": -0.0026424577246653546,
+    "opening_right_tilt": [
+      -0.01006920756003786,
+      -0.028554759007234393
+    ]
+  }
+}

@@ -46,6 +46,17 @@ STOP_ACCELERATION = np.array([0.0, 0.0, -32.0])
 
 
 @dataclass(frozen=True)
+class ThrowFeedforward:
+    """Open-loop calibration indexed by hand and opening versus return throw."""
+
+    opening_velocity_trim: tuple[tuple[float, float, float], tuple[float, float, float]]
+    return_velocity_trim: tuple[float, float, float]
+    opening_depth_offset: float = 0.0
+    opening_right_scoop_offset: float = 0.0
+    opening_right_tilt: tuple[float, float] = (0.0, 0.0)
+
+
+@dataclass(frozen=True)
 class CascadePattern:
     catch: np.ndarray
     release: np.ndarray
@@ -302,6 +313,7 @@ class CascadeController:
             raise ValueError("Unknown L3 hardening factor")
         self.tactile_release = self.hardened_vision and "tactile" in factors
         self.slip_isolation = self.hardened_vision and "slip_isolation" in factors
+        self.throw_feedforward: ThrowFeedforward | None = None
         self.terminal_lock = self.hardened_vision and "aim_lock" in factors
         self.tactile_fk = mujoco.MjData(self.model) if self.tactile_release else None
         if controller_mode == "hardened":
@@ -486,14 +498,25 @@ class CascadeController:
         position = self.data.site_xpos[hand.palm.site].copy()
         velocity = self.kin.palm_velocity(hand.palm)
         planned_release = self.pattern.release[side].copy()
+        correction = RELEASE_VELOCITY_CORRECTION
+        scoop_width = self.pattern.low_y
+        calibration = self.throw_feedforward
+        if calibration is not None:
+            if flight is None:
+                correction = correction + calibration.opening_velocity_trim[side]
+                planned_release[0] += calibration.opening_depth_offset * (-1 if side == 0 else 1)
+                if side == 1:
+                    scoop_width += calibration.opening_right_scoop_offset
+            else:
+                correction = correction + calibration.return_velocity_trim
         # Aim for the physical cradle below the preview plane.
         aim = self.pattern.catch[1 - side] - np.array([0.0, 0.0, RELEASE_AIM_DEPTH])
         hand.desired_velocity = launch_velocity(planned_release, aim, self.pattern.flight_time)
         throw_start = release - THROW_STROKE
         inward = -1.0 if side == 0 else 1.0
-        command_velocity = hand.desired_velocity + RELEASE_VELOCITY_CORRECTION * [1.0, inward, 1.0]
+        command_velocity = hand.desired_velocity + correction * [1.0, inward, 1.0]
         x_shift = SCOOP_FORE_AFT * (planned_release[0] - self.pattern.catch[side, 0])
-        low = self.pattern.catch[side] + [x_shift, inward * self.pattern.low_y, -self.pattern.load_depth]
+        low = self.pattern.catch[side] + [x_shift, inward * scoop_width, -self.pattern.load_depth]
         hand.load = ScoopArc(self.data.time, throw_start, position, velocity, low)
         hand.throw = Quintic.between(
             throw_start, release, low, ZERO, ZERO, planned_release,
@@ -556,7 +579,11 @@ class CascadeController:
             u = (now - hand.throw.start) / THROW_STROKE
             flick = smoothstep((u - 0.45) / 0.55)
             tilt = flick * FLICK_WRIST * [-inward, 1.0, inward]
-            if hand.ball is not None and not self.slip_isolation:
+            calibration = self.throw_feedforward
+            if calibration is not None and side == 1 and hand.incoming_flight is None:
+                progress = np.sin(np.pi * np.clip(u, 0., 1.))**2
+                tilt[:2] += progress * np.asarray(calibration.opening_right_tilt)
+            if hand.ball is not None and calibration is None and not self.slip_isolation:
                 # Shape the palm velocity using the ball's measured travel
                 # during the last part of the contact stroke.
                 guidance = smoothstep((u - 0.54) / 0.46)
