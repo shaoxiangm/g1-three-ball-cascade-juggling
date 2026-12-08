@@ -13,7 +13,7 @@ import numpy as np
 
 from src.controllers.cascade_controller import FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, CascadeController
 from src.controllers.g1_kinematics import CAMERAS, MODEL_PATH, MOTOR_PROFILES, G1Kinematics, front_camera
-from src.controllers.realism import EFFECTS, REALISM_LEVELS, realism_options
+from src.controllers.realism import EFFECTS, REALISM_LEVELS, VISION_LEVELS, realism_options
 from src.envs.juggling_env import FEEDER_PALM_REPEATABILITY_M
 
 
@@ -114,7 +114,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--realism-level", choices=REALISM_LEVELS)
     parser.add_argument("--realism-effects", nargs="+", choices=EFFECTS)
     parser.add_argument("--seed", type=int, default=100, help="replay the selected L2 episode")
+    parser.add_argument("--use-estimator", action=argparse.BooleanOptionalAction, default=None)
     args = parser.parse_args(argv)
+    vision_settings = VISION_LEVELS.get(args.realism_level)
+    if args.use_estimator is not None and vision_settings is None:
+        parser.error("--use-estimator / --no-use-estimator requires an L3 vision preset")
     try:
         preset_startup, preset_motor, settings, effects = realism_options(args.realism_level, args.realism_effects)
     except ValueError as exc:
@@ -135,15 +139,18 @@ def main(argv: list[str] | None = None) -> None:
     kinematics = G1Kinematics(model, mujoco.MjData(model), motor)
     pattern = FEEDER_PATTERN if startup == "feeder" else PHASE3_PATTERN
     controller = CascadeController(kinematics, pattern=pattern, startup_mode=startup,
-                                   l2_settings=settings, effects=effects)
+                                   l2_settings=settings, effects=effects,
+                                   vision_settings=vision_settings, use_estimator=args.use_estimator is not False)
 
     def reset():
-        if controller.disturbance is None:
+        if controller.disturbance is None and vision_settings is None:
             controller.reset()
-        else:
-            rng = np.random.default_rng(args.seed)
-            scatter = controller.disturbance.scatter(FEEDER_PALM_REPEATABILITY_M)
-            controller.reset(rng.uniform(-scatter, scatter, (3, 2)), rng=rng)
+            return
+        rng = np.random.default_rng(args.seed)
+        scatter = FEEDER_PALM_REPEATABILITY_M
+        if controller.disturbance is not None:
+            scatter = controller.disturbance.scatter(scatter)
+        controller.reset(rng.uniform(-scatter, scatter, (3, 2)), rng=rng)
 
     reset()
     if args.verify_cascade:

@@ -13,12 +13,12 @@ from gymnasium import spaces
 
 if __package__ == "src.envs":
     from ..controllers.single_ball_prior import SingleBallPrior
-    from ..controllers.realism import realism_options
+    from ..controllers.realism import VISION_LEVELS, realism_options
     from ..controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
     from ..controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 else:
     from controllers.single_ball_prior import SingleBallPrior
-    from controllers.realism import realism_options
+    from controllers.realism import VISION_LEVELS, realism_options
     from controllers.cascade_controller import CascadeController, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, predict_landing
     from controllers.g1_kinematics import CAMERAS, G1Kinematics, MODEL_PATH, WORKSPACE, front_camera
 
@@ -66,6 +66,7 @@ class JugglingEnv(gym.Env):
         max_episode_steps: int = EPISODE_STEPS, render_mode: str | None = None,
         startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
         realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
+        use_estimator: bool | None = None,
     ):
         super().__init__()
         if phase not in PHASES:
@@ -75,6 +76,9 @@ class JugglingEnv(gym.Env):
         if render_mode not in (None, "human"):
             raise ValueError(f"Unsupported render mode {render_mode}")
         startup, motor, settings, effects = realism_options(realism_level, realism_effects)
+        vision_settings = VISION_LEVELS.get(realism_level)
+        if use_estimator is not None and vision_settings is None:
+            raise ValueError("The estimator switch requires an L3 vision preset")
         if realism_level is not None:
             if phase != 3:
                 raise ValueError("Realism presets require Phase 3")
@@ -101,7 +105,8 @@ class JugglingEnv(gym.Env):
         pattern = FEEDER_PATTERN if startup_mode == "feeder" else PHASE3_PATTERN
         self.cascade_prior = (
             CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode,
-                              l2_settings=settings, effects=effects)
+                              l2_settings=settings, effects=effects,
+                              vision_settings=vision_settings, use_estimator=use_estimator is not False)
             if self.phase == 3 else None
         )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
@@ -229,12 +234,14 @@ class JugglingEnv(gym.Env):
             if self.cascade_prior is None:
                 references, targets = self._control_both_palms(residuals)
             else:
-                descending = [v[2] < -0.15 for v in self.ball_velocities]
+                descending = self.cascade_prior.descending()
                 references, targets = self.cascade_prior.command(residuals)
             torque = self.data.ctrl[self.arm_actuators]
             mujoco.mj_step(self.model, self.data)
             mujoco.mj_forward(self.model, self.data)
 
+            if self.cascade_prior is not None:
+                self.cascade_prior.update_vision()
             support, dropped, air_collision, unwanted_force = self._contacts()
             self.ball_support = support
             self.dropped |= dropped
@@ -634,6 +641,15 @@ class JugglingEnv(gym.Env):
             self.longest_cascade_steps = max(self.longest_cascade_steps, self.cascade_steps)
 
     def _landing_preview(self) -> np.ndarray | None:
+        if self.cascade_prior is not None and self.cascade_prior.vision is not None:
+            candidates = (
+                predict_landing(self.cascade_prior.sensed_position(ball), self.cascade_prior.sensed_velocity(ball),
+                                Z_BASE, self.gravity)
+                for ball in self.cascade_prior.flights
+            )
+            earliest = min((value for value in candidates if value is not None),
+                           key=lambda value: value[1], default=None)
+            return None if earliest is None else earliest[0][:2]
         best = None
         earliest = np.inf
         for i, flight in enumerate(self.flights):
@@ -655,6 +671,14 @@ class JugglingEnv(gym.Env):
         return best
 
     def _observation(self) -> np.ndarray:
+        if self.cascade_prior is not None and self.cascade_prior.vision is not None:
+            vision = self.cascade_prior.vision
+            q = self.data.qpos[self.arm_qpos] + self.kin.sensor_angle_error[self.arm_dofs]
+            dq = self.data.qvel[self.arm_dofs] + self.kin.sensor_velocity_error[self.arm_dofs]
+            goal = self._landing_preview()
+            preview = np.zeros(2) if goal is None else goal
+            return np.concatenate((q, dq, np.column_stack((vision.positions, vision.velocities)).ravel(),
+                                   preview)).astype(np.float32)
         ball_state = np.zeros((3, 6), dtype=np.float32)
         for i in range(self.active_ball_count):
             ball_state[i, :3] = self.ball_positions[i]

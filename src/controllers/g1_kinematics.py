@@ -46,6 +46,8 @@ class G1Kinematics:
             raise ValueError(f"Unknown motor profile: {motor_profile}")
         self.motor_profile = motor_profile
         self.disturbance = None
+        self.sensor_angle_error = None
+        self.sensor_velocity_error = None
         self.feedback_damping_scale = 1.0
         self.lead_scale = 1.0
         self.model, self.data = model, data
@@ -158,7 +160,10 @@ class G1Kinematics:
 
     def palm_velocity(self, palm: Palm) -> np.ndarray:
         mujoco.mj_jacSite(self.model, self.data, self.jacp, self.jacr, palm.site)
-        return self.jacp[:, palm.dofs] @ self.data.qvel[palm.dofs]
+        velocity = self.data.qvel[palm.dofs]
+        if self.sensor_velocity_error is not None:
+            velocity = velocity + self.sensor_velocity_error[palm.dofs]
+        return self.jacp[:, palm.dofs] @ velocity
 
     def cartesian_acceleration(
         self, palm: Palm, target: np.ndarray, rotation: np.ndarray,
@@ -174,6 +179,11 @@ class G1Kinematics:
         kp, kv = (1050.0, 58.0) if compliant else (1550.0, 70.0)
         pose_error = self.pose_error(palm, target, rotation)
         joint_position = self.data.qpos[palm.qpos]
+        if self.sensor_angle_error is not None:
+            angle_error = self.sensor_angle_error[palm.dofs]
+            pose_error -= jac @ angle_error
+            joint_position = joint_position + angle_error
+            qvel = qvel + self.sensor_velocity_error[palm.dofs]
         if self.disturbance is not None and "encoder" in self.disturbance.effects:
             angle_error = self.disturbance.position_error[palm.dofs]
             pose_error -= jac @ angle_error
@@ -199,6 +209,8 @@ class G1Kinematics:
             command = self.torques[palm.dofs]
             if self.motor_profile == "realistic":
                 speed = self.data.qvel[palm.dofs]
+                if self.sensor_velocity_error is not None:
+                    speed = speed + self.sensor_velocity_error[palm.dofs]
                 damping = self.model.dof_damping if self.disturbance is None else self.disturbance.damping_feedback
                 command = command + damping[palm.dofs] * speed
                 command += self.model.dof_frictionloss[palm.dofs] * np.tanh(speed / 0.05)

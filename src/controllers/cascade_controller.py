@@ -11,6 +11,11 @@ from .g1_kinematics import G1Kinematics, MODEL_PATH, WORKSPACE, Palm, smoothstep
 from .side_feeder import SideFeeder
 from .realism import L2Disturbance, L2Settings
 
+try:
+    from ..control.ball_estimator import VisionChain, VisionSettings
+except ImportError:
+    from control.ball_estimator import VisionChain, VisionSettings
+
 STARTUP_MODES = ("steady", "feeder")
 OPENING_BEAT = 0.2989
 FEEDER_TRIGGER_DELAY = 0.0042
@@ -229,6 +234,7 @@ class CascadeController:
         self, kinematics: G1Kinematics | None = None, *, pattern: CascadePattern = DEMO_PATTERN,
         startup_mode: str = "steady", l2_settings: L2Settings | None = None,
         effects: frozenset[str] = frozenset(),
+        vision_settings: VisionSettings | None = None, use_estimator: bool = True,
     ) -> None:
         if kinematics is None:
             model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
@@ -236,6 +242,15 @@ class CascadeController:
         else:
             self.kin = kinematics
         self.model, self.data = self.kin.model, self.kin.data
+        self.vision_settings, self.use_estimator = vision_settings, use_estimator
+        self.vision = None
+        if vision_settings is not None:
+            if startup_mode != "feeder":
+                raise ValueError("Vision presets require feeder startup")
+            self.sensor_qpos = np.concatenate([p.qpos for p in self.kin.palms])
+            self.sensor_dofs = np.concatenate([p.dofs for p in self.kin.palms])
+            self.kin.sensor_angle_error = np.zeros(self.model.nv)
+            self.kin.sensor_velocity_error = np.zeros(self.model.nv)
         self.pattern = pattern
         if startup_mode not in STARTUP_MODES:
             raise ValueError(f"Unknown startup mode: {startup_mode}")
@@ -307,10 +322,44 @@ class CascadeController:
         mujoco.mj_forward(self.model, self.data)
         if self.disturbance is not None:
             self.disturbance.reset(rng, self.feeder)
+        if self.vision_settings is not None:
+            if rng is None:
+                raise ValueError("Vision reset requires an episode generator")
+            fixtures = np.vstack((self.pattern.catch + [0., 0., .001], self.data.site_xpos[self.feeder.site]))
+            self.vision = VisionChain(self.vision_settings, self.dt, rng, fixtures, self.use_estimator)
+            self.update_vision()
         self.first_release_pending = self.pattern.initial_settle > 0.0 or self.feeder is not None
         self.right_release_pending = self.feeder is not None
         if not self.first_release_pending:
             self._begin_scoop(0, 0, self.pattern.first_release, None)
+
+    def sensed_position(self, ball: int) -> np.ndarray:
+        return self.ball_qpos[ball][:3] if self.vision is None else self.vision.positions[ball]
+
+    def sensed_velocity(self, ball: int) -> np.ndarray:
+        return self.ball_qvel[ball][:3] if self.vision is None else self.vision.velocities[ball]
+
+    def descending(self) -> list[bool]:
+        return [self.sensed_velocity(ball)[2] < -0.15 for ball in range(3)]
+
+    def update_vision(self) -> None:
+        if self.vision is None:
+            return
+        supported = [False, False, self.feeder.supports_ball()]
+        for contact in self.data.contact:
+            if contact.efc_address < 0:
+                continue
+            first, second = contact.geom
+            if first in self.ball_geoms and second in self.hand_geoms:
+                supported[self.ball_geoms[first]] = True
+            elif second in self.ball_geoms and first in self.hand_geoms:
+                supported[self.ball_geoms[second]] = True
+        self.vision.update([qpos[:3] for qpos in self.ball_qpos], supported)
+        true_q = self.data.qpos[self.sensor_qpos]
+        true_dq = self.data.qvel[self.sensor_dofs]
+        q, dq = self.vision.read_encoders(true_q, true_dq)
+        self.kin.sensor_angle_error[self.sensor_dofs] = q - true_q
+        self.kin.sensor_velocity_error[self.sensor_dofs] = dq - true_dq
 
     def _seed_steady_flights(self) -> None:
         for launcher, age in enumerate(self.pattern.initial_ages):
@@ -385,7 +434,7 @@ class CascadeController:
             self.feeder.start_time = self.data.time + FEEDER_TRIGGER_DELAY
         self.flights[hand.ball] = Flight(
             1 - side, hand.release_time + self.pattern.flight_time, t,
-            hand.separated_palm_z, float(self.ball_qpos[hand.ball][2]),
+            hand.separated_palm_z, float(self.sensed_position(hand.ball)[2]),
         )
         hand.ball = None
 
@@ -410,7 +459,7 @@ class CascadeController:
                 # Shape the palm velocity using the ball's measured travel
                 # during the last part of the contact stroke.
                 guidance = smoothstep((u - 0.54) / 0.46)
-                slip = hand.desired_velocity[:2] - self.ball_qvel[hand.ball][:2]
+                slip = hand.desired_velocity[:2] - self.sensed_velocity(hand.ball)[:2]
                 correction = np.clip(VELOCITY_GUIDANCE * guidance * slip, -0.42, 0.42)
                 hand.release_correction += self.dt * correction
                 velocity[:2] += correction
@@ -436,8 +485,8 @@ class CascadeController:
         distance = float("inf")
         if incoming is not None:
             planned_arrival, ball = incoming
-            p = self.ball_qpos[ball][:3]
-            v = self.ball_qvel[ball][:3]
+            p = self.sensed_position(ball)
+            v = self.sensed_velocity(ball)
             if v[2] < 0.0:
                 distance = float(np.linalg.norm(p - self.data.site_xpos[hand.palm.site]))
                 preview = predict_landing(p, v, self.pattern.catch[side, 2])
@@ -556,12 +605,15 @@ class CascadeController:
                 if hand.separated_at is None:
                     hand.separated_at = now
                     hand.separated_palm_z = float(self.data.site_xpos[hand.palm.site, 2])
-                    hand.separated_velocity[:] = self.ball_qvel[ball][:3]
+                    hand.separated_velocity[:] = self.sensed_velocity(ball)
+                if self.vision is not None:
+                    # Delayed vision may need another frame after tactile separation.
+                    hand.separated_velocity[:] = self.sensed_velocity(ball)
                 if (
                     now - hand.separated_at >= 0.004 - 1e-9
                     and hand.separated_at >= hand.release_time - 0.065
                     and hand.separated_velocity[2] > 0.85
-                    and self.ball_qpos[ball][2] > self.data.site_xpos[hand.palm.site, 2] - 0.025
+                    and self.sensed_position(ball)[2] > self.data.site_xpos[hand.palm.site, 2] - 0.025
                 ):
                     self._release(side)
 
@@ -572,7 +624,7 @@ class CascadeController:
                 continue
             if (
                 flight.arrival - 0.16 <= now <= flight.arrival + 0.13 and descending[ball]
-                and np.linalg.norm(self.ball_qpos[ball][:3] - self.data.site_xpos[hand.palm.site]) < 0.090
+                and np.linalg.norm(self.sensed_position(ball) - self.data.site_xpos[hand.palm.site]) < 0.090
             ):
                 release = flight.arrival + self.pattern.catch_to_release
                 if flight.from_feeder:
@@ -581,17 +633,20 @@ class CascadeController:
                 del self.flights[ball]
 
     def observe_contacts(self, descending: list[bool]) -> None:
-        if self.feeder is not None and self.feeder.observe_release(self.ball_qvel[2][2]):
-            prediction = predict_landing(self.ball_qpos[2][:3], self.ball_qvel[2][:3], self.pattern.catch[0, 2])
+        if self.feeder is not None and self.feeder.observe_release(self.sensed_velocity(2)[2]):
+            prediction = predict_landing(self.sensed_position(2), self.sensed_velocity(2), self.pattern.catch[0, 2])
             if prediction is not None:
                 self.flights[2] = Flight(0, self.data.time + prediction[1], from_feeder=True)
+            elif self.vision is not None:
+                self.flights[2] = Flight(0, self.data.time + .40, from_feeder=True)
         for ball, flight in self.flights.items():
-            flight.max_ball_z = max(flight.max_ball_z, float(self.ball_qpos[ball][2]))
+            flight.max_ball_z = max(flight.max_ball_z, float(self.sensed_position(ball)[2]))
         self._contacts(descending)
 
     def step(self) -> None:
-        descending = [qvel[2] < -0.15 for qvel in self.ball_qvel]
+        descending = self.descending()
         self.command()
         mujoco.mj_step(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
+        self.update_vision()
         self.observe_contacts(descending)

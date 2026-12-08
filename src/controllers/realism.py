@@ -6,6 +6,11 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+try:
+    from ..control.ball_estimator import VISION_LEVELS
+except ImportError:
+    from control.ball_estimator import VISION_LEVELS
+
 
 @dataclass(frozen=True)
 class L2Settings:
@@ -29,19 +34,20 @@ L2_SETTINGS = {
     "l2_moderate": L2Settings(.020, .006, (1, 3), .15, .0030, .0016, .05, .15, .075, .075, .0010, .006),
     "l2_stress": L2Settings(.040, .012, (2, 5), .20, .0060, .0032, .08, .20, .10, .10, .0025, .010),
 }
-REALISM_LEVELS = ("l0_ideal", "l1_showcase", *L2_SETTINGS)
+REALISM_LEVELS = ("l0_ideal", "l1_showcase", *L2_SETTINGS, *VISION_LEVELS)
 
 
 def realism_options(level, effects=None):
     if level is not None and level not in REALISM_LEVELS:
         raise ValueError(f"Unknown realism level: {level}")
     selected = frozenset(EFFECTS if effects is None else effects)
-    if selected.difference(EFFECTS) or (effects is not None and level not in L2_SETTINGS):
+    if selected.difference(EFFECTS) or (effects is not None and level not in L2_SETTINGS and level != "l3_vision_moderate"):
         raise ValueError("Effects must be named L2 disturbance groups and require an L2 level")
     if level is None:
         return None, None, None, selected
     startup, motor = ("steady", "ideal") if level == "l0_ideal" else ("feeder", "realistic")
-    return startup, motor, L2_SETTINGS.get(level), selected
+    l2_level = "l2_mild" if level == "l3_vision_moderate" else level
+    return startup, motor, L2_SETTINGS.get(l2_level), selected
 
 
 class L2Disturbance:
