@@ -179,7 +179,7 @@ class G1Kinematics:
         self, palm: Palm, target: np.ndarray, rotation: np.ndarray,
         velocity: np.ndarray, angular_velocity: np.ndarray,
         acceleration: np.ndarray, angular_acceleration: np.ndarray,
-        *, compliant: bool = False,
+        *, compliant: bool = False, orientation_relaxation: float = 0.,
     ) -> np.ndarray:
         jac = self.jacobian(palm)
         mujoco.mj_jacDot(self.model, self.data, self.dot_p, self.dot_r,
@@ -211,7 +211,12 @@ class G1Kinematics:
             + kv * (np.r_[velocity, ROTATION_WEIGHT * angular_velocity] - jac @ qvel)
             - jdot @ qvel
         )
-        inverse = self.inverse(jac)
+        if orientation_relaxation:
+            weights = np.array([1., 1., 1., 1. - orientation_relaxation,
+                                1. - .2 * orientation_relaxation, 1. - orientation_relaxation])
+            inverse = self.inverse(weights[:, None] * jac) * weights
+        else:
+            inverse = self.inverse(jac)
         null = np.eye(7) - inverse @ jac
         if self.soft_limit_band > 0.:
             # Map the hand goal into a local joint target and smoothly attenuate

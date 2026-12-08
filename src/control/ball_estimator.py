@@ -23,6 +23,30 @@ VISION_LEVELS = {
 GRAVITY = np.array([0., 0., -9.81])
 
 
+class AirborneTracker:
+    """Ideal-position sensor with a two-frame velocity estimate during free flight."""
+
+    def __init__(self, dt, balls):
+        self.dt = dt
+        self.positions = np.zeros((balls, 3))
+        self.velocities = np.zeros((balls, 3))
+        self.valid = np.zeros(balls, dtype=bool)
+        self.visible = np.zeros(balls, dtype=bool)
+
+    def occlude(self, ball):
+        # Keep the previous measured state available for contact classification.
+        self.visible[ball] = self.valid[ball] = False
+
+    def observe(self, ball, measured):
+        if self.visible[ball]:
+            self.velocities[ball] = (measured - self.positions[ball]) / self.dt + .5 * self.dt * GRAVITY
+            self.valid[ball] = True
+        else:
+            self.velocities[ball] = 0.
+        self.positions[ball] = measured
+        self.visible[ball] = True
+
+
 class BallEstimator:
     """Posterior at the last capture time, projected forward through tactile history."""
 
@@ -131,6 +155,13 @@ class VisionChain:
             self.filters[ball].release_prior(self.tick, position, velocity, velocity_sigma)
             self.positions[ball] = position
             self.velocities[ball] = velocity
+
+    def landing_uncertainty(self, ball, flight_time):
+        if not self.use_estimator or self.capture_ticks[ball] < 0 or self.supports[ball][-1]:
+            return None
+        _, covariance = self.filters[ball].predict(self.tick, self.supports[ball])
+        transition = np.array([1., flight_time])
+        return float(np.sqrt(np.max(transition @ covariance[:2] @ transition)))
 
     def read_encoders(self, angles, velocities):
         q = angles + self.encoder_rng.normal(0, self.cfg.angle_sigma, angles.shape)

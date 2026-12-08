@@ -8,18 +8,19 @@ from pathlib import Path
 
 from experiments.diagnose_throw_feedforward import measure_opening
 from experiments.stress_realism import episode
-from src.controllers.cascade_controller import ThrowFeedforward
+from src.controllers.cascade_controller import HARDENED_PATTERN, ThrowFeedforward
 from src.envs.juggling_env import JugglingEnv
 from src.eval import EVAL_SEEDS
 
 
 def activate(prior, calibration):
-    catch = prior.pattern.catch.copy()
+    base = HARDENED_PATTERN
+    catch = base.catch.copy()
     catch[1, :2] += calibration["right_catch_delta_xy"]
     prior.pattern = replace(
-        prior.pattern, catch=catch,
-        opening_beat=prior.pattern.opening_beat + calibration["opening_beat_delta"],
-        feeder_delay=prior.pattern.feeder_delay + calibration["feeder_delay_delta"],
+        base, catch=catch,
+        opening_beat=base.opening_beat + calibration["opening_beat_delta"],
+        feeder_delay=base.feeder_delay + calibration["feeder_delay_delta"],
     )
     prior.throw_feedforward = ThrowFeedforward(**calibration["feedforward"])
 
