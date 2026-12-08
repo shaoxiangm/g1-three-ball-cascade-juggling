@@ -105,10 +105,21 @@ _hardened_catch = FEEDER_PATTERN.catch.copy()
 _hardened_catch[1, 0] = .24047
 _hardened_release = FEEDER_PATTERN.release.copy()
 _hardened_release[:, 0] = [.26845, .26573]
-HARDENED_PATTERN = replace(
+DISTURBED_PATTERN = replace(
     FEEDER_PATTERN, catch=_hardened_catch, release=_hardened_release,
     opening_beat=.29787, feeder_delay=.00264, feeder_dwell=.25559,
     catch_to_release=.34524, recovery_time=.16211, low_y=.11144, catch_limit=.10277,
+)
+
+
+_safe_catch = FEEDER_PATTERN.catch.copy()
+_safe_catch[1, 0] = .23527
+_safe_release = FEEDER_PATTERN.release.copy()
+_safe_release[:, 0] = [.26572, .26973]
+HARDENED_PATTERN = replace(
+    FEEDER_PATTERN, catch=_safe_catch, release=_safe_release,
+    opening_beat=.29622, feeder_delay=.00496, feeder_dwell=.26948,
+    catch_to_release=.35367, recovery_time=.14514, low_y=.11091, catch_limit=.10928,
 )
 
 
@@ -278,7 +289,8 @@ class CascadeController:
             self.kin.sensor_velocity_error = np.zeros(self.model.nv)
         if controller_mode not in CONTROLLER_MODES or (controller_mode == "hardened" and startup_mode != "feeder"):
             raise ValueError("Hardened control requires feeder startup")
-        self.adaptive_timing = controller_mode == "hardened" and (l2_settings is not None or vision_settings is not None)
+        self.hardened = controller_mode == "hardened"
+        self.adaptive_timing = self.hardened and (l2_settings is not None or vision_settings is not None)
         self.hardened_vision = controller_mode == "hardened" and vision_settings is not None
         self.pattern = HARDENED_PATTERN if controller_mode == "hardened" else pattern
         if vision_hardening is not None and not self.hardened_vision:
@@ -291,9 +303,10 @@ class CascadeController:
         self.terminal_lock = self.hardened_vision and "aim_lock" in factors
         self.tactile_fk = mujoco.MjData(self.model) if self.tactile_release else None
         if controller_mode == "hardened":
-            self.kin.joint_limit_horizon = .020
+            self.kin.joint_limit_horizon = .020 if self.adaptive_timing else .010
             self.kin.joint_limit_margin = .042
             if self.adaptive_timing:
+                self.pattern = DISTURBED_PATTERN
                 self.kin.velocity_filter_tau = .004
                 if vision_settings is None:
                     self.pattern = replace(self.pattern, opening_beat=.366)
@@ -335,6 +348,7 @@ class CascadeController:
         mujoco.mj_resetData(self.model, self.data)
         self.kin.enable_balls(3)
         self.kin.filtered_velocity.fill(0)
+        self.limit_stopped = False
         self.hands = [Hand(palm) for palm in self.kin.palms]
         for i, hand in enumerate(self.hands):
             self.kin.place(hand.palm, self.pattern.catch[i])
@@ -409,7 +423,7 @@ class CascadeController:
         q, dq = self.vision.read_encoders(true_q, true_dq)
         self.kin.sensor_angle_error[self.sensor_dofs] = q - true_q
         self.kin.sensor_velocity_error[self.sensor_dofs] = dq - true_dq
-        if self.tactile_release:
+        if self.hardened_vision:
             self.encoder_position, self.encoder_velocity = q, dq
 
     def _seed_steady_flights(self) -> None:
@@ -650,6 +664,25 @@ class CascadeController:
         self.kin.write_arm_torques()
         return references, targets
 
+    def limit_risk(self) -> bool:
+        if not self.adaptive_timing:
+            return False
+        for side, palm in enumerate(self.kin.palms):
+            if self.vision is None:
+                q, dq = self.data.qpos[palm.qpos], self.data.qvel[palm.dofs]
+            else:
+                axes = slice(7 * side, 7 * (side + 1))
+                q, dq = self.encoder_position[axes], self.encoder_velocity[axes]
+            if self.disturbance is not None and "encoder" in self.disturbance.effects:
+                q = q + self.disturbance.position_error[palm.dofs]
+                dq = dq + self.disturbance.velocity_error[palm.dofs]
+            future = q + .008 * dq
+            if np.any(np.minimum(q, future) < palm.limits[:, 0] + .009):
+                return True
+            if np.any(np.maximum(q, future) > palm.limits[:, 1] - .009):
+                return True
+        return False
+
     def _encoder_palm_state(self, side: int) -> tuple[np.ndarray, np.ndarray]:
         fk = self.tactile_fk
         q, dq = self.encoder_position, self.encoder_velocity
@@ -783,9 +816,14 @@ class CascadeController:
         self._contacts(descending)
 
     def step(self) -> None:
+        if self.limit_stopped:
+            return
         descending = self.descending()
         self.command()
         mujoco.mj_step(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
         self.update_vision()
         self.observe_contacts(descending)
+        self.limit_stopped = self.limit_risk()
+        if self.limit_stopped and self.failure_time is None:
+            self.failure_time = self.data.time

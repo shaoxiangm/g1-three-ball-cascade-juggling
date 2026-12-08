@@ -273,6 +273,9 @@ class JugglingEnv(gym.Env):
                 shaping += self._air_reward(support)
             self.previous_positions[:] = self.ball_positions
             self.previous_cups[:] = cups
+            if self.cascade_prior is not None and self.cascade_prior.limit_risk():
+                self.cascade_prior.limit_stopped = True
+                break
             if self.dropped:
                 self.catch_streak = 0
                 break
@@ -280,10 +283,13 @@ class JugglingEnv(gym.Env):
         self.elapsed_steps += 1
         self._update_streaks(support, air_collision)
         shaping -= 0.10 * collision_cost + 0.025 * effort_cost
-        terminated = self.dropped or air_collision
+        limit_stopped = self.cascade_prior is not None and self.cascade_prior.limit_stopped
+        terminated = self.dropped or air_collision or limit_stopped
         truncated = not terminated and self.elapsed_steps >= self.max_episode_steps
         reward = PHASE3_AIR_COLLISION_REWARD if air_collision else event_reward + shaping / self.frame_skip
         info = self._info()
+        if limit_stopped:
+            info["safety_stop"] = True
         info["prior_target_xyz_m"] = references
         info["target_xyz_m"] = targets
         info["unwanted_contact_cost"] = collision_cost / self.frame_skip

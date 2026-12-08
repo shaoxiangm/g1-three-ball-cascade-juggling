@@ -8,6 +8,7 @@ from pathlib import Path
 from experiments.diagnose_hardening import SEEDS, trace
 from experiments.stress_realism import episode, summarize
 from src.envs.juggling_env import JugglingEnv
+from src.controllers.cascade_controller import VISION_HARDENING
 
 PANELS = ("l1_showcase", "l2_mild", "l2_moderate", "l3_vision_mild", "l3_vision_moderate")
 
@@ -51,19 +52,38 @@ def main():
         )
     comparison = dict(legacy=safety(diagnostics["l1_showcase"]), hardened=safety(hardened))
     print("L1 physical clearance and limits", comparison, flush=True)
-    info = dict(runs=runs, l1_safety=comparison, hardened_l1_substeps=hardened, hardened_l3_events=tactile)
+    noisy_safety = {}
+    for level in PANELS[1:]:
+        rows = [trace(level, seed, mode="hardened") for seed in SEEDS]
+        noisy_safety[level] = dict(
+            min_joint_margin_rad=min(row["joint_margin_rad"] for row in rows),
+            violations=sum(row["joint_margin_rad"] < -1e-6 for row in rows),
+            wrist_peak_ratio=max(row["wrist_peak_ratio"] for row in rows),
+            saturation_episodes=sum(row["wrist_saturation_substeps"] > 0 for row in rows),
+            episodes=rows,
+        )
+        print("Safety", level, {k:v for k,v in noisy_safety[level].items() if k != "episodes"}, flush=True)
+    ablations = {}
+    for factor in VISION_HARDENING:
+        enabled = tuple(other for other in VISION_HARDENING if other != factor)
+        with closing(JugglingEnv(phase=3, realism_level="l3_vision_mild", controller_mode="hardened",
+                                 vision_hardening=enabled)) as env:
+            rows = [episode(env, seed) for seed in SEEDS]
+        ablations[factor] = dict(summary=summarize(rows), episodes=rows)
+    info = dict(runs=runs, l1_safety=comparison, hardened_l1_substeps=hardened, hardened_l3_events=tactile,
+                noisy_safety=noisy_safety, vision_ablation=ablations)
     (out / "comparison.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
     lines = [
         "# R021 paired zero-residual comparison",
         "",
-        "| Level | Controller | Full | Drops | Air collisions | Longest clean | Mean clean | Median steps |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| Level | Controller | Full | Drops | Air collisions | Safety stops | Longest clean | Mean clean | Median steps |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for level, modes in runs.items():
         for mode, val in modes.items():
             s = val["summary"]
-            lines.append(f"| {level} | {mode} | {s['completed']}/10 | {s['drops']*10}% | {s['collisions']*10}% "
+            lines.append(f"| {level} | {mode} | {s['completed']}/10 | {s['drops']*10}% | {s['collisions']*10}% | {s['outcomes'].get('safety_stop', 0)}/10 "
                          f"| {s['longest']} | {s['mean']:.1f} | {s['median_steps']:g} |")
     lines.extend(("", "## L1 substep safety", "",
                   "| Mode | Minimum airborne centers (mm) | Worst joint margin (rad) | Peak rated wrist torque | Saturated substeps |",
@@ -71,6 +91,12 @@ def main():
     for k,v in comparison.items():
         lines.append(f"| {k} | {1000*v['center_clearance_m']:.2f} | {v['joint_margin_rad']:.5f} "
                      f"| {v['wrist_peak_ratio']:.1%} | {v['saturation_steps']} |")
+    lines.extend(("", "## Hardened noisy substep safety", "",
+                  "| Level | Worst margin (rad) | Violating episodes | Peak rated wrist torque | Saturated episodes |",
+                  "|---|---:|---:|---:|---:|"))
+    for level, value in noisy_safety.items():
+        lines.append(f"| {level} | {value['min_joint_margin_rad']:.5f} | {value['violations']}/10 "
+                     f"| {value['wrist_peak_ratio']:.1%} | {value['saturation_episodes']}/10 |")
     lines.extend(("", "Legacy Substep diagnostics: [diagnostics.json](diagnostics.json).",
                   "All paired rows and hardened substep traces: [comparison.json](comparison.json)."))
     (out / "comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

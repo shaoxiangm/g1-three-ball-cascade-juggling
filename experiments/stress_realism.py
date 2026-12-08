@@ -52,6 +52,8 @@ def episode(env, seed):
             dropped_balls = sorted(env.dropped_balls)
             if info["air_collision_steps"]:
                 mode = "air_collision"
+            elif info.get("safety_stop") and not dropped_balls:
+                mode = "safety_stop"
             elif dropped_balls:
                 ball = dropped_balls[0]
                 if ball in cradled:
@@ -84,7 +86,7 @@ def measure(level, effects=None, damping=1.0, lead=1.0):
 
 
 def summarize(rows):
-    full = [row for row in rows if row["steps"] == 500 and not (row["dropped"] or row["collisions"])]
+    full = [row for row in rows if row["steps"] == 500 and not (row["dropped"] or row["collisions"] or row["outcome"] == "safety_stop")]
     # Collision episodes contribute zero, consistent with the acceptance callback.
     clean = [row["cascade"] if not row["collisions"] else 0 for row in rows]
     return dict(

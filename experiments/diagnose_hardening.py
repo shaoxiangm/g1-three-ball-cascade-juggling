@@ -142,6 +142,7 @@ def trace(level, seed, component=None, events=False, mode=None):
         ]
         return dict(seed=seed, steps=int(np.ceil(info["steps"]/10)), seconds=t,
                     dropped=info["dropped"], collision=bool(info["air_collision_steps"]),
+                    safety_stop=bool(info.get("safety_stop", False)),
                     cascade_substeps=info["cascade_steps"], contacts=contacts,
                     minima=minima, airborne_minima=airborne, joint_margin_rad=float(joint_margin),
                     wrist_peak_ratio=wrist_peak, wrist_saturation_substeps=wrist_clipped,
