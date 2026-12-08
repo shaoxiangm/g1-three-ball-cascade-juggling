@@ -305,10 +305,10 @@ class CascadeController:
         self.terminal_lock = self.hardened_vision and "aim_lock" in factors
         self.tactile_fk = mujoco.MjData(self.model) if self.tactile_release else None
         if controller_mode == "hardened":
-            self.kin.joint_limit_horizon = .020 if self.adaptive_timing else .016
-            self.kin.joint_limit_margin = .14 if self.adaptive_timing else .185
-            self.kin.soft_limit_band = .20 if self.adaptive_timing else .23
-            self.kin.limit_damping = 22. if self.adaptive_timing else 10.
+            self.kin.joint_limit_horizon = .025 if self.adaptive_timing else .016
+            self.kin.joint_limit_margin = .21 if self.adaptive_timing else .185
+            self.kin.soft_limit_band = .26 if self.adaptive_timing else .23
+            self.kin.limit_damping = 20. if self.adaptive_timing else 10.
             self.terminal_window = .070
             if self.adaptive_timing:
                 self.pattern = DISTURBED_PATTERN
@@ -318,9 +318,6 @@ class CascadeController:
                     # Increase fore-aft separation of the opening passes and
                     # retain a calibrated feeder rhythm for both L2 levels.
                     self.adaptive_timing = False
-                    self.kin.joint_limit_margin = .165
-                    self.kin.joint_limit_horizon = .016
-                    self.kin.limit_damping = 10.
                     self.kin.throw_integral_gain = 6.503
                     self.kin.lead_scale = 1.06271
                     catch = HARDENED_PATTERN.catch.copy()
@@ -331,16 +328,12 @@ class CascadeController:
                     self.pattern = replace(
                         HARDENED_PATTERN, catch=catch, release=release, opening_beat=.35012,
                         feeder_delay=.03972, feeder_dwell=.26874,
-                        catch_to_release=.36398, catch_limit=.13121,
+                        catch_to_release=.36398, catch_limit=.038,
                     )
                 else:
                     # Shorter aim lock and later feeder entry leave time to
                     # re-aim at the delayed estimate after releasing the held ball.
                     self.terminal_window = .062
-                    self.kin.joint_limit_margin = .16562
-                    self.kin.joint_limit_horizon = .0164
-                    self.kin.soft_limit_band = .19
-                    self.kin.limit_damping = 12.
                     self.kin.throw_integral_gain = 19.17342
                     self.kin.lead_scale = .85557
                     catch = self.pattern.catch.copy()
@@ -350,7 +343,7 @@ class CascadeController:
                     self.pattern = replace(
                         self.pattern, catch=catch, release=release, opening_beat=.31994,
                         feeder_delay=.0427, feeder_dwell=.23913, catch_to_release=.31935,
-                        catch_limit=.13564,
+                        catch_limit=.055,
                     )
         if startup_mode not in STARTUP_MODES:
             raise ValueError(f"Unknown startup mode: {startup_mode}")
