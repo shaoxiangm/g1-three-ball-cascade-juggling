@@ -1,5 +1,6 @@
 """Model-based three-ball cascade with ballistic preview and physical contact."""
 
+from collections import deque
 from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 
@@ -256,6 +257,7 @@ class Hand:
     release_correction: np.ndarray = field(default_factory=lambda: np.zeros(2))
     tactile_supported: bool = False
     tactile_position: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    supported_palm_history: deque = field(default_factory=lambda: deque(maxlen=7))
     tactile_velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))
     aim_ball: int | None = None
     aim_locked: bool = False
@@ -303,16 +305,53 @@ class CascadeController:
         self.terminal_lock = self.hardened_vision and "aim_lock" in factors
         self.tactile_fk = mujoco.MjData(self.model) if self.tactile_release else None
         if controller_mode == "hardened":
-            self.kin.joint_limit_horizon = .020 if self.adaptive_timing else .010
-            self.kin.joint_limit_margin = .042
+            self.kin.joint_limit_horizon = .020 if self.adaptive_timing else .016
+            self.kin.joint_limit_margin = .14 if self.adaptive_timing else .185
+            self.kin.soft_limit_band = .20 if self.adaptive_timing else .23
+            self.kin.limit_damping = 22. if self.adaptive_timing else 10.
+            self.terminal_window = .070
             if self.adaptive_timing:
                 self.pattern = DISTURBED_PATTERN
                 self.kin.velocity_filter_tau = .004
+                self.kin.throw_integral_gain = 8.
                 if vision_settings is None:
-                    self.pattern = replace(self.pattern, opening_beat=.366)
-                    self.kin.lead_scale = .94
+                    # Increase fore-aft separation of the opening passes and
+                    # retain a calibrated feeder rhythm for both L2 levels.
+                    self.adaptive_timing = False
+                    self.kin.joint_limit_margin = .165
+                    self.kin.joint_limit_horizon = .016
+                    self.kin.limit_damping = 10.
+                    self.kin.throw_integral_gain = 6.503
+                    self.kin.lead_scale = 1.06271
+                    catch = HARDENED_PATTERN.catch.copy()
+                    release = HARDENED_PATTERN.release.copy()
+                    depth = .01525
+                    catch[1, 0] += depth
+                    release[:, 0] += [-depth / 2, depth / 2]
+                    self.pattern = replace(
+                        HARDENED_PATTERN, catch=catch, release=release, opening_beat=.35012,
+                        feeder_delay=.03972, feeder_dwell=.26874,
+                        catch_to_release=.36398, catch_limit=.13121,
+                    )
                 else:
-                    self.pattern = replace(self.pattern, opening_beat=.324)
+                    # Shorter aim lock and later feeder entry leave time to
+                    # re-aim at the delayed estimate after releasing the held ball.
+                    self.terminal_window = .062
+                    self.kin.joint_limit_margin = .16562
+                    self.kin.joint_limit_horizon = .0164
+                    self.kin.soft_limit_band = .19
+                    self.kin.limit_damping = 12.
+                    self.kin.throw_integral_gain = 19.17342
+                    self.kin.lead_scale = .85557
+                    catch = self.pattern.catch.copy()
+                    release = self.pattern.release.copy()
+                    catch[1, 0] += .00195
+                    release[:, 0] += [-.000975, .000975]
+                    self.pattern = replace(
+                        self.pattern, catch=catch, release=release, opening_beat=.31994,
+                        feeder_delay=.0427, feeder_dwell=.23913, catch_to_release=.31935,
+                        catch_limit=.13564,
+                    )
         if startup_mode not in STARTUP_MODES:
             raise ValueError(f"Unknown startup mode: {startup_mode}")
         self.startup_mode = startup_mode
@@ -348,7 +387,8 @@ class CascadeController:
         mujoco.mj_resetData(self.model, self.data)
         self.kin.enable_balls(3)
         self.kin.filtered_velocity.fill(0)
-        self.limit_stopped = False
+        self.kin.integral_torque.fill(0)
+        self.kin.throwing.fill(False)
         self.hands = [Hand(palm) for palm in self.kin.palms]
         for i, hand in enumerate(self.hands):
             self.kin.place(hand.palm, self.pattern.catch[i])
@@ -445,6 +485,7 @@ class CascadeController:
         hand.catch_counted = flight is None
         hand.support_steps = 0
         hand.tactile_supported = False
+        hand.supported_palm_history.clear()
         hand.aim_locked = False
         hand.separated_at = None
         hand.release_correction[:] = 0.0
@@ -568,7 +609,7 @@ class CascadeController:
                     goal[:2] = np.clip(
                         landing[:2] - self.pattern.catch[side, :2] + tangential_capture, -self.pattern.catch_limit, self.pattern.catch_limit
                     )
-                    if self.terminal_lock and eta < .070 and not hand.aim_locked:
+                    if self.terminal_lock and eta < self.terminal_window and not hand.aim_locked:
                         hand.aim_locked = True
                         hand.aim_xy[:] = goal[:2]
                     goal[2] = -self.pattern.catch_sink * smoothstep(1.0 - eta / 0.057)
@@ -656,6 +697,8 @@ class CascadeController:
                 quaternion = np.empty(4)
                 mujoco.mju_axisAngle2Quat(quaternion, hand.wrist / angle, angle)
                 mujoco.mju_quat2Mat(rotation.reshape(-1), quaternion)
+            if self.kin.throw_integral_gain:
+                self.kin.throwing[hand.palm.dofs] = hand.phase == HandPhase.THROW
             self.kin.qacc[hand.palm.dofs] = self.kin.cartesian_acceleration(
                 hand.palm, target, rotation, velocity, hand.wrist_speed,
                 acceleration, wrist_acceleration, compliant=hand.ball is not None
@@ -663,25 +706,6 @@ class CascadeController:
             )
         self.kin.write_arm_torques()
         return references, targets
-
-    def limit_risk(self) -> bool:
-        if not self.adaptive_timing:
-            return False
-        for side, palm in enumerate(self.kin.palms):
-            if self.vision is None:
-                q, dq = self.data.qpos[palm.qpos], self.data.qvel[palm.dofs]
-            else:
-                axes = slice(7 * side, 7 * (side + 1))
-                q, dq = self.encoder_position[axes], self.encoder_velocity[axes]
-            if self.disturbance is not None and "encoder" in self.disturbance.effects:
-                q = q + self.disturbance.position_error[palm.dofs]
-                dq = dq + self.disturbance.velocity_error[palm.dofs]
-            future = q + .008 * dq
-            if np.any(np.minimum(q, future) < palm.limits[:, 0] + .009):
-                return True
-            if np.any(np.maximum(q, future) > palm.limits[:, 1] - .009):
-                return True
-        return False
 
     def _encoder_palm_state(self, side: int) -> tuple[np.ndarray, np.ndarray]:
         fk = self.tactile_fk
@@ -701,7 +725,12 @@ class CascadeController:
         if not hand.tactile_supported or now < hand.release_time - .060:
             return
         if hand.separated_at is None:
-            position, velocity = self._encoder_palm_state(side)
+            samples = [sample for sample in hand.supported_palm_history if now - sample[0] <= .012 + 1e-9]
+            if not samples:
+                return
+            edge_time, position, _ = samples[-1]
+            _, _, velocity = max(samples, key=lambda sample: sample[2][2])
+            position = position + (now - edge_time) * velocity
             if velocity[2] <= .55:
                 return
             hand.separated_at = now
@@ -712,7 +741,7 @@ class CascadeController:
             dt = now - hand.separated_at
             position = hand.tactile_position + dt * hand.tactile_velocity + .5 * dt**2 * DOWN
             hand.separated_velocity[:] = hand.tactile_velocity + dt * DOWN
-            self.vision.notify_release(hand.ball, position, hand.separated_velocity)
+            self.vision.notify_release(hand.ball, position, hand.separated_velocity, velocity_sigma=.50)
             self._release(side)
 
     def _contacts(self, descending: list[bool]) -> None:
@@ -755,6 +784,9 @@ class CascadeController:
                 hand.support_steps += 1
                 hand.tactile_supported = True
                 hand.separated_at = None
+                if self.tactile_release and now >= hand.release_time - .075:
+                    position, velocity = self._encoder_palm_state(side)
+                    hand.supported_palm_history.append((now, position, velocity))
                 if not hand.catch_counted and hand.support_steps * self.dt >= 0.018:
                     self._capture(side)
             elif self.tactile_release:
@@ -816,14 +848,9 @@ class CascadeController:
         self._contacts(descending)
 
     def step(self) -> None:
-        if self.limit_stopped:
-            return
         descending = self.descending()
         self.command()
         mujoco.mj_step(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
         self.update_vision()
         self.observe_contacts(descending)
-        self.limit_stopped = self.limit_risk()
-        if self.limit_stopped and self.failure_time is None:
-            self.failure_time = self.data.time

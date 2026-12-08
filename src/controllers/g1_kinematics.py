@@ -51,6 +51,12 @@ class G1Kinematics:
         self.feedback_damping_scale = 1.0
         self.joint_limit_horizon = 0.0
         self.joint_limit_margin = .003
+        self.soft_limit_band = 0.
+        self.limit_damping = 0.
+        self.throw_integral_gain = 0.
+        self.throwing = np.zeros(model.nv, dtype=bool)
+        self.speed_error = np.zeros(model.nv)
+        self.integral_torque = np.zeros(model.nv)
         self.velocity_filter_tau = 0.0
         self.filtered_velocity = np.zeros(model.nv)
         self.lead_scale = 1.0
@@ -207,6 +213,18 @@ class G1Kinematics:
         )
         inverse = self.inverse(jac)
         null = np.eye(7) - inverse @ jac
+        if self.soft_limit_band > 0.:
+            # Map the hand goal into a local joint target and smoothly attenuate
+            # the component that would drive an axis towards its limit.
+            error = inverse @ pose_error
+            margin = np.where(error >= 0., palm.limits[:, 1] - joint_position,
+                              joint_position - palm.limits[:, 0])
+            weight = np.clip(margin / self.soft_limit_band, 0., 1.)
+            weight = weight**2 * (3. - 2. * weight)
+            desired += kp * (jac @ ((weight - 1.) * error))
+        if self.throw_integral_gain:
+            reference = inverse @ np.r_[velocity, ROTATION_WEIGHT * angular_velocity]
+            self.speed_error[palm.dofs] = reference - qvel
         posture = 27.0 * (palm.posture - joint_position) - 7.0 * qvel
         acceleration = inverse @ desired + null @ posture
         if self.joint_limit_horizon > 0.0:
@@ -214,6 +232,11 @@ class G1Kinematics:
             predicted = joint_position + horizon * qvel
             lower = 2 * (palm.limits[:, 0] + self.joint_limit_margin - predicted) / horizon**2
             upper = 2 * (palm.limits[:, 1] - self.joint_limit_margin - predicted) / horizon**2
+            if self.soft_limit_band > 0.:
+                margin = np.where(qvel >= 0., palm.limits[:, 1] - joint_position,
+                                  joint_position - palm.limits[:, 0])
+                outward = np.clip(1. - margin / self.soft_limit_band, 0., 1.)
+                acceleration -= self.limit_damping * outward**2 * qvel
             acceleration = np.clip(acceleration, lower, upper)
         return np.clip(acceleration, -1000, 1000)
 
@@ -236,6 +259,20 @@ class G1Kinematics:
                 command += (self.release_lead * self.lead_scale) * (command - drive)
                 capacity = np.clip(1.0 - np.abs(speed) / MOTOR_NO_LOAD_SPEED, 0.0, 1.0)
                 limits = limits * capacity[:, None]
+            if self.throw_integral_gain:
+                axes = palm.dofs
+                previous = self.integral_torque[axes]
+                error = self.speed_error[axes]
+                increment = self.model.opt.timestep * self.throw_integral_gain * error
+                cap = .08 * self.model.actuator_forcerange[palm.motors, 1]
+                trial = np.clip(previous + increment, -cap, cap)
+                candidate = command + trial
+                blocked = ((candidate > limits[:, 1]) & (increment > 0.)) | (
+                    (candidate < limits[:, 0]) & (increment < 0.)
+                )
+                self.integral_torque[axes] = np.where(self.throwing[axes],
+                                                     np.where(blocked, previous, trial), 0.)
+                command = command + self.integral_torque[axes]
             self.data.ctrl[palm.motors] = np.clip(command, limits[:, 0], limits[:, 1])
             if self.disturbance is not None:
                 self.disturbance.voltage_limit[palm.motors] = limits[:, 1]

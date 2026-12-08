@@ -64,9 +64,9 @@ class BallEstimator:
                 start, supported = end, supports[end]
         return state, cov
 
-    def release_prior(self, tick, position, velocity):
+    def release_prior(self, tick, position, velocity, velocity_sigma):
         self.state = np.column_stack((position, velocity))
-        self.cov = np.tile(np.diag([.012**2, .35**2]), (3, 1, 1))
+        self.cov = np.tile(np.diag([.012**2, velocity_sigma**2]), (3, 1, 1))
         self.tick, self.supported = tick, False
 
     def correct(self, tick, position, supports):
@@ -126,9 +126,9 @@ class VisionChain:
             state, _ = filter_.predict(self.tick, self.supports[i])
             self.positions[i], self.velocities[i] = state.T
 
-    def notify_release(self, ball, position, velocity):
+    def notify_release(self, ball, position, velocity, *, velocity_sigma=.35):
         if self.use_estimator:
-            self.filters[ball].release_prior(self.tick, position, velocity)
+            self.filters[ball].release_prior(self.tick, position, velocity, velocity_sigma)
             self.positions[ball] = position
             self.velocities[ball] = velocity
 
