@@ -1,7 +1,7 @@
 # 03 当前状态
 
 - 最后更新：2026-12-08（Asia/Singapore）
-- 当前轮次：R018 · 实验室喂球起手与电驱展示
+- 当前轮次：R019 · Phase 3 机电扰动压测
 
 ## 当前系统
 
@@ -17,13 +17,14 @@
 - **Phase 2 策略 PASS。** R014 的新增 75 万步最佳检查点掉球率 0%，交替接回率 89.8%，最长连续达标接回 9 次，平均落点误差 0.0217 m，平均相对峰值 0.651 m。课程迁移使用 `results/g1_ppo_r014_phase2_final/best_model.zip` 及同目录 `vec_normalize.pkl`。[R014 报告](rounds/R014_report.md)
 - **Phase 3 纯物理基线 PASS。** R016 固定十种子空中碰撞 0/10，最长无碰撞级联 449 步，十局均超过 50 步。九局跑满 500 步，种子 109 在连续级联 75 步后于第 128 步掉球。整组掉球率 10%。[R016 报告](rounds/R016_report.md)
 - **Phase 3 纯物理展示 PASS。** R018 默认展示配置十局全满，零掉球、零空中碰撞，每局连续级联 412 步。10 s 独立演示完成 28 次接回。本轮未启动 PPO。[R018 报告](rounds/R018_report.md)
+- **R019 真实度回归通过。** L1 十条轨迹逐比特匹配 R018，仍为 10/10 满步。L2 轻、中、重三档均未跑满任一局。Mild 9/10 局发生空中碰撞。中度单因素中，物理与装夹漂移最早导致终止。保持噪声的微调未恢复级联。[R019 报告](rounds/R019_report.md)
 - **Phase 3 学习策略 FAIL。** R017 从 R014 最佳模型新增 3,000,000 步。新增 1,600,000 步的最佳模型独立复验为 0/10 局跑满 500 步、8/10 局掉球、2/10 局空中碰撞，最长无碰撞级联 0 步。[R017 报告](rounds/R017_report.md)
 
 ## 复跑
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m experiments.smoke_all_phases
-& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --episodes 10
+& '.\.venv\Scripts\python.exe' -m experiments.stress_realism
 ```
 
 [历史实验与验收规范](04_EXPERIMENTS.md) · [R016 十种子评估表](../../results/g1_r016_phase3_baseline/evaluation.md)

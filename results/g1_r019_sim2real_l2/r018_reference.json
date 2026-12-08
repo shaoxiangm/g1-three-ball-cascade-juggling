@@ -1,0 +1,72 @@
+{
+  "100": {
+    "hash": "33ef41674698a41328521776f0381ba9c7e2243a2db3b8fcdd59aed45f786462",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "101": {
+    "hash": "a542f219e059009abea2fc186b6f971d3d69565ef9722182acb7e9123d65cf8a",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "102": {
+    "hash": "48ceaa523078caee4f65a87cad1a76ede0ff84f808fc5212cbefb629f911a2d0",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "103": {
+    "hash": "c473fdeb20004756df3a792d8c0f902dead46fc23271e82389823516ed8ce7ee",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "104": {
+    "hash": "3c1b3df0a3cb07f6d71ad29ace75033ff4383c42bf7bad53bd43a79ebe3cc53e",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "105": {
+    "hash": "496c7df7d256237f8849ecea20df0f5516292b02c2adf11484a7ee423ad53eec",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "106": {
+    "hash": "ff2881d82bef9a8ab705b229527678396c30956e8516127301a9df1063f2e493",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "107": {
+    "hash": "8ce9e63ddf78a8b6eeaf3b24b4308fc8876c33b0e6c481b316dc0d9cc8d95bf0",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "108": {
+    "hash": "05cbee4f31c76aeb660a0fedac86ce411c302deb7620accdf6ee2a61ef60a72f",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  },
+  "109": {
+    "hash": "b7bd29c3b55a25a4eca21c2c113ceeefb855994b6298189655d16da865d00b81",
+    "steps": 500,
+    "cascade": 412,
+    "dropped": false,
+    "collisions": 0
+  }
+}
