@@ -1,0 +1,725 @@
+{
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "regressions": {
+    "l1_showcase": {
+      "hash_match": true,
+      "completed": 10,
+      "drops": 0,
+      "collisions": 0,
+      "longest": 412,
+      "mean": 412.0,
+      "median_steps": 500.0,
+      "outcomes": {}
+    },
+    "l2_mild": {
+      "hash_match": true,
+      "completed": 0,
+      "drops": 1,
+      "collisions": 9,
+      "longest": 0,
+      "mean": 0.0,
+      "median_steps": 38.5,
+      "outcomes": {
+        "air_collision": 9,
+        "flight_not_secured": 1
+      }
+    }
+  },
+  "closed_loop": {
+    "mild_raw": {
+      "episodes": [
+        {
+          "seed": 100,
+          "steps": 38,
+          "dropped": false,
+          "collisions": 1,
+          "cascade": 0,
+          "delivered": 218,
+          "dropped_frames": 4,
+          "sensors": {
+            "position_rmse_m": 0.03394015506358471,
+            "velocity_rmse_mps": 0.5187172200411102,
+            "landing_rmse_m": 0.08057447740792612,
+            "landing_amplification": 6.389461819605798,
+            "state_samples": 50,
+            "landing_candidates": 11,
+            "landing_samples": 11
+          },
+          "outcome": "collision"
+        },
+        {
+          "seed": 101,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 423,
+          "dropped_frames": 12,
+          "sensors": {
+            "position_rmse_m": 0.03829257534528716,
+            "velocity_rmse_mps": 0.5361206419651473,
+            "landing_rmse_m": 0.07001536082382814,
+            "landing_amplification": 4.475565324809195,
+            "state_samples": 105,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 102,
+          "steps": 84,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 494,
+          "dropped_frames": 7,
+          "sensors": {
+            "position_rmse_m": 0.032098243250828204,
+            "velocity_rmse_mps": 0.5251569558969954,
+            "landing_rmse_m": 0.062174177369013324,
+            "landing_amplification": 4.57290826904338,
+            "state_samples": 119,
+            "landing_candidates": 50,
+            "landing_samples": 50
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 103,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 340,
+          "dropped_frames": 9,
+          "sensors": {
+            "position_rmse_m": 0.03970997325715374,
+            "velocity_rmse_mps": 0.5591738555921383,
+            "landing_rmse_m": 0.07530387918155039,
+            "landing_amplification": 3.5640157644773827,
+            "state_samples": 90,
+            "landing_candidates": 38,
+            "landing_samples": 38
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 104,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 337,
+          "dropped_frames": 8,
+          "sensors": {
+            "position_rmse_m": 0.03477119724913151,
+            "velocity_rmse_mps": 0.4916054476294462,
+            "landing_rmse_m": 0.06996384589775884,
+            "landing_amplification": 5.143839751605183,
+            "state_samples": 94,
+            "landing_candidates": 38,
+            "landing_samples": 38
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 105,
+          "steps": 62,
+          "dropped": false,
+          "collisions": 1,
+          "cascade": 0,
+          "delivered": 363,
+          "dropped_frames": 3,
+          "sensors": {
+            "position_rmse_m": 0.03538900389819372,
+            "velocity_rmse_mps": 0.5697884273396304,
+            "landing_rmse_m": 0.056010166181512,
+            "landing_amplification": 4.821281168239944,
+            "state_samples": 92,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "collision"
+        },
+        {
+          "seed": 106,
+          "steps": 58,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 339,
+          "dropped_frames": 6,
+          "sensors": {
+            "position_rmse_m": 0.036556248573836096,
+            "velocity_rmse_mps": 0.5453395693637674,
+            "landing_rmse_m": 0.08263335706502328,
+            "landing_amplification": 5.002267781629985,
+            "state_samples": 92,
+            "landing_candidates": 36,
+            "landing_samples": 36
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 107,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 428,
+          "dropped_frames": 10,
+          "sensors": {
+            "position_rmse_m": 0.03723921665793819,
+            "velocity_rmse_mps": 0.5182446904676349,
+            "landing_rmse_m": 0.05493228021353671,
+            "landing_amplification": 3.4848390837993137,
+            "state_samples": 104,
+            "landing_candidates": 40,
+            "landing_samples": 40
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 108,
+          "steps": 75,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 441,
+          "dropped_frames": 6,
+          "sensors": {
+            "position_rmse_m": 0.03477973753678773,
+            "velocity_rmse_mps": 0.5094417479996801,
+            "landing_rmse_m": 0.05370215556682457,
+            "landing_amplification": 3.9364957750810596,
+            "state_samples": 123,
+            "landing_candidates": 50,
+            "landing_samples": 50
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 109,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 343,
+          "dropped_frames": 3,
+          "sensors": {
+            "position_rmse_m": 0.03840675923180079,
+            "velocity_rmse_mps": 0.609749174730642,
+            "landing_rmse_m": 0.05650598356653242,
+            "landing_amplification": 3.1713914063158914,
+            "state_samples": 96,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        }
+      ],
+      "completed": 0,
+      "drops": 8,
+      "collisions": 2,
+      "longest": 0,
+      "mean": 0.0,
+      "median_steps": 60.5,
+      "outcomes": {
+        "collision": 2,
+        "drop": 8
+      },
+      "sensors": {
+        "position_rmse_m": 0.036170491853257436,
+        "velocity_rmse_mps": 0.538743426722988,
+        "landing_rmse_m": 0.06521520289863873,
+        "landing_amplification": 4.21679697830189,
+        "state_samples": 965,
+        "landing_candidates": 382,
+        "landing_samples": 382
+      }
+    },
+    "mild_kf": {
+      "episodes": [
+        {
+          "seed": 100,
+          "steps": 38,
+          "dropped": false,
+          "collisions": 1,
+          "cascade": 0,
+          "delivered": 218,
+          "dropped_frames": 4,
+          "sensors": {
+            "position_rmse_m": 0.006782288312920226,
+            "velocity_rmse_mps": 0.2541394522436926,
+            "landing_rmse_m": 0.009828676863960141,
+            "landing_amplification": 5.325926771425637,
+            "state_samples": 50,
+            "landing_candidates": 11,
+            "landing_samples": 11
+          },
+          "outcome": "collision"
+        },
+        {
+          "seed": 101,
+          "steps": 70,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 402,
+          "dropped_frames": 12,
+          "sensors": {
+            "position_rmse_m": 0.005055210977255351,
+            "velocity_rmse_mps": 0.1783815514946058,
+            "landing_rmse_m": 0.008716638627200898,
+            "landing_amplification": 4.103657617395568,
+            "state_samples": 100,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 102,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 430,
+          "dropped_frames": 5,
+          "sensors": {
+            "position_rmse_m": 0.00540904122178019,
+            "velocity_rmse_mps": 0.22061111326440055,
+            "landing_rmse_m": 0.007708784060188868,
+            "landing_amplification": 3.9173999200751504,
+            "state_samples": 110,
+            "landing_candidates": 43,
+            "landing_samples": 43
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 103,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 429,
+          "dropped_frames": 9,
+          "sensors": {
+            "position_rmse_m": 0.005142581553662851,
+            "velocity_rmse_mps": 0.18031122775913103,
+            "landing_rmse_m": 0.007422316595322659,
+            "landing_amplification": 3.890757849226157,
+            "state_samples": 104,
+            "landing_candidates": 43,
+            "landing_samples": 43
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 104,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 337,
+          "dropped_frames": 8,
+          "sensors": {
+            "position_rmse_m": 0.004977775013914354,
+            "velocity_rmse_mps": 0.17625523020617756,
+            "landing_rmse_m": 0.009322774952046519,
+            "landing_amplification": 3.9862262991338624,
+            "state_samples": 95,
+            "landing_candidates": 38,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 105,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 342,
+          "dropped_frames": 3,
+          "sensors": {
+            "position_rmse_m": 0.004112090628478148,
+            "velocity_rmse_mps": 0.1400357224054102,
+            "landing_rmse_m": 0.007827380159623918,
+            "landing_amplification": 4.480253622629922,
+            "state_samples": 91,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 106,
+          "steps": 58,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 339,
+          "dropped_frames": 6,
+          "sensors": {
+            "position_rmse_m": 0.004649487793772483,
+            "velocity_rmse_mps": 0.17900487795449818,
+            "landing_rmse_m": 0.008645845617194699,
+            "landing_amplification": 4.433076377147017,
+            "state_samples": 93,
+            "landing_candidates": 36,
+            "landing_samples": 36
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 107,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 428,
+          "dropped_frames": 10,
+          "sensors": {
+            "position_rmse_m": 0.005210265238417603,
+            "velocity_rmse_mps": 0.19005938223410163,
+            "landing_rmse_m": 0.00730576784638954,
+            "landing_amplification": 3.9152507234031337,
+            "state_samples": 110,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 108,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 429,
+          "dropped_frames": 6,
+          "sensors": {
+            "position_rmse_m": 0.005948452726385907,
+            "velocity_rmse_mps": 0.2203129029837949,
+            "landing_rmse_m": 0.00928387161872368,
+            "landing_amplification": 3.9891391779963823,
+            "state_samples": 110,
+            "landing_candidates": 44,
+            "landing_samples": 44
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 109,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 343,
+          "dropped_frames": 3,
+          "sensors": {
+            "position_rmse_m": 0.005137601636699231,
+            "velocity_rmse_mps": 0.1801109201078865,
+            "landing_rmse_m": 0.00923187876371718,
+            "landing_amplification": 4.593205945180111,
+            "state_samples": 93,
+            "landing_candidates": 38,
+            "landing_samples": 38
+          },
+          "outcome": "drop"
+        }
+      ],
+      "completed": 0,
+      "drops": 9,
+      "collisions": 1,
+      "longest": 0,
+      "mean": 0.0,
+      "median_steps": 64.5,
+      "outcomes": {
+        "collision": 1,
+        "drop": 9
+      },
+      "sensors": {
+        "position_rmse_m": 0.005221104975780021,
+        "velocity_rmse_mps": 0.19186249015205414,
+        "landing_rmse_m": 0.00845076415948267,
+        "landing_amplification": 4.1582866028198335,
+        "state_samples": 956,
+        "landing_candidates": 372,
+        "landing_samples": 371
+      }
+    },
+    "moderate_kf": {
+      "episodes": [
+        {
+          "seed": 100,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 199,
+          "dropped_frames": 11,
+          "sensors": {
+            "position_rmse_m": 0.014516928150498928,
+            "velocity_rmse_mps": 0.3754345521649502,
+            "landing_rmse_m": 0.013996261685668235,
+            "landing_amplification": 3.090008043784722,
+            "state_samples": 94,
+            "landing_candidates": 36,
+            "landing_samples": 36
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 101,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 196,
+          "dropped_frames": 11,
+          "sensors": {
+            "position_rmse_m": 0.017279382194736344,
+            "velocity_rmse_mps": 0.4269944540524912,
+            "landing_rmse_m": 0.014688827463343131,
+            "landing_amplification": 3.5511614268282914,
+            "state_samples": 95,
+            "landing_candidates": 37,
+            "landing_samples": 36
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 102,
+          "steps": 60,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 201,
+          "dropped_frames": 9,
+          "sensors": {
+            "position_rmse_m": 0.015169953119807244,
+            "velocity_rmse_mps": 0.38595394204469674,
+            "landing_rmse_m": 0.01380147229845323,
+            "landing_amplification": 2.95944131127119,
+            "state_samples": 96,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 103,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 200,
+          "dropped_frames": 7,
+          "sensors": {
+            "position_rmse_m": 0.015019048199429312,
+            "velocity_rmse_mps": 0.37101747027475723,
+            "landing_rmse_m": 0.01211843585648801,
+            "landing_amplification": 3.353290986084477,
+            "state_samples": 92,
+            "landing_candidates": 36,
+            "landing_samples": 36
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 104,
+          "steps": 60,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 207,
+          "dropped_frames": 3,
+          "sensors": {
+            "position_rmse_m": 0.01359276090494237,
+            "velocity_rmse_mps": 0.3423979346278998,
+            "landing_rmse_m": 0.014419775993392734,
+            "landing_amplification": 3.6723601280601934,
+            "state_samples": 95,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 105,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 200,
+          "dropped_frames": 7,
+          "sensors": {
+            "position_rmse_m": 0.018537952159854522,
+            "velocity_rmse_mps": 0.4282261669746942,
+            "landing_rmse_m": 0.010803581815679994,
+            "landing_amplification": 2.8451665678049065,
+            "state_samples": 90,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 106,
+          "steps": 60,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 200,
+          "dropped_frames": 10,
+          "sensors": {
+            "position_rmse_m": 0.015842414389773702,
+            "velocity_rmse_mps": 0.367179191104356,
+            "landing_rmse_m": 0.013745610133867934,
+            "landing_amplification": 2.9578833600768433,
+            "state_samples": 98,
+            "landing_candidates": 39,
+            "landing_samples": 38
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 107,
+          "steps": 70,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 236,
+          "dropped_frames": 13,
+          "sensors": {
+            "position_rmse_m": 0.02075233510384056,
+            "velocity_rmse_mps": 0.49111645089593087,
+            "landing_rmse_m": 0.012362870898100129,
+            "landing_amplification": 2.824091460511493,
+            "state_samples": 101,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 108,
+          "steps": 59,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 196,
+          "dropped_frames": 11,
+          "sensors": {
+            "position_rmse_m": 0.013355271795566113,
+            "velocity_rmse_mps": 0.3843062455895515,
+            "landing_rmse_m": 0.01272893615426965,
+            "landing_amplification": 3.127645780770184,
+            "state_samples": 94,
+            "landing_candidates": 37,
+            "landing_samples": 37
+          },
+          "outcome": "drop"
+        },
+        {
+          "seed": 109,
+          "steps": 74,
+          "dropped": true,
+          "collisions": 0,
+          "cascade": 0,
+          "delivered": 251,
+          "dropped_frames": 10,
+          "sensors": {
+            "position_rmse_m": 0.013496758137097742,
+            "velocity_rmse_mps": 0.38889187280357973,
+            "landing_rmse_m": 0.012516498892979048,
+            "landing_amplification": 2.7929701121201127,
+            "state_samples": 105,
+            "landing_candidates": 41,
+            "landing_samples": 41
+          },
+          "outcome": "drop"
+        }
+      ],
+      "completed": 0,
+      "drops": 10,
+      "collisions": 0,
+      "longest": 0,
+      "mean": 0.0,
+      "median_steps": 59.5,
+      "outcomes": {
+        "drop": 10
+      },
+      "sensors": {
+        "position_rmse_m": 0.015925834014313148,
+        "velocity_rmse_mps": 0.39858084054917936,
+        "landing_rmse_m": 0.013151187089028555,
+        "landing_amplification": 3.097944624406058,
+        "state_samples": 960,
+        "landing_candidates": 378,
+        "landing_samples": 376
+      }
+    }
+  },
+  "settings": {
+    "l3_vision_mild": {
+      "fps": 100,
+      "latency_s": 0.016,
+      "position_sigma": [
+        0.0015,
+        0.0015,
+        0.0025
+      ],
+      "drop_probability": 0.02,
+      "angle_sigma": 0.0005,
+      "velocity_sigma": 0.015
+    },
+    "l3_vision_moderate": {
+      "fps": 60,
+      "latency_s": 0.024,
+      "position_sigma": [
+        0.003,
+        0.003,
+        0.005
+      ],
+      "drop_probability": 0.05,
+      "angle_sigma": 0.001,
+      "velocity_sigma": 0.03
+    }
+  },
+  "paired_replay": {
+    "raw": {
+      "position_rmse_m": 0.03753943779441557,
+      "velocity_rmse_mps": 0.520797643385437,
+      "landing_rmse_m": 0.06402436591614284,
+      "landing_amplification": 6.7768512116565205,
+      "state_samples": 9269,
+      "landing_candidates": 4460,
+      "landing_samples": 4460
+    },
+    "kf": {
+      "position_rmse_m": 0.0037737479807445212,
+      "velocity_rmse_mps": 0.11097960287977228,
+      "landing_rmse_m": 0.008844828647051847,
+      "landing_amplification": 4.368267099537881,
+      "state_samples": 9269,
+      "landing_candidates": 4460,
+      "landing_samples": 4454
+    }
+  }
+}
