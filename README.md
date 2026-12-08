@@ -1,50 +1,39 @@
-# 科研 / 项目 AI 协作模板（v0.2）
+# Unitree G1 三球级联杂耍
 
-核心原则：**仓库里的 md 文件是唯一真相来源。** Chat 和 Codex 都无状态，每轮靠读文件重建上下文。
+G1 上半身锁腰，双臂通过 Dex3-1 三指手与沙球的 MuJoCo 原生接触完成级联。控制器使用解析抛物线先验和六自由度笛卡尔逆运动学，课程学习依次训练单臂单球、双臂交接单球，再尝试三球残差 PPO。展示版使用零残差先验、侧置喂球器和 realistic 电驱。
 
-## 新项目怎么用
+## 验收里程碑
 
-1. 复制整个文件夹，改成项目名，`git init`。
-2. 打开 `docs/ai/prompts/chat_bootstrap.md`，连同你的项目想法贴给 AI Chat，得到 00 / 01 / 02 的草稿。你审阅修改后填入对应文件，`git commit -m "init: project docs"`。
-3. 让 Codex 读 `docs/ai/prompts/codex_scaffold.md`，按 `01_ARCHITECTURE.md` 搭建骨架（这一轮叫 **R000，只有 report，没有 brief**）。
-4. 从 R001 开始进入循环。
+| 版本 | 配置 | 掉球率 | 验收结果 |
+|---|---|---:|---|
+| [R010](docs/ai/rounds/R010_report.md) | Phase 1 学习策略 | 0% | 连续达标接回 10 次，平均落点误差 0.72 cm |
+| [R014](docs/ai/rounds/R014_report.md) | Phase 2 学习策略 | 0% | 10/10 局跑满，交替接回率 89.8% |
+| [R016](docs/ai/rounds/R016_report.md) | Phase 3 零残差，`steady + ideal` | 10% | 9/10 局跑满，零空中碰撞，最长级联 449 步 |
+| [R018](docs/ai/rounds/R018_report.md) | Phase 3 零残差，`feeder + realistic` | 0% | 10/10 局跑满，零空中碰撞，每局连续级联 412 步 |
 
-## 每轮循环
+Phase 3 使用种子 100–109，每局最多 500 步。R016 的初始 XY 扰动为逐轴 ±0.30 mm。R018 的掌中球初始 XY 扰动为 ±0.03 mm，第三球由喂球器托杯定位。[逐种子输出](results/g1_r018_showcase/feeder_realistic.md)
 
+R017 从 Phase 2 迁移到 Phase 3 时出现负迁移。新增 300 万步训练后，最佳检查点在固定十种子中 0/10 局跑满，8/10 局掉球，2/10 局出现空中碰撞，表现低于 R016 零残差基线。[R017 报告](docs/ai/rounds/R017_report.md)
+
+## 安装与复现
+
+在 Windows PowerShell 的仓库根目录执行。使用 Python 3.13。
+
+```powershell
+py -3.13 -m venv .venv
+& '.\.venv\Scripts\python.exe' -m pip install -r requirements.txt
+& '.\.venv\Scripts\python.exe' -m experiments.smoke_all_phases
+& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode steady --motor-profile ideal --baseline zero --episodes 10
+& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --episodes 10
 ```
-1. Chat：读 00 + 01 + 03 + 上一轮 report → 输出 Rxxx_brief.md 全文
-2. 你：把 brief 存成 docs/ai/rounds/Rxxx_brief.md 并 commit（message: "Rxxx: brief"）   ← 不能省
-3. Codex：读 AGENTS.md → brief → 执行 → 提交代码 → 跑验证 → 写 report/03_STATE → 提交文档
-4. 你：把 report 贴回 Chat
-   （新会话用 prompts/chat_round_review.md 开场，并贴 00/01/03 + 本轮 brief + report）
-5. Chat：审阅 → 通过 / 返工 / 提议改架构 → 回到 1
+
+## 双机位展示
+
+分别执行，关闭当前窗口后再打开下一机位。每条命令播放种子 100 的一局。
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --camera obs_lab_34 --render --episodes 1
+& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --camera obs_front --render --episodes 1
 ```
 
-## 每轮 Chat 需要的材料
-
-`00_PROJECT` + `01_ARCHITECTURE` + `03_STATE` + **本轮 brief** + 本轮 report（按需加 02、04）
-
-## 架构变更流程
-
-Codex 只能在 report 里提议 → Chat 评估 → 你同意 → **你手动修改 `01` 并追加 `02` 的条目**，commit message 用 `D00x: 简述`。
-
-## 文件说明
-
-| 文件 | 谁写 | 更新频率 |
-|---|---|---|
-| `AGENTS.md` | 你（模板自带） | 很少 |
-| `docs/ai/00_PROJECT.md` | Chat 起草，你定稿 | 很少 |
-| `docs/ai/01_ARCHITECTURE.md` | Chat 起草，你定稿并维护 | 架构变更时 |
-| `docs/ai/02_DECISIONS.md` | 你 / Chat | 每次重要决策 |
-| `docs/ai/03_STATE.md`（≤1 页） | Codex 每轮覆盖 | 每轮 |
-| `docs/ai/04_EXPERIMENTS.md` | Codex 记录，Chat 审阅结论 | 每次实验 |
-| `docs/ai/rounds/` | brief：Chat 起草，你保存；report：Codex | 每轮 |
-| `docs/ai/prompts/` | 固定提示词 | 偶尔优化 |
-| `data/README.md` | 你 / Codex | 数据变化时 |
-
-## 注意
-
-- 一轮只解决一个主要问题。
-- Codex 自标的 `[已验证]` 要看附带的命令输出才算数。
-- Chat 看不到仓库，`03_STATE.md` 必须自包含且不超过一页。
-- 纯工程项目可删除 `04_EXPERIMENTS.md`。
+`results/` 收录 Markdown、CSV、JSON 实验证据，以及 R010 和 R014 的最佳权重与配套归一化文件。发布前运行 `python scripts/check_release.py` 检查暂存区与可达历史的凭据迹象和 50 MB 单文件限制。

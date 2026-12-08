@@ -1,0 +1,14 @@
+{
+  "peak": 1.427960235490562,
+  "error": 0.0008466691142792853,
+  "holds": 6,
+  "drop_rate": 1.0,
+  "streak": 4,
+  "cross_rate": 0.0,
+  "cascade": 0,
+  "collisions": 0,
+  "qualified_touches": 24,
+  "qualified_stable": 19,
+  "stables": 19,
+  "throws": 24
+}

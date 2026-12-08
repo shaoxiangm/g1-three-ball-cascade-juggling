@@ -1,0 +1,87 @@
+{
+  "selected": {
+    "timesteps": 3100000,
+    "mean_catches": 8.8,
+    "mean_qualified_catches": 8.8,
+    "drop_rate": 0.1,
+    "mean_reward": 42.8841709
+  },
+  "exploration": {
+    "resume_timesteps": 2350000,
+    "right_std_before_m": [
+      0.004612314514815807,
+      0.004632122348994017,
+      0.004792975727468729
+    ],
+    "right_std_after_m": [
+      0.004612314514815807,
+      0.004632122348994017,
+      0.004792975727468729
+    ],
+    "reset_action_indices": []
+  },
+  "metrics": {
+    "R012 best (archived)": {
+      "peak": 1.5209405873621555,
+      "error": 0.0248915820589101,
+      "holds": 13,
+      "drop_rate": 0.3,
+      "streak": 10,
+      "cross_rate": 0.9204545454545454,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 81,
+      "formal_pass": false,
+      "r012_drop_gate": false,
+      "drops_without_throw": []
+    },
+    "R014 best": {
+      "peak": 1.5726300422570183,
+      "error": 0.021653896708998647,
+      "holds": 26,
+      "drop_rate": 0.0,
+      "streak": 9,
+      "cross_rate": 0.8979591836734694,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 88,
+      "cross_catches": 88,
+      "throws": 98,
+      "failed_seeds": [],
+      "passed": true
+    },
+    "R014 final": {
+      "peak": 1.7045578604201657,
+      "error": 0.05255798562067866,
+      "holds": 14,
+      "drop_rate": 0.7,
+      "streak": 9,
+      "cross_rate": 0.8235294117647058,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 42,
+      "cross_catches": 42,
+      "throws": 51,
+      "failed_seeds": [
+        100,
+        101,
+        102,
+        104,
+        107,
+        108,
+        109
+      ],
+      "passed": false
+    }
+  },
+  "additional_steps": {
+    "R012 best (archived)": 0,
+    "R014 best": 750000,
+    "R014 final": 2000000
+  },
+  "callback_pass_steps": [
+    750000,
+    800000
+  ],
+  "callback_min_drop_percent": 10
+}

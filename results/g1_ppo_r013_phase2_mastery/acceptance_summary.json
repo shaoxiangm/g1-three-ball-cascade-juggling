@@ -1,0 +1,88 @@
+{
+  "selected": {
+    "timesteps": 2400000,
+    "mean_catches": 5.4,
+    "mean_qualified_catches": 5.4,
+    "drop_rate": 0.5,
+    "mean_reward": 25.669072699999997
+  },
+  "exploration": {
+    "resume_timesteps": 2350000,
+    "right_std_before_m": [
+      0.004612314514815807,
+      0.004632122348994017,
+      0.004792975727468729
+    ],
+    "right_std_after_m": [
+      0.004612314514815807,
+      0.004632122348994017,
+      0.004792975727468729
+    ],
+    "reset_action_indices": []
+  },
+  "metrics": {
+    "R012 weights, \u00b15 cm": {
+      "peak": 1.5211853632363523,
+      "error": 0.025753603659005454,
+      "holds": 55,
+      "drop_rate": 0.3,
+      "streak": 10,
+      "cross_rate": 0.9318181818181818,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 82,
+      "throws": 88,
+      "cross_catches": 82,
+      "passed": false
+    },
+    "R012 weights, \u00b112 cm": {
+      "peak": 1.5434484896832035,
+      "error": 0.07310752716898099,
+      "holds": 14,
+      "drop_rate": 0.8,
+      "streak": 9,
+      "cross_rate": 0.847457627118644,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 50,
+      "throws": 59,
+      "cross_catches": 50,
+      "passed": false
+    },
+    "R013 best": {
+      "peak": 1.5355835744336284,
+      "error": 0.04813817410242936,
+      "holds": 13,
+      "drop_rate": 0.6,
+      "streak": 9,
+      "cross_rate": 0.873015873015873,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 55,
+      "throws": 63,
+      "cross_catches": 55,
+      "passed": false
+    },
+    "R013 final": {
+      "peak": 1.7332992686507023,
+      "error": 0.02094324529847851,
+      "holds": 13,
+      "drop_rate": 0.7,
+      "streak": 7,
+      "cross_rate": 0.8222222222222222,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 37,
+      "throws": 45,
+      "cross_catches": 37,
+      "passed": false
+    }
+  },
+  "additional_steps": {
+    "R012 weights, \u00b15 cm": 0,
+    "R012 weights, \u00b112 cm": 0,
+    "R013 best": 50000,
+    "R013 final": 1000000
+  },
+  "callback_pass_steps": []
+}

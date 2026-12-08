@@ -1,0 +1,7 @@
+{
+  "timesteps": 2400000,
+  "mean_catches": 5.4,
+  "mean_qualified_catches": 5.4,
+  "drop_rate": 0.5,
+  "mean_reward": 25.669072699999997
+}

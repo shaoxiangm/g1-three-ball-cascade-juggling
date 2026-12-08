@@ -1,0 +1,11 @@
+{
+  "timesteps": 4700000,
+  "mean_catches": 2.2,
+  "mean_qualified_catches": 2.2,
+  "drop_rate": 0.8,
+  "mean_reward": 21.0708002,
+  "passes_final_gate": false,
+  "full_episodes": 0,
+  "air_collision_rate": 0.2,
+  "mean_collision_free_cascade_steps": 0.0
+}

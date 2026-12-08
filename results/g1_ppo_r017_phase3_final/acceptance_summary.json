@@ -1,0 +1,90 @@
+{
+  "best_step": 4700000,
+  "full": 0,
+  "drops": 8,
+  "collisions": 2,
+  "longest": 0,
+  "verdict": "FAIL",
+  "rows": [
+    {
+      "seed": 100,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 101,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 102,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 103,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 104,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 3,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 105,
+      "steps": 58,
+      "dropped": false,
+      "air_collision_steps": 1,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 106,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 107,
+      "steps": 79,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 3,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 108,
+      "steps": 61,
+      "dropped": false,
+      "air_collision_steps": 1,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    },
+    {
+      "seed": 109,
+      "steps": 78,
+      "dropped": true,
+      "air_collision_steps": 0,
+      "cross_catches": 2,
+      "cascade_steps": 0
+    }
+  ]
+}

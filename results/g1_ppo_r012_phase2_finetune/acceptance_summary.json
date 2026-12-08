@@ -1,0 +1,88 @@
+{
+  "selected": {
+    "timesteps": 2350000,
+    "mean_catches": 8.0,
+    "mean_qualified_catches": 7.9,
+    "drop_rate": 0.4,
+    "mean_reward": 35.4812307
+  },
+  "exploration": {
+    "resume_timesteps": 1450000,
+    "right_std_before_m": [
+      0.004686263855546713,
+      0.004765857942402363,
+      0.004827551078051329
+    ],
+    "right_std_after_m": [
+      0.004686263855546713,
+      0.004765857942402363,
+      0.004827551078051329
+    ],
+    "reset_action_indices": []
+  },
+  "metrics": {
+    "R011 best, original reset (archived)": {
+      "peak": 1.41078498028872,
+      "error": 0.021570397297937974,
+      "holds": 295,
+      "drop_rate": 0.4,
+      "streak": 10,
+      "cross_rate": 0.88,
+      "cascade": 0,
+      "collisions": 0,
+      "throws": 75,
+      "cross_catches": 66,
+      "qualified_stable": 64,
+      "passed": false
+    },
+    "R011 best, randomized reset": {
+      "peak": 1.4063781607159818,
+      "error": 0.023409474179933668,
+      "holds": 195,
+      "drop_rate": 0.6,
+      "streak": 10,
+      "cross_rate": 0.8688524590163934,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 53,
+      "formal_pass": false,
+      "r012_drop_gate": false,
+      "drops_without_throw": []
+    },
+    "R012 best": {
+      "peak": 1.5209405873621555,
+      "error": 0.0248915820589101,
+      "holds": 13,
+      "drop_rate": 0.3,
+      "streak": 10,
+      "cross_rate": 0.9204545454545454,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 81,
+      "formal_pass": false,
+      "r012_drop_gate": false,
+      "drops_without_throw": []
+    },
+    "R012 final": {
+      "peak": 1.5283353925026457,
+      "error": 0.02341602048705258,
+      "holds": 13,
+      "drop_rate": 0.5,
+      "streak": 9,
+      "cross_rate": 0.8421052631578947,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 48,
+      "formal_pass": false,
+      "r012_drop_gate": false,
+      "drops_without_throw": []
+    }
+  },
+  "additional_steps": {
+    "R011 best, original reset (archived)": 0,
+    "R011 best, randomized reset": 0,
+    "R012 best": 900000,
+    "R012 final": 1000000
+  },
+  "callback_gate_steps": []
+}

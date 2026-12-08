@@ -1,0 +1,24 @@
+{
+  "phase": 1,
+  "resume_from": null,
+  "vec_normalize_path": null,
+  "seed": 42,
+  "total_timesteps": 200000,
+  "n_steps": 250,
+  "batch_size": 80,
+  "n_envs": 8,
+  "eval_freq": 25000,
+  "output_dir": "..\\..\\..\\..\\Documents\\CodingProjectmsx\\Three-ball cascade juggling\\results\\g1_ppo_r009_residual_sprint\\phase1",
+  "evaluation_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ]
+}

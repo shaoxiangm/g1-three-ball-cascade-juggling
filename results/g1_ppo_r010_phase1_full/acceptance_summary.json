@@ -1,0 +1,42 @@
+{
+  "selected": {
+    "timesteps": 450000,
+    "mean_catches": 6.6,
+    "mean_qualified_catches": 6.4,
+    "drop_rate": 0.0,
+    "mean_reward": 66.9862154
+  },
+  "checkpoints": {
+    "best": {
+      "peak": 1.2987592530000114,
+      "error": 0.00719597202281151,
+      "holds": 25,
+      "drop_rate": 0.0,
+      "streak": 10,
+      "cross_rate": 0.0,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 67,
+      "qualified_touches": 68,
+      "passed": true
+    },
+    "final": {
+      "peak": 1.2945976881179972,
+      "error": 0.015808083257222855,
+      "holds": 22,
+      "drop_rate": 0.3,
+      "streak": 10,
+      "cross_rate": 0.0,
+      "cascade": 0,
+      "collisions": 0,
+      "qualified_stable": 67,
+      "qualified_touches": 70,
+      "passed": false
+    }
+  },
+  "callback_pass_steps": [
+    450000,
+    475000,
+    500000
+  ]
+}

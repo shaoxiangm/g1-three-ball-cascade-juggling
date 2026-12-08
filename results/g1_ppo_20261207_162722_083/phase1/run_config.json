@@ -1,0 +1,24 @@
+{
+  "phase": 1,
+  "resume_from": null,
+  "vec_normalize_path": null,
+  "seed": 42,
+  "total_timesteps": 500000,
+  "n_steps": 500,
+  "batch_size": 80,
+  "n_envs": 8,
+  "eval_freq": 50000,
+  "output_dir": "results\\g1_ppo_20261207_162722_083\\phase1",
+  "evaluation_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ]
+}

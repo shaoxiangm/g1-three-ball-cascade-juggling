@@ -1,0 +1,24 @@
+{
+  "phase": 3,
+  "resume_from": "results/g1_ppo_r014_phase2_final/best_model.zip",
+  "vec_normalize_path": "results/g1_ppo_r014_phase2_final/vec_normalize.pkl",
+  "seed": 42,
+  "total_timesteps": 3000000,
+  "n_steps": 250,
+  "batch_size": 80,
+  "n_envs": 8,
+  "eval_freq": 50000,
+  "output_dir": "results/g1_ppo_r017_phase3_final",
+  "evaluation_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ]
+}
