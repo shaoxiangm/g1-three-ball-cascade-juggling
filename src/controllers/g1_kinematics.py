@@ -59,7 +59,14 @@ class G1Kinematics:
         self.integral_torque = np.zeros(model.nv)
         self.velocity_filter_tau = 0.0
         self.filtered_velocity = np.zeros(model.nv)
+        self.throw_speed_filter_tau = 0.0
+        self.filtered_speed_error = np.zeros(model.nv)
         self.lead_scale = 1.0
+        self.wrist_lead_scale = None
+        self.wrist_lead_mask = np.ones((2, 3), dtype=bool)  # per-arm active mask for wrist_lead_scale
+        self.compliant_kp = 1050.0
+        self.compliant_kv = 58.0
+        self.wrist_kv_extra = 0.0
         self.model, self.data = model, data
         by_joint = {
             int(joint): i for i, (joint, _) in enumerate(model.actuator_trnid)
@@ -186,7 +193,7 @@ class G1Kinematics:
                          self.data.site_xpos[palm.site], palm.body)
         jdot = np.vstack((self.dot_p[:, palm.dofs], ROTATION_WEIGHT * self.dot_r[:, palm.dofs]))
         qvel = self.data.qvel[palm.dofs]
-        kp, kv = (1050.0, 58.0) if compliant else (1550.0, 70.0)
+        kp, kv = (self.compliant_kp, self.compliant_kv) if compliant else (1550.0, 70.0)
         pose_error = self.pose_error(palm, target, rotation)
         joint_position = self.data.qpos[palm.qpos]
         if self.sensor_angle_error is not None:
@@ -229,9 +236,17 @@ class G1Kinematics:
             desired += kp * (jac @ ((weight - 1.) * error))
         if self.throw_integral_gain:
             reference = inverse @ np.r_[velocity, ROTATION_WEIGHT * angular_velocity]
-            self.speed_error[palm.dofs] = reference - qvel
+            raw_err = reference - qvel
+            if self.throw_speed_filter_tau > 0.0:
+                w_spd = -np.expm1(-self.model.opt.timestep / self.throw_speed_filter_tau)
+                self.filtered_speed_error[palm.dofs] += w_spd * (raw_err - self.filtered_speed_error[palm.dofs])
+                self.speed_error[palm.dofs] = self.filtered_speed_error[palm.dofs]
+            else:
+                self.speed_error[palm.dofs] = raw_err
         posture = 27.0 * (palm.posture - joint_position) - 7.0 * qvel
         acceleration = inverse @ desired + null @ posture
+        if self.wrist_kv_extra > 0.0:
+            acceleration[4:] -= self.wrist_kv_extra * qvel[4:]
         if self.joint_limit_horizon > 0.0:
             horizon = self.joint_limit_horizon
             predicted = joint_position + horizon * qvel
@@ -261,7 +276,15 @@ class G1Kinematics:
                 # Predict the original short-lag motor response one substep ahead.
                 # The voltage envelope bounds this compensation during fast motion.
                 drive = self.data.act[self.model.actuator_actadr[palm.motors]]
-                command += (self.release_lead * self.lead_scale) * (command - drive)
+                if self.wrist_lead_scale is None:
+                    lead_gains = self.release_lead * self.lead_scale
+                else:
+                    arm_idx = 0 if palm is self.palms[0] else 1
+                    w_scale = self.wrist_lead_scale if np.all(self.wrist_lead_mask[arm_idx]) else self.lead_scale
+                    lead_gains = self.release_lead * np.array(
+                        [self.lead_scale] * 4 + [w_scale] * 3
+                    )
+                command += lead_gains * (command - drive)
                 capacity = np.clip(1.0 - np.abs(speed) / MOTOR_NO_LOAD_SPEED, 0.0, 1.0)
                 limits = limits * capacity[:, None]
             if self.throw_integral_gain:

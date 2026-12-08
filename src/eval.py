@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing, nullcontext
+import json
 from math import fsum
 from pathlib import Path
 
@@ -110,6 +111,7 @@ def evaluate(
     realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
     use_estimator: bool | None = None, controller_mode: str = "legacy",
     vision_hardening: tuple[str, ...] | None = None,
+    recovery_config: dict | None = None,
 ):
     model = PPO.load(checkpoint, device="cpu") if checkpoint else None
     backing = (
@@ -119,7 +121,9 @@ def evaluate(
     with gym.make(
         ENV_ID, phase=phase, render_mode="human" if render else None,
         startup_mode=startup_mode, motor_profile=motor_profile, camera=camera,
-        realism_level=realism_level, realism_effects=realism_effects, use_estimator=use_estimator, controller_mode=controller_mode, vision_hardening=vision_hardening,
+        realism_level=realism_level, realism_effects=realism_effects, use_estimator=use_estimator,
+        controller_mode=controller_mode, vision_hardening=vision_hardening,
+        recovery_config=recovery_config,
     ) as env, backing as vector:
         normalizer = None
         if model is not None:
@@ -170,6 +174,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--use-estimator", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--controller-mode", choices=CONTROLLER_MODES, default="legacy")
     parser.add_argument("--vision-hardening", nargs="+", choices=VISION_HARDENING)
+    parser.add_argument("--recovery-config", type=Path, help="optional JSON recovery config for hardened mode")
     args = parser.parse_args(argv)
     if args.vision_hardening and (args.realism_level not in VISION_LEVELS or args.controller_mode != "hardened"):
         parser.error("--vision-hardening requires an L3 preset and --controller-mode hardened")
@@ -199,11 +204,16 @@ def main(argv: list[str] | None = None) -> None:
         for path in (args.model_path, stats):
             if not path.is_file():
                 parser.error(f"file not found: {path}")
+    recovery_cfg = None
+    if args.recovery_config:
+        raw = json.loads(args.recovery_config.read_text(encoding="utf-8"))
+        recovery_cfg = raw.get("config", raw.get("recovery_cfg", raw)) or None
     results = evaluate(args.phase, args.baseline, args.model_path, stats,
                        episodes=args.episodes, render=args.render,
                        startup_mode=startup, motor_profile=motor, camera=args.camera,
                        realism_level=args.realism_level, realism_effects=args.realism_effects,
-                       use_estimator=args.use_estimator, controller_mode=args.controller_mode, vision_hardening=args.vision_hardening)
+                       use_estimator=args.use_estimator, controller_mode=args.controller_mode,
+                       vision_hardening=args.vision_hardening, recovery_config=recovery_cfg)
     print(markdown(args.phase, results))
     if startup == "feeder" and motor == "realistic" and settings is None and args.realism_level not in VISION_LEVELS:
         stats = _summary(results)

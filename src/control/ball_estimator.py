@@ -8,12 +8,29 @@ import numpy as np
 
 @dataclass(frozen=True)
 class VisionSettings:
-    fps: int
+    fps: float
     latency_s: float
     position_sigma: tuple[float, float, float]
     drop_probability: float
     angle_sigma: float
     velocity_sigma: float
+    quantum: float = 0.00025
+
+
+def scale_vision_settings(cfg: VisionSettings | None, alpha: float, dt: float = 0.002) -> VisionSettings | None:
+    if cfg is None or alpha >= 1.0 - 1e-12:
+        return cfg
+    a = float(np.clip(alpha, 0.0, 1.0))
+    dt_cam = dt + a * (1.0 / cfg.fps - dt)
+    return VisionSettings(
+        fps=1.0 / dt_cam,
+        latency_s=cfg.latency_s * a,
+        position_sigma=tuple(s * a for s in cfg.position_sigma),
+        drop_probability=cfg.drop_probability * a,
+        angle_sigma=cfg.angle_sigma * a,
+        velocity_sigma=cfg.velocity_sigma * a,
+        quantum=cfg.quantum * a,
+    )
 
 
 VISION_LEVELS = {
@@ -165,7 +182,7 @@ class VisionChain:
 
     def read_encoders(self, angles, velocities):
         q = angles + self.encoder_rng.normal(0, self.cfg.angle_sigma, angles.shape)
-        quantum = .00025
-        q = np.round(q / quantum) * quantum
+        if self.cfg.quantum > 0.0:
+            q = np.round(q / self.cfg.quantum) * self.cfg.quantum
         dq = velocities + self.encoder_rng.normal(0, self.cfg.velocity_sigma, velocities.shape)
         return q, dq

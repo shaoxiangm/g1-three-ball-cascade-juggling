@@ -68,6 +68,7 @@ class JugglingEnv(gym.Env):
         realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
         use_estimator: bool | None = None, controller_mode: str = "legacy",
         vision_hardening: tuple[str, ...] | None = None,
+        curriculum_alpha: float = 1.0, recovery_config: dict | None = None,
     ):
         super().__init__()
         if phase not in PHASES:
@@ -110,7 +111,8 @@ class JugglingEnv(gym.Env):
             CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode,
                               l2_settings=settings, effects=effects,
                               vision_settings=vision_settings, use_estimator=use_estimator is not False,
-                              controller_mode=controller_mode, vision_hardening=vision_hardening)
+                              controller_mode=controller_mode, vision_hardening=vision_hardening,
+                              curriculum_alpha=curriculum_alpha, recovery_config=recovery_config)
             if self.phase == 3 else None
         )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])
@@ -142,6 +144,10 @@ class JugglingEnv(gym.Env):
         self.observation_space = spaces.Box(
             -np.inf, np.inf, shape=(2 * len(self.arm_qpos) + 18 + 2,), dtype=np.float32
         )
+
+    def set_curriculum_alpha(self, alpha: float) -> None:
+        if self.cascade_prior is not None:
+            self.cascade_prior.set_curriculum_alpha(alpha)
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         super().reset(seed=seed)

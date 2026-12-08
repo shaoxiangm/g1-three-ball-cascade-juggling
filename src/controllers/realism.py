@@ -26,6 +26,28 @@ class L2Settings:
     gain: float
     fixture_m: float
     feeder_speed: float
+    delay_prob: float = 1.0
+
+
+def scale_l2_settings(settings: L2Settings | None, alpha: float, nominal_fixture_m: float = 0.00003) -> L2Settings | None:
+    if settings is None or alpha >= 1.0 - 1e-12:
+        return settings
+    a = float(np.clip(alpha, 0.0, 1.0))
+    return L2Settings(
+        torque_sigma=settings.torque_sigma * a,
+        cogging=settings.cogging * a,
+        delay_steps=(0, 0) if a == 0.0 else settings.delay_steps,
+        tau_drift=settings.tau_drift * a,
+        encoder_bias=settings.encoder_bias * a,
+        backlash_width=settings.backlash_width * a,
+        mass=settings.mass * a,
+        friction=settings.friction * a,
+        damping=settings.damping * a,
+        gain=settings.gain * a,
+        fixture_m=nominal_fixture_m + a * (settings.fixture_m - nominal_fixture_m),
+        feeder_speed=settings.feeder_speed * a,
+        delay_prob=settings.delay_prob * a,
+    )
 
 
 EFFECTS = ("torque", "delay", "encoder", "physics")
@@ -54,6 +76,7 @@ class L2Disturbance:
     """Disturb measured encoders, delivered commands, and plant parameters."""
 
     def __init__(self, kin, settings, effects):
+        self.base_settings = settings
         self.settings, self.effects = settings, effects
         self.model, self.data = kin.model, kin.data
         self.dofs = np.concatenate([p.dofs for p in kin.palms])
@@ -146,7 +169,12 @@ class L2Disturbance:
         command = self.data.ctrl[self.drives]
         if "delay" in self.effects:
             low, high = self.settings.delay_steps
-            due = self.tick + int(self.delay_rng.integers(low, high + 1))
+            if self.settings.delay_prob >= 1.0 - 1e-12:
+                due = self.tick + int(self.delay_rng.integers(low, high + 1))
+            elif self.settings.delay_prob <= 0.0 or self.delay_rng.random() >= self.settings.delay_prob:
+                due = self.tick
+            else:
+                due = self.tick + int(self.delay_rng.integers(low, high + 1))
             if self.queue:
                 due = max(due, self.queue[-1][0])
             self.queue.append((due, command))
