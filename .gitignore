@@ -44,3 +44,9 @@ ppo_phase*.zip
 !/results/g1_ppo_r010_phase1_full/vec_normalize.pkl
 !/results/g1_ppo_r014_phase2_final/best_model.zip
 !/results/g1_ppo_r014_phase2_final/vec_normalize.pkl
+
+# GIF previews embedded in the GitHub README.
+!/results/figures_videos/R010_phase1_single_arm.gif
+!/results/figures_videos/R014_phase2_alternating.gif
+!/results/figures_videos/R016_phase3_steady_ideal.gif
+!/results/figures_videos/R018_phase3_feeder_realistic.gif
