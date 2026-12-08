@@ -66,7 +66,8 @@ class JugglingEnv(gym.Env):
         max_episode_steps: int = EPISODE_STEPS, render_mode: str | None = None,
         startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
         realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
-        use_estimator: bool | None = None,
+        use_estimator: bool | None = None, controller_mode: str = "legacy",
+        vision_hardening: tuple[str, ...] | None = None,
     ):
         super().__init__()
         if phase not in PHASES:
@@ -85,6 +86,8 @@ class JugglingEnv(gym.Env):
             startup_mode, motor_profile = startup, motor
         if startup_mode not in STARTUP_MODES or (phase != 3 and startup_mode != "steady"):
             raise ValueError("Feeder startup is available only in Phase 3")
+        if controller_mode != "legacy" and phase != 3:
+            raise ValueError("Controller modes require Phase 3")
         self.startup_mode = startup_mode
         if camera not in CAMERAS:
             raise ValueError(f"Unknown camera: {camera}")
@@ -106,7 +109,8 @@ class JugglingEnv(gym.Env):
         self.cascade_prior = (
             CascadeController(self.kin, pattern=pattern, startup_mode=startup_mode,
                               l2_settings=settings, effects=effects,
-                              vision_settings=vision_settings, use_estimator=use_estimator is not False)
+                              vision_settings=vision_settings, use_estimator=use_estimator is not False,
+                              controller_mode=controller_mode, vision_hardening=vision_hardening)
             if self.phase == 3 else None
         )
         self.arm_qpos = np.concatenate([p.qpos for p in self.kin.palms])

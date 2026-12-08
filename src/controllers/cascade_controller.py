@@ -17,6 +17,8 @@ except ImportError:
     from control.ball_estimator import VisionChain, VisionSettings
 
 STARTUP_MODES = ("steady", "feeder")
+CONTROLLER_MODES = ("legacy", "hardened")
+VISION_HARDENING = ("tactile", "slip_isolation", "aim_lock")
 OPENING_BEAT = 0.2989
 FEEDER_TRIGGER_DELAY = 0.0042
 FEEDER_CATCH_TO_RELEASE = 0.2498
@@ -55,6 +57,10 @@ class CascadePattern:
     initial_ages: tuple[float, float]
     catch_sink: float = CATCH_SINK
     load_depth: float = LOW_Z
+    opening_beat: float = OPENING_BEAT
+    feeder_delay: float = FEEDER_TRIGGER_DELAY
+    feeder_dwell: float = FEEDER_CATCH_TO_RELEASE
+    catch_limit: float = .105
 
 
 DEMO_PATTERN = CascadePattern(
@@ -91,6 +97,18 @@ FEEDER_PATTERN = replace(
     PHASE3_PATTERN, first_release=0.3037, initial_settle=0.0294,
     catch_to_release=0.3481, recovery_time=0.1517, low_y=0.1119,
     catch_sink=0.03015, load_depth=0.04215,
+)
+
+
+# Preserve the feeder-side cradle and separate the opposite flight in depth.
+_hardened_catch = FEEDER_PATTERN.catch.copy()
+_hardened_catch[1, 0] = .24047
+_hardened_release = FEEDER_PATTERN.release.copy()
+_hardened_release[:, 0] = [.26845, .26573]
+HARDENED_PATTERN = replace(
+    FEEDER_PATTERN, catch=_hardened_catch, release=_hardened_release,
+    opening_beat=.29787, feeder_delay=.00264, feeder_dwell=.25559,
+    catch_to_release=.34524, recovery_time=.16211, low_y=.11144, catch_limit=.10277,
 )
 
 
@@ -225,6 +243,12 @@ class Hand:
     separated_palm_z: float = 0.0
     separated_velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))
     release_correction: np.ndarray = field(default_factory=lambda: np.zeros(2))
+    tactile_supported: bool = False
+    tactile_position: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    tactile_velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    aim_ball: int | None = None
+    aim_locked: bool = False
+    aim_xy: np.ndarray = field(default_factory=lambda: np.zeros(2))
 
 
 class CascadeController:
@@ -235,6 +259,7 @@ class CascadeController:
         startup_mode: str = "steady", l2_settings: L2Settings | None = None,
         effects: frozenset[str] = frozenset(),
         vision_settings: VisionSettings | None = None, use_estimator: bool = True,
+        controller_mode: str = "legacy", vision_hardening: tuple[str, ...] | None = None,
     ) -> None:
         if kinematics is None:
             model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
@@ -251,7 +276,30 @@ class CascadeController:
             self.sensor_dofs = np.concatenate([p.dofs for p in self.kin.palms])
             self.kin.sensor_angle_error = np.zeros(self.model.nv)
             self.kin.sensor_velocity_error = np.zeros(self.model.nv)
-        self.pattern = pattern
+        if controller_mode not in CONTROLLER_MODES or (controller_mode == "hardened" and startup_mode != "feeder"):
+            raise ValueError("Hardened control requires feeder startup")
+        self.adaptive_timing = controller_mode == "hardened" and (l2_settings is not None or vision_settings is not None)
+        self.hardened_vision = controller_mode == "hardened" and vision_settings is not None
+        self.pattern = HARDENED_PATTERN if controller_mode == "hardened" else pattern
+        if vision_hardening is not None and not self.hardened_vision:
+            raise ValueError("Vision hardening factors require hardened L3")
+        factors = frozenset(VISION_HARDENING if vision_hardening is None else vision_hardening)
+        if factors.difference(VISION_HARDENING):
+            raise ValueError("Unknown L3 hardening factor")
+        self.tactile_release = self.hardened_vision and "tactile" in factors
+        self.slip_isolation = self.hardened_vision and "slip_isolation" in factors
+        self.terminal_lock = self.hardened_vision and "aim_lock" in factors
+        self.tactile_fk = mujoco.MjData(self.model) if self.tactile_release else None
+        if controller_mode == "hardened":
+            self.kin.joint_limit_horizon = .020
+            self.kin.joint_limit_margin = .042
+            if self.adaptive_timing:
+                self.kin.velocity_filter_tau = .004
+                if vision_settings is None:
+                    self.pattern = replace(self.pattern, opening_beat=.366)
+                    self.kin.lead_scale = .94
+                else:
+                    self.pattern = replace(self.pattern, opening_beat=.324)
         if startup_mode not in STARTUP_MODES:
             raise ValueError(f"Unknown startup mode: {startup_mode}")
         self.startup_mode = startup_mode
@@ -286,6 +334,7 @@ class CascadeController:
             self.disturbance.restore_plant()
         mujoco.mj_resetData(self.model, self.data)
         self.kin.enable_balls(3)
+        self.kin.filtered_velocity.fill(0)
         self.hands = [Hand(palm) for palm in self.kin.palms]
         for i, hand in enumerate(self.hands):
             self.kin.place(hand.palm, self.pattern.catch[i])
@@ -360,6 +409,8 @@ class CascadeController:
         q, dq = self.vision.read_encoders(true_q, true_dq)
         self.kin.sensor_angle_error[self.sensor_dofs] = q - true_q
         self.kin.sensor_velocity_error[self.sensor_dofs] = dq - true_dq
+        if self.tactile_release:
+            self.encoder_position, self.encoder_velocity = q, dq
 
     def _seed_steady_flights(self) -> None:
         for launcher, age in enumerate(self.pattern.initial_ages):
@@ -379,6 +430,8 @@ class CascadeController:
         hand.incoming_flight = flight
         hand.catch_counted = flight is None
         hand.support_steps = 0
+        hand.tactile_supported = False
+        hand.aim_locked = False
         hand.separated_at = None
         hand.release_correction[:] = 0.0
 
@@ -431,7 +484,7 @@ class CascadeController:
         if self.feeder is not None and len(self.opening_releases) < 2:
             self.opening_releases.append(t)
         if self.feeder is not None and side == 0 and hand.ball == 0 and self.feeder.start_time is None:
-            self.feeder.start_time = self.data.time + FEEDER_TRIGGER_DELAY
+            self.feeder.start_time = self.data.time + self.pattern.feeder_delay
         self.flights[hand.ball] = Flight(
             1 - side, hand.release_time + self.pattern.flight_time, t,
             hand.separated_palm_z, float(self.sensed_position(hand.ball)[2]),
@@ -455,7 +508,7 @@ class CascadeController:
             u = (now - hand.throw.start) / THROW_STROKE
             flick = smoothstep((u - 0.45) / 0.55)
             tilt = flick * FLICK_WRIST * [-inward, 1.0, inward]
-            if hand.ball is not None:
+            if hand.ball is not None and not self.slip_isolation:
                 # Shape the palm velocity using the ball's measured travel
                 # during the last part of the contact stroke.
                 guidance = smoothstep((u - 0.54) / 0.46)
@@ -483,6 +536,11 @@ class CascadeController:
         goal = np.zeros(3)
         tilt_goal = np.zeros(2)
         distance = float("inf")
+        if self.terminal_lock:
+            selected = None if incoming is None else incoming[1]
+            if selected != hand.aim_ball:
+                hand.aim_ball = selected
+                hand.aim_locked = False
         if incoming is not None:
             planned_arrival, ball = incoming
             p = self.sensed_position(ball)
@@ -494,8 +552,11 @@ class CascadeController:
                     landing, eta = preview
                     tangential_capture = -0.65 * v[:2] * eta * smoothstep(1.0 - eta / 0.063)
                     goal[:2] = np.clip(
-                        landing[:2] - self.pattern.catch[side, :2] + tangential_capture, -0.105, 0.105
+                        landing[:2] - self.pattern.catch[side, :2] + tangential_capture, -self.pattern.catch_limit, self.pattern.catch_limit
                     )
+                    if self.terminal_lock and eta < .070 and not hand.aim_locked:
+                        hand.aim_locked = True
+                        hand.aim_xy[:] = goal[:2]
                     goal[2] = -self.pattern.catch_sink * smoothstep(1.0 - eta / 0.057)
                     # Tilt the normal slightly upstream along the incoming tangent.
                     upstream = -v[:2] / max(1.0, -v[2])
@@ -505,6 +566,8 @@ class CascadeController:
                 elif planned_arrival - 0.11 < now < planned_arrival + 0.14:
                     goal = hand.catch_offset.copy()
                     tilt_goal = hand.catch_tilt.copy()
+        if self.terminal_lock and hand.aim_locked:
+            goal[:2] = hand.aim_xy
         old_offset = hand.catch_offset.copy()
         hand.catch_offset += 0.13 * (goal - hand.catch_offset)
         hand.catch_tilt += 0.10 * (tilt_goal - hand.catch_tilt)
@@ -513,15 +576,42 @@ class CascadeController:
         tilt[:2] += hand.catch_tilt
         return position, velocity, acceleration, tilt, distance
 
+    def _opening_right_release(self) -> float:
+        nominal = self.pattern.first_release + self.pattern.opening_beat
+        if not self.adaptive_timing or 0 not in self.flights:
+            return nominal
+        # Check the two opposite flights while the right ball is still supported.
+        # Prefer the earliest throw that clears a 120 mm center-to-center buffer.
+        right_origin = self.pattern.release[1]
+        right_velocity = launch_velocity(right_origin, self.pattern.catch[0], self.pattern.flight_time)
+        left_origin, left_velocity = self.sensed_position(0), self.sensed_velocity(0)
+        elapsed = np.linspace(0., .30, 31)[:, None]
+        right_path = right_origin + elapsed * right_velocity + .5 * elapsed**2 * DOWN
+        best = (float("-inf"), nominal)
+        for delay in (0., .02, .04, .06, .08):
+            release = nominal + delay
+            horizon = release - self.data.time + elapsed
+            left_path = left_origin + horizon * left_velocity + .5 * horizon**2 * DOWN
+            clearance = float(np.min(np.linalg.norm(left_path - right_path, axis=1)))
+            if clearance >= .120:
+                return release
+            if clearance > best[0]:
+                best = (clearance, release)
+        return best[1]
+
     def command(self, residuals: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         if self.disturbance is not None:
             self.disturbance.read_encoders()
         if self.first_release_pending and self.data.time >= self.pattern.initial_settle:
             self.first_release_pending = False
             self._begin_scoop(0, 0, self.pattern.first_release, None)
-        if self.right_release_pending and self.data.time >= self.pattern.initial_settle + OPENING_BEAT:
-            self.right_release_pending = False
-            self._begin_scoop(1, 1, self.pattern.first_release + OPENING_BEAT, None)
+        if self.right_release_pending and self.data.time >= self.pattern.initial_settle + self.pattern.opening_beat:
+            awaiting_left = self.adaptive_timing and not self.opening_releases and (
+                self.data.time < self.pattern.first_release + .055
+            )
+            if not awaiting_left:
+                self.right_release_pending = False
+                self._begin_scoop(1, 1, self._opening_right_release(), None)
         if self.feeder is not None:
             self.feeder.command()
         self.kin.qacc[:] = 0.0
@@ -559,6 +649,38 @@ class CascadeController:
             )
         self.kin.write_arm_torques()
         return references, targets
+
+    def _encoder_palm_state(self, side: int) -> tuple[np.ndarray, np.ndarray]:
+        fk = self.tactile_fk
+        q, dq = self.encoder_position, self.encoder_velocity
+        if self.disturbance is not None and "encoder" in self.disturbance.effects:
+            q = q + self.disturbance.position_error[self.sensor_dofs]
+            dq = dq + self.disturbance.velocity_error[self.sensor_dofs]
+        fk.qpos[self.sensor_qpos] = q
+        mujoco.mj_kinematics(self.model, fk)
+        mujoco.mj_comPos(self.model, fk)
+        palm = self.hands[side].palm
+        jac = np.zeros((3, self.model.nv))
+        mujoco.mj_jacSite(self.model, fk, jac, None, palm.site)
+        return fk.site_xpos[palm.site].copy(), jac[:, self.sensor_dofs] @ dq
+
+    def _tactile_separation(self, side: int, hand: Hand, now: float) -> None:
+        if not hand.tactile_supported or now < hand.release_time - .060:
+            return
+        if hand.separated_at is None:
+            position, velocity = self._encoder_palm_state(side)
+            if velocity[2] <= .55:
+                return
+            hand.separated_at = now
+            hand.separated_palm_z = float(position[2])
+            hand.tactile_position[:] = position
+            hand.tactile_velocity[:] = velocity
+        if now - hand.separated_at >= .006 - 1e-9:
+            dt = now - hand.separated_at
+            position = hand.tactile_position + dt * hand.tactile_velocity + .5 * dt**2 * DOWN
+            hand.separated_velocity[:] = hand.tactile_velocity + dt * DOWN
+            self.vision.notify_release(hand.ball, position, hand.separated_velocity)
+            self._release(side)
 
     def _contacts(self, descending: list[bool]) -> None:
         supported: set[tuple[int, int]] = set()
@@ -598,9 +720,12 @@ class CascadeController:
                 continue
             if (side, ball) in supported:
                 hand.support_steps += 1
+                hand.tactile_supported = True
                 hand.separated_at = None
                 if not hand.catch_counted and hand.support_steps * self.dt >= 0.018:
                     self._capture(side)
+            elif self.tactile_release:
+                self._tactile_separation(side, hand, now)
             else:
                 if hand.separated_at is None:
                     hand.separated_at = now
@@ -622,18 +747,32 @@ class CascadeController:
             hand = self.hands[side]
             if flight is None or flight.receiver != side or hand.ball is not None:
                 continue
-            if (
-                flight.arrival - 0.16 <= now <= flight.arrival + 0.13 and descending[ball]
+            in_catch_window = flight.arrival - 0.16 <= now <= flight.arrival + 0.13
+            if not in_catch_window:
+                continue
+            # A confirmed local touch during the scheduled receiving window is
+            # stronger evidence than a delayed frame at the instant of impact.
+            if self.tactile_release or (
+                descending[ball]
                 and np.linalg.norm(self.sensed_position(ball) - self.data.site_xpos[hand.palm.site]) < 0.090
             ):
                 release = flight.arrival + self.pattern.catch_to_release
+                if self.adaptive_timing:
+                    # Re-anchor the scoop budget at contact when disturbance has shifted the flight.
+                    release = now + self.pattern.catch_to_release - .015
                 if flight.from_feeder:
-                    release = max(now + THROW_STROKE + 0.02, flight.arrival + FEEDER_CATCH_TO_RELEASE)
+                    release = max(now + THROW_STROKE + 0.02, flight.arrival + self.pattern.feeder_dwell)
                 self._begin_scoop(side, ball, release, flight)
                 del self.flights[ball]
 
     def observe_contacts(self, descending: list[bool]) -> None:
-        if self.feeder is not None and self.feeder.observe_release(self.sensed_velocity(2)[2]):
+        if self.feeder is None:
+            feeder_released = False
+        elif self.tactile_release:
+            feeder_released = self.feeder.observe_tactile_release()
+        else:
+            feeder_released = self.feeder.observe_release(self.sensed_velocity(2)[2])
+        if feeder_released:
             prediction = predict_landing(self.sensed_position(2), self.sensed_velocity(2), self.pattern.catch[0, 2])
             if prediction is not None:
                 self.flights[2] = Flight(0, self.data.time + prediction[1], from_feeder=True)

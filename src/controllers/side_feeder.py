@@ -24,6 +24,7 @@ class SideFeeder:
         self.start_time = None
         self.had_support = False
         self.released = False
+        self.separated_at = None
 
     def supports_ball(self):
         for contact in self.data.contact:
@@ -56,6 +57,19 @@ class SideFeeder:
             + 31.0 * (speed - self.data.qvel[self.dof])
         )
         self.data.ctrl[self.motor] = np.clip(force, -85.0, 85.0)
+
+    def observe_tactile_release(self):
+        if self.supports_ball():
+            self.had_support = True
+            self.separated_at = None
+        elif not self.released and self.had_support and self.start_time is not None:
+            if self.data.time >= self.start_time + self.push_time - .004:
+                if self.separated_at is None:
+                    self.separated_at = self.data.time
+                elif self.data.time - self.separated_at >= .006 - 1e-9:
+                    self.released = True
+                    return True
+        return False
 
     def observe_release(self, velocity_z):
         if self.supports_ball():

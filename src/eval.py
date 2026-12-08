@@ -11,12 +11,12 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 if __package__:
-    from .controllers.cascade_controller import STARTUP_MODES
+    from .controllers.cascade_controller import CONTROLLER_MODES, STARTUP_MODES, VISION_HARDENING
     from .controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
     from .controllers.realism import EFFECTS, REALISM_LEVELS, VISION_LEVELS, realism_options
     from .envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
 else:
-    from controllers.cascade_controller import STARTUP_MODES
+    from controllers.cascade_controller import CONTROLLER_MODES, STARTUP_MODES, VISION_HARDENING
     from controllers.g1_kinematics import CAMERAS, MOTOR_PROFILES
     from controllers.realism import EFFECTS, REALISM_LEVELS, VISION_LEVELS, realism_options
     from envs.juggling_env import ENV_ID, EPISODE_STEPS, PHASES, PHASE1_EVAL_APEX_Z, Z_BASE
@@ -108,7 +108,8 @@ def evaluate(
     *, episodes: int = len(EVAL_SEEDS), render: bool = False,
     startup_mode: str = "steady", motor_profile: str = "ideal", camera: str = "obs_front",
     realism_level: str | None = None, realism_effects: tuple[str, ...] | None = None,
-    use_estimator: bool | None = None,
+    use_estimator: bool | None = None, controller_mode: str = "legacy",
+    vision_hardening: tuple[str, ...] | None = None,
 ):
     model = PPO.load(checkpoint, device="cpu") if checkpoint else None
     backing = (
@@ -118,7 +119,7 @@ def evaluate(
     with gym.make(
         ENV_ID, phase=phase, render_mode="human" if render else None,
         startup_mode=startup_mode, motor_profile=motor_profile, camera=camera,
-        realism_level=realism_level, realism_effects=realism_effects, use_estimator=use_estimator,
+        realism_level=realism_level, realism_effects=realism_effects, use_estimator=use_estimator, controller_mode=controller_mode, vision_hardening=vision_hardening,
     ) as env, backing as vector:
         normalizer = None
         if model is not None:
@@ -167,7 +168,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--realism-level", choices=REALISM_LEVELS)
     parser.add_argument("--realism-effects", nargs="+", choices=EFFECTS, help="enable only these L2 groups")
     parser.add_argument("--use-estimator", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--controller-mode", choices=CONTROLLER_MODES, default="legacy")
+    parser.add_argument("--vision-hardening", nargs="+", choices=VISION_HARDENING)
     args = parser.parse_args(argv)
+    if args.vision_hardening and (args.realism_level not in VISION_LEVELS or args.controller_mode != "hardened"):
+        parser.error("--vision-hardening requires an L3 preset and --controller-mode hardened")
     if args.use_estimator is not None and args.realism_level not in VISION_LEVELS:
         parser.error("--use-estimator / --no-use-estimator requires an L3 vision preset")
     try:
@@ -179,6 +184,8 @@ def main(argv: list[str] | None = None) -> None:
     showcase = args.phase == 3 and args.model_path is None and args.baseline == "zero"
     startup = preset_startup or args.startup_mode or ("feeder" if showcase else "steady")
     motor = preset_motor or args.motor_profile or ("realistic" if startup == "feeder" else "ideal")
+    if args.controller_mode == "hardened" and (args.phase != 3 or startup != "feeder"):
+        parser.error("--controller-mode hardened requires Phase 3 with feeder startup")
     if startup == "feeder" and args.phase != 3:
         parser.error("--startup-mode feeder requires --phase 3")
 
@@ -196,7 +203,7 @@ def main(argv: list[str] | None = None) -> None:
                        episodes=args.episodes, render=args.render,
                        startup_mode=startup, motor_profile=motor, camera=args.camera,
                        realism_level=args.realism_level, realism_effects=args.realism_effects,
-                       use_estimator=args.use_estimator)
+                       use_estimator=args.use_estimator, controller_mode=args.controller_mode, vision_hardening=args.vision_hardening)
     print(markdown(args.phase, results))
     if startup == "feeder" and motor == "realistic" and settings is None and args.realism_level not in VISION_LEVELS:
         stats = _summary(results)

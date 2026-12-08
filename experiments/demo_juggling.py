@@ -11,7 +11,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from src.controllers.cascade_controller import FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, CascadeController
+from src.controllers.cascade_controller import CONTROLLER_MODES, FEEDER_PATTERN, PHASE3_PATTERN, STARTUP_MODES, VISION_HARDENING, CascadeController
 from src.controllers.g1_kinematics import CAMERAS, MODEL_PATH, MOTOR_PROFILES, G1Kinematics, front_camera
 from src.controllers.realism import EFFECTS, REALISM_LEVELS, VISION_LEVELS, realism_options
 from src.envs.juggling_env import FEEDER_PALM_REPEATABILITY_M
@@ -115,7 +115,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--realism-effects", nargs="+", choices=EFFECTS)
     parser.add_argument("--seed", type=int, default=100, help="replay the selected L2 episode")
     parser.add_argument("--use-estimator", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--controller-mode", choices=CONTROLLER_MODES, default="legacy")
+    parser.add_argument("--vision-hardening", nargs="+", choices=VISION_HARDENING)
     args = parser.parse_args(argv)
+    if args.vision_hardening and (args.realism_level not in VISION_LEVELS or args.controller_mode != "hardened"):
+        parser.error("--vision-hardening requires an L3 preset and --controller-mode hardened")
     vision_settings = VISION_LEVELS.get(args.realism_level)
     if args.use_estimator is not None and vision_settings is None:
         parser.error("--use-estimator / --no-use-estimator requires an L3 vision preset")
@@ -140,7 +144,8 @@ def main(argv: list[str] | None = None) -> None:
     pattern = FEEDER_PATTERN if startup == "feeder" else PHASE3_PATTERN
     controller = CascadeController(kinematics, pattern=pattern, startup_mode=startup,
                                    l2_settings=settings, effects=effects,
-                                   vision_settings=vision_settings, use_estimator=args.use_estimator is not False)
+                                   vision_settings=vision_settings, use_estimator=args.use_estimator is not False,
+                                   controller_mode=args.controller_mode, vision_hardening=args.vision_hardening)
 
     def reset():
         if controller.disturbance is None and vision_settings is None:

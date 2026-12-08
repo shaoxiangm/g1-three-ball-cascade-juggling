@@ -64,6 +64,11 @@ class BallEstimator:
                 start, supported = end, supports[end]
         return state, cov
 
+    def release_prior(self, tick, position, velocity):
+        self.state = np.column_stack((position, velocity))
+        self.cov = np.tile(np.diag([.012**2, .35**2]), (3, 1, 1))
+        self.tick, self.supported = tick, False
+
     def correct(self, tick, position, supports):
         state, cov = self.predict(tick, supports)
         column = cov[:, :, 0]
@@ -107,6 +112,8 @@ class VisionChain:
             captured, visible, measured = self.queue.popleft()
             for i in np.flatnonzero(visible):
                 if self.use_estimator:
+                    if captured <= self.filters[i].tick and self.capture_ticks[i] >= 0:
+                        continue  # An image taken before the tactile release cannot update its new prior.
                     self.filters[i].correct(captured, measured[i], self.supports[i])
                 else:
                     prev = self.capture_ticks[i]
@@ -118,6 +125,12 @@ class VisionChain:
         for i, filter_ in enumerate(self.filters):
             state, _ = filter_.predict(self.tick, self.supports[i])
             self.positions[i], self.velocities[i] = state.T
+
+    def notify_release(self, ball, position, velocity):
+        if self.use_estimator:
+            self.filters[ball].release_prior(self.tick, position, velocity)
+            self.positions[ball] = position
+            self.velocities[ball] = velocity
 
     def read_encoders(self, angles, velocities):
         q = angles + self.encoder_rng.normal(0, self.cfg.angle_sigma, angles.shape)

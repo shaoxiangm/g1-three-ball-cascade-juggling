@@ -49,6 +49,10 @@ class G1Kinematics:
         self.sensor_angle_error = None
         self.sensor_velocity_error = None
         self.feedback_damping_scale = 1.0
+        self.joint_limit_horizon = 0.0
+        self.joint_limit_margin = .003
+        self.velocity_filter_tau = 0.0
+        self.filtered_velocity = np.zeros(model.nv)
         self.lead_scale = 1.0
         self.model, self.data = model, data
         by_joint = {
@@ -189,6 +193,11 @@ class G1Kinematics:
             pose_error -= jac @ angle_error
             joint_position = joint_position + angle_error
             qvel = qvel + self.disturbance.velocity_error[palm.dofs]
+        if self.velocity_filter_tau > 0.0:
+            dt = self.model.opt.timestep
+            weight = -np.expm1(-dt / self.velocity_filter_tau)
+            self.filtered_velocity[palm.dofs] += weight * (qvel - self.filtered_velocity[palm.dofs])
+            qvel = self.filtered_velocity[palm.dofs]
         kv *= self.feedback_damping_scale
         desired = (
             np.r_[acceleration, ROTATION_WEIGHT * angular_acceleration]
@@ -199,7 +208,14 @@ class G1Kinematics:
         inverse = self.inverse(jac)
         null = np.eye(7) - inverse @ jac
         posture = 27.0 * (palm.posture - joint_position) - 7.0 * qvel
-        return np.clip(inverse @ desired + null @ posture, -1000, 1000)
+        acceleration = inverse @ desired + null @ posture
+        if self.joint_limit_horizon > 0.0:
+            horizon = self.joint_limit_horizon
+            predicted = joint_position + horizon * qvel
+            lower = 2 * (palm.limits[:, 0] + self.joint_limit_margin - predicted) / horizon**2
+            upper = 2 * (palm.limits[:, 1] - self.joint_limit_margin - predicted) / horizon**2
+            acceleration = np.clip(acceleration, lower, upper)
+        return np.clip(acceleration, -1000, 1000)
 
     def write_arm_torques(self) -> None:
         mujoco.mj_mulM(self.model, self.data, self.torques, self.qacc)
