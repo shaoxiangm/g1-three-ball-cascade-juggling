@@ -1,7 +1,7 @@
 # 03 当前状态
 
 - 最后更新：2026-12-08（Asia/Singapore）
-- 当前轮次：R022 · Phase 3 关节软限位与离手估计
+- 当前轮次：R023 · Phase 3 无滑移前馈与带噪抛接
 
 ## 当前系统
 
@@ -21,13 +21,15 @@
 - **R020 L1/L2 回归通过。** L3 加入异步延迟视觉、编码器测量噪声和重力卡尔曼估计。同轨迹配对回放中，滤波将落点 RMSE 从 64.024 降至 8.845 mm。三组 L3 闭环均为 0/10 满步，尚未恢复三球级联。[R020 报告](rounds/R020_report.md)
 - **R021 加固 L1 通过。** Legacy 逐比特回归，加固 L1 同为 10/10 满步、零掉球、零碰撞，最小球心距 120.63 mm。L2/L3 仍为 0/10 跑满，掉球及碰撞与关节保护停机分别统计。[R021 报告](rounds/R021_report.md)
 - **R022 加固 L1 通过，受扰动级联尚未恢复。** R018 legacy 逐比特一致。加固 L1 为 10/10 满步且零掉球、零碰撞，首 1.5 s 最小球心距 120.63 mm，最小关节余量 0.17157 rad。已移除预测限位停机。L2 Mild 为 1/10 碰撞，L3 Mild 为 0/10 碰撞，两档均无满步。[R022 报告](rounds/R022_report.md)
+- **R023 无滑移 L1 通过，受扰动级联目标未达。** Legacy 逐比特匹配 R018。Hardened L1 10/10 满步、零掉球与碰撞，首轮最大落点误差 17.21 mm，前 1.5 秒最小球心距 120.34 mm。L2/L3 Mild 跑满分别为 0/10 和 0/10。[R023 报告](rounds/R023_report.md)
 - **Phase 3 学习策略 FAIL。** R017 从 R014 最佳模型新增 3,000,000 步。新增 1,600,000 步的最佳模型独立复验为 0/10 局跑满 500 步、8/10 局掉球、2/10 局空中碰撞，最长无碰撞级联 0 步。[R017 报告](rounds/R017_report.md)
 
 ## 复跑
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m experiments.smoke_all_phases
-& '.\.venv\Scripts\python.exe' -m experiments.check_recovery
+& '.\.venv\Scripts\python.exe' -m experiments.verify_throw_gate
+& '.\.venv\Scripts\python.exe' -m experiments.compare_arch_recovery
 ```
 
 [历史实验与验收规范](04_EXPERIMENTS.md) · [R016 十种子评估表](../../results/g1_r016_phase3_baseline/evaluation.md)
