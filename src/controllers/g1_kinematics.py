@@ -354,8 +354,41 @@ class G1Kinematics:
         pose, kp, kv = self.finger_pose(palm, phase, progress)
         palm.finger_target += 0.23 * (pose - palm.finger_target)
         self.data.ctrl[palm.fingers] = palm.finger_target
-        self.model.actuator_gainprm[palm.fingers, 0] = kp
-        self.model.actuator_biasprm[palm.fingers, 1] = -kp
+        kp_vec = np.full(len(palm.fingers), kp, dtype=float)
+        if self.disturbance is not None and self.disturbance.include_fingers:
+            arm_idx = 0 if palm is self.palms[0] else 1
+            kp_vec = kp_vec * self.disturbance.finger_gain_scale[arm_idx * 7 : (arm_idx + 1) * 7]
+        self.model.actuator_gainprm[palm.fingers, 0] = kp_vec
+        self.model.actuator_biasprm[palm.fingers, 1] = -kp_vec
+        self.model.actuator_biasprm[palm.fingers, 2] = -kv
+
+    def fingers_custom(
+        self,
+        palm: Palm,
+        amounts: np.ndarray,
+        kp: float,
+        kv: float,
+        smoothing: float = 0.23,
+        thumb2_scale: float | None = None,
+    ) -> None:
+        """Command 7-DOF Dex3-1 finger position servos with joint limits and L2 gain drift."""
+        signs = palm.finger_signs.copy()
+        if thumb2_scale is not None:
+            signs[2] = np.sign(signs[2]) * abs(thumb2_scale) if abs(signs[2]) > 0 else 0.0
+        joints = self.model.actuator_trnid[palm.fingers, 0]
+        pose = np.clip(
+            palm.finger_bias + amounts * signs,
+            self.model.jnt_range[joints, 0],
+            self.model.jnt_range[joints, 1],
+        )
+        palm.finger_target += smoothing * (pose - palm.finger_target)
+        self.data.ctrl[palm.fingers] = palm.finger_target
+        kp_vec = np.full(len(palm.fingers), kp, dtype=float)
+        if self.disturbance is not None and self.disturbance.include_fingers:
+            arm_idx = 0 if palm is self.palms[0] else 1
+            kp_vec = kp_vec * self.disturbance.finger_gain_scale[arm_idx * 7 : (arm_idx + 1) * 7]
+        self.model.actuator_gainprm[palm.fingers, 0] = kp_vec
+        self.model.actuator_biasprm[palm.fingers, 1] = -kp_vec
         self.model.actuator_biasprm[palm.fingers, 2] = -kv
 
 
