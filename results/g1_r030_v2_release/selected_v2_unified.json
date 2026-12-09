@@ -1,0 +1,111 @@
+{
+  "name": "v2.0-sim2real-unified",
+  "description": "Single unified sensorless + Dex3-1 deep cradle config switching strictly on self.vision_settings is not None (R029_Decoupled for sensorless L1/L2, R029_Sweet102+Dec+ModB for L3 vision).",
+  "config": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0,
+    "feeder_min_dwell": 0.24,
+    "adaptive_opening": true,
+    "refresh_feeder_arrival": true,
+    "recover_blend_s": 0.095,
+    "catch_orientation_relaxation": 0.8,
+    "wrist_filter_wn": 34.0,
+    "wrist_filter_zeta": 1.0,
+    "wrist_acc_limit": 46.0,
+    "wrist_filter_catch_only": true,
+    "ref_filter_wn": 34.0,
+    "ref_filter_zeta": 1.0,
+    "ref_acc_limit": 20.0,
+    "ref_xy_only": true,
+    "ref_recover_only": true,
+    "finger_cradle": true,
+    "finger_catch_thumb": 0.1,
+    "finger_catch_im": 0.1,
+    "finger_open_thumb": 0.0,
+    "finger_open_im": 0.0,
+    "finger_opening_cradle_thumb": 0.33,
+    "finger_opening_cradle_im": 0.33,
+    "finger_opening_thumb2_scale": 0.25,
+    "finger_opening_close_delay_s": 0.023,
+    "finger_opening_open_lead_s": 0.047,
+    "finger_cradle_kp_start": 0.55,
+    "finger_cradle_kp": 3.15,
+    "finger_cradle_kv_start": 0.05,
+    "finger_cradle_kv": 0.085,
+    "finger_open_kp": 4.6,
+    "finger_open_kv": 0.072,
+    "finger_close_delay_s": 0.0,
+    "finger_close_dur_s": 0.036,
+    "finger_smooth_cradle": 0.25,
+    "finger_smooth_open": 0.42,
+    "finger_cradle_thumb": 0.5,
+    "finger_cradle_thumb2_scale": 1.0,
+    "finger_cradle_im": 1.05,
+    "finger_open_lead_s": 0.082,
+    "finger_opening_dv": [
+      [
+        -0.00394,
+        0.02809,
+        0.00761
+      ],
+      [
+        0.01129,
+        -0.11802,
+        0.24537
+      ]
+    ],
+    "finger_feeder_dv": [
+      -0.10012,
+      -0.17985,
+      0.26494
+    ],
+    "finger_return_dv": [
+      -0.0212,
+      0.02337,
+      0.04455
+    ],
+    "catch_wrist_filter_wn": 32.0,
+    "catch_wrist_acc_limit": 42.0,
+    "catch_ref_filter_wn": 38.0,
+    "catch_ref_acc_limit": 24.0,
+    "catch_only_wrist_lead": true,
+    "wrist_lead_scale": 0.72,
+    "catch_limit": 0.102,
+    "decoupled_vision_filter": true,
+    "l2_catch_limit": 0.10928,
+    "load_orient_relax_s": 0.08,
+    "wrist_margin_relax_band": 0.13,
+    "wrist_margin_relax_max": 0.9,
+    "vision_mode_overrides": {
+      "finger_open_kv": 0.07,
+      "finger_smooth_open": 0.48,
+      "finger_cradle_im": 1.02,
+      "finger_cradle_thumb": 0.52,
+      "finger_cradle_thumb2_scale": 1.05,
+      "finger_open_lead_s": 0.088,
+      "finger_open_kp": 5.2,
+      "finger_opening_dv": [
+        [
+          -0.00411,
+          0.02743,
+          0.01186
+        ],
+        [
+          0.00411,
+          -0.11504,
+          0.19196
+        ]
+      ],
+      "finger_feeder_dv": [
+        -0.10814,
+        -0.16776,
+        0.28497
+      ],
+      "finger_return_dv": [
+        -0.03108,
+        -0.0213,
+        0.20963
+      ]
+    }
+  }
+}

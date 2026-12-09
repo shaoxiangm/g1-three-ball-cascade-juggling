@@ -571,6 +571,12 @@ class CascadeController:
         self.throw_feedforward = replace(R023_FEEDFORWARD, opening_velocity_trim=opening_velocity_trim)
 
     def _apply_recovery_config(self, cfg: dict) -> None:
+        # Sensor-mode unification (v2.0): switch strictly on hardware sensor presence
+        # (`self.vision_settings is not None`), never reading hidden noise magnitudes or truth.
+        if self.vision_settings is not None and isinstance(cfg.get("vision_mode_overrides"), dict):
+            merged = dict(cfg)
+            merged.update(cfg["vision_mode_overrides"])
+            cfg = merged
         if cfg.get("use_l1_base", False):
             self.pattern = R023_PATTERN
             self.throw_feedforward = R023_FEEDFORWARD
