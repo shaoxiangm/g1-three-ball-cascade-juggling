@@ -1,0 +1,1136 @@
+{
+  "best_name": "sc_im102_t52_s105_ol88",
+  "config": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0,
+    "feeder_min_dwell": 0.24,
+    "adaptive_opening": true,
+    "refresh_feeder_arrival": true,
+    "recover_blend_s": 0.095,
+    "catch_orientation_relaxation": 0.8,
+    "wrist_filter_wn": 42.0,
+    "wrist_filter_zeta": 1.0,
+    "wrist_acc_limit": 60.0,
+    "wrist_filter_catch_only": true,
+    "ref_filter_wn": 42.0,
+    "ref_filter_zeta": 1.0,
+    "ref_acc_limit": 24.0,
+    "ref_xy_only": true,
+    "ref_recover_only": true,
+    "finger_cradle": true,
+    "finger_catch_thumb": 0.1,
+    "finger_catch_im": 0.1,
+    "finger_open_thumb": 0.0,
+    "finger_open_im": 0.0,
+    "finger_opening_cradle_thumb": 0.33,
+    "finger_opening_cradle_im": 0.33,
+    "finger_opening_thumb2_scale": 0.25,
+    "finger_opening_close_delay_s": 0.023,
+    "finger_opening_open_lead_s": 0.047,
+    "finger_cradle_kp_start": 0.55,
+    "finger_cradle_kp": 3.15,
+    "finger_cradle_kv_start": 0.05,
+    "finger_cradle_kv": 0.085,
+    "finger_open_kv": 0.07,
+    "finger_close_delay_s": 0.0,
+    "finger_close_dur_s": 0.036,
+    "finger_smooth_cradle": 0.25,
+    "finger_smooth_open": 0.48,
+    "finger_cradle_im": 1.02,
+    "finger_cradle_thumb": 0.52,
+    "finger_cradle_thumb2_scale": 1.05,
+    "finger_open_lead_s": 0.088,
+    "finger_open_kp": 5.2,
+    "finger_opening_dv": [
+      [
+        -0.00411,
+        0.02743,
+        0.01186
+      ],
+      [
+        0.00411,
+        -0.11504,
+        0.19196
+      ]
+    ],
+    "finger_feeder_dv": [
+      -0.10814,
+      -0.16776,
+      0.28497
+    ],
+    "finger_return_dv": [
+      -0.03108,
+      -0.0213,
+      0.20963
+    ]
+  },
+  "l1_seed30": {
+    "full": 1,
+    "steps": 500,
+    "collisions": 0,
+    "b2_hop_max_mm": 0.25,
+    "min_center_mm": 118.33,
+    "wrist_peak": 0.4174,
+    "min_margin_rad": 0.1722,
+    "dv_z_vs_soft": -0.021
+  },
+  "l1_30_passing": {
+    "sc_im102_t52_s105_ol88": {
+      "use_l1_base": true,
+      "aim_lock_window": 0.0,
+      "feeder_min_dwell": 0.24,
+      "adaptive_opening": true,
+      "refresh_feeder_arrival": true,
+      "recover_blend_s": 0.095,
+      "catch_orientation_relaxation": 0.8,
+      "wrist_filter_wn": 42.0,
+      "wrist_filter_zeta": 1.0,
+      "wrist_acc_limit": 60.0,
+      "wrist_filter_catch_only": true,
+      "ref_filter_wn": 42.0,
+      "ref_filter_zeta": 1.0,
+      "ref_acc_limit": 24.0,
+      "ref_xy_only": true,
+      "ref_recover_only": true,
+      "finger_cradle": true,
+      "finger_catch_thumb": 0.1,
+      "finger_catch_im": 0.1,
+      "finger_open_thumb": 0.0,
+      "finger_open_im": 0.0,
+      "finger_opening_cradle_thumb": 0.33,
+      "finger_opening_cradle_im": 0.33,
+      "finger_opening_thumb2_scale": 0.25,
+      "finger_opening_close_delay_s": 0.023,
+      "finger_opening_open_lead_s": 0.047,
+      "finger_cradle_kp_start": 0.55,
+      "finger_cradle_kp": 3.15,
+      "finger_cradle_kv_start": 0.05,
+      "finger_cradle_kv": 0.085,
+      "finger_open_kv": 0.07,
+      "finger_close_delay_s": 0.0,
+      "finger_close_dur_s": 0.036,
+      "finger_smooth_cradle": 0.25,
+      "finger_smooth_open": 0.48,
+      "finger_cradle_im": 1.02,
+      "finger_cradle_thumb": 0.52,
+      "finger_cradle_thumb2_scale": 1.05,
+      "finger_open_lead_s": 0.088,
+      "finger_open_kp": 5.2,
+      "finger_opening_dv": [
+        [
+          -0.00411,
+          0.02743,
+          0.01186
+        ],
+        [
+          0.00411,
+          -0.11504,
+          0.19196
+        ]
+      ],
+      "finger_feeder_dv": [
+        -0.10814,
+        -0.16776,
+        0.28497
+      ],
+      "finger_return_dv": [
+        -0.03108,
+        -0.0213,
+        0.20963
+      ]
+    },
+    "sc_im100_t50_s110_ol85": {
+      "use_l1_base": true,
+      "aim_lock_window": 0.0,
+      "feeder_min_dwell": 0.24,
+      "adaptive_opening": true,
+      "refresh_feeder_arrival": true,
+      "recover_blend_s": 0.095,
+      "catch_orientation_relaxation": 0.8,
+      "wrist_filter_wn": 42.0,
+      "wrist_filter_zeta": 1.0,
+      "wrist_acc_limit": 60.0,
+      "wrist_filter_catch_only": true,
+      "ref_filter_wn": 42.0,
+      "ref_filter_zeta": 1.0,
+      "ref_acc_limit": 24.0,
+      "ref_xy_only": true,
+      "ref_recover_only": true,
+      "finger_cradle": true,
+      "finger_catch_thumb": 0.1,
+      "finger_catch_im": 0.1,
+      "finger_open_thumb": 0.0,
+      "finger_open_im": 0.0,
+      "finger_opening_cradle_thumb": 0.33,
+      "finger_opening_cradle_im": 0.33,
+      "finger_opening_thumb2_scale": 0.25,
+      "finger_opening_close_delay_s": 0.023,
+      "finger_opening_open_lead_s": 0.047,
+      "finger_cradle_kp_start": 0.55,
+      "finger_cradle_kp": 3.15,
+      "finger_cradle_kv_start": 0.05,
+      "finger_cradle_kv": 0.085,
+      "finger_open_kv": 0.07,
+      "finger_close_delay_s": 0.0,
+      "finger_close_dur_s": 0.036,
+      "finger_smooth_cradle": 0.25,
+      "finger_smooth_open": 0.48,
+      "finger_cradle_im": 1.0,
+      "finger_cradle_thumb": 0.5,
+      "finger_cradle_thumb2_scale": 1.1,
+      "finger_open_lead_s": 0.085,
+      "finger_open_kp": 5.0,
+      "finger_opening_dv": [
+        [
+          -0.00412,
+          0.02763,
+          0.01088
+        ],
+        [
+          0.00438,
+          -0.11544,
+          0.19269
+        ]
+      ],
+      "finger_feeder_dv": [
+        0.09062,
+        0.04315,
+        0.29243
+      ],
+      "finger_return_dv": [
+        -0.02817,
+        -0.00396,
+        0.16893
+      ]
+    },
+    "sc_im98_t52_s110_ol84": {
+      "use_l1_base": true,
+      "aim_lock_window": 0.0,
+      "feeder_min_dwell": 0.24,
+      "adaptive_opening": true,
+      "refresh_feeder_arrival": true,
+      "recover_blend_s": 0.095,
+      "catch_orientation_relaxation": 0.8,
+      "wrist_filter_wn": 42.0,
+      "wrist_filter_zeta": 1.0,
+      "wrist_acc_limit": 60.0,
+      "wrist_filter_catch_only": true,
+      "ref_filter_wn": 42.0,
+      "ref_filter_zeta": 1.0,
+      "ref_acc_limit": 24.0,
+      "ref_xy_only": true,
+      "ref_recover_only": true,
+      "finger_cradle": true,
+      "finger_catch_thumb": 0.1,
+      "finger_catch_im": 0.1,
+      "finger_open_thumb": 0.0,
+      "finger_open_im": 0.0,
+      "finger_opening_cradle_thumb": 0.33,
+      "finger_opening_cradle_im": 0.33,
+      "finger_opening_thumb2_scale": 0.25,
+      "finger_opening_close_delay_s": 0.023,
+      "finger_opening_open_lead_s": 0.047,
+      "finger_cradle_kp_start": 0.55,
+      "finger_cradle_kp": 3.15,
+      "finger_cradle_kv_start": 0.05,
+      "finger_cradle_kv": 0.085,
+      "finger_open_kv": 0.07,
+      "finger_close_delay_s": 0.0,
+      "finger_close_dur_s": 0.036,
+      "finger_smooth_cradle": 0.25,
+      "finger_smooth_open": 0.48,
+      "finger_cradle_im": 0.98,
+      "finger_cradle_thumb": 0.52,
+      "finger_cradle_thumb2_scale": 1.1,
+      "finger_open_lead_s": 0.084,
+      "finger_open_kp": 4.8,
+      "finger_opening_dv": [
+        [
+          -0.00413,
+          0.02784,
+          0.00992
+        ],
+        [
+          0.00423,
+          -0.10936,
+          0.18656
+        ]
+      ],
+      "finger_feeder_dv": [
+        0.00085,
+        -0.03895,
+        0.49835
+      ],
+      "finger_return_dv": [
+        -0.02836,
+        -0.02438,
+        0.19704
+      ]
+    },
+    "sc_im102_t50_s105_ol86": {
+      "use_l1_base": true,
+      "aim_lock_window": 0.0,
+      "feeder_min_dwell": 0.24,
+      "adaptive_opening": true,
+      "refresh_feeder_arrival": true,
+      "recover_blend_s": 0.095,
+      "catch_orientation_relaxation": 0.8,
+      "wrist_filter_wn": 42.0,
+      "wrist_filter_zeta": 1.0,
+      "wrist_acc_limit": 60.0,
+      "wrist_filter_catch_only": true,
+      "ref_filter_wn": 42.0,
+      "ref_filter_zeta": 1.0,
+      "ref_acc_limit": 24.0,
+      "ref_xy_only": true,
+      "ref_recover_only": true,
+      "finger_cradle": true,
+      "finger_catch_thumb": 0.1,
+      "finger_catch_im": 0.1,
+      "finger_open_thumb": 0.0,
+      "finger_open_im": 0.0,
+      "finger_opening_cradle_thumb": 0.33,
+      "finger_opening_cradle_im": 0.33,
+      "finger_opening_thumb2_scale": 0.25,
+      "finger_opening_close_delay_s": 0.023,
+      "finger_opening_open_lead_s": 0.047,
+      "finger_cradle_kp_start": 0.55,
+      "finger_cradle_kp": 3.15,
+      "finger_cradle_kv_start": 0.05,
+      "finger_cradle_kv": 0.085,
+      "finger_open_kv": 0.07,
+      "finger_close_delay_s": 0.0,
+      "finger_close_dur_s": 0.036,
+      "finger_smooth_cradle": 0.25,
+      "finger_smooth_open": 0.48,
+      "finger_cradle_im": 1.02,
+      "finger_cradle_thumb": 0.5,
+      "finger_cradle_thumb2_scale": 1.05,
+      "finger_open_lead_s": 0.086,
+      "finger_open_kp": 5.0,
+      "finger_opening_dv": [
+        [
+          -0.00412,
+          0.02766,
+          0.01087
+        ],
+        [
+          0.00437,
+          -0.11546,
+          0.19266
+        ]
+      ],
+      "finger_feeder_dv": [
+        -0.10854,
+        -0.15874,
+        0.28137
+      ],
+      "finger_return_dv": [
+        -0.02987,
+        -0.01903,
+        0.20535
+      ]
+    }
+  },
+  "full_dev_l1": {
+    "sc_im102_t52_s105_ol88": {
+      "n": 30,
+      "full": 30,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 411,
+      "mean_clean": 411.0,
+      "median_steps": 500.0,
+      "mean_catches": 27.0,
+      "mean_anticoll_triggers": 0.0,
+      "wrist_peak": 0.45160855495338653,
+      "mean_wrist_peak": 0.4269620806204681,
+      "limit_violations": 0,
+      "min_margin_rad": 0.17080290087222716
+    },
+    "sc_im100_t50_s110_ol85": {
+      "n": 30,
+      "full": 30,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 409,
+      "mean_clean": 409.0,
+      "median_steps": 500.0,
+      "mean_catches": 27.0,
+      "mean_anticoll_triggers": 0.0,
+      "wrist_peak": 0.5364076653334267,
+      "mean_wrist_peak": 0.5284762298539166,
+      "limit_violations": 0,
+      "min_margin_rad": 0.1708662724821277
+    },
+    "sc_im98_t52_s110_ol84": {
+      "n": 30,
+      "full": 30,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 410,
+      "mean_clean": 410.0,
+      "median_steps": 500.0,
+      "mean_catches": 27.0,
+      "mean_anticoll_triggers": 0.0,
+      "wrist_peak": 0.5428660326058317,
+      "mean_wrist_peak": 0.5103484241178674,
+      "limit_violations": 0,
+      "min_margin_rad": 0.17109080598112136
+    },
+    "sc_im102_t50_s105_ol86": {
+      "n": 30,
+      "full": 30,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 408,
+      "mean_clean": 408.0,
+      "median_steps": 500.0,
+      "mean_catches": 27.0,
+      "mean_anticoll_triggers": 0.0,
+      "wrist_peak": 0.4426222346737622,
+      "mean_wrist_peak": 0.4258832706529531,
+      "limit_violations": 0,
+      "min_margin_rad": 0.17082999213469363
+    },
+    "sc_im90_t48_s105": {
+      "n": 30,
+      "full": 29,
+      "drops": 0,
+      "collisions": 1,
+      "longest_clean": 413,
+      "mean_clean": 399.23333333333335,
+      "median_steps": 500.0,
+      "mean_catches": 26.133333333333333,
+      "mean_anticoll_triggers": 0.0,
+      "wrist_peak": 0.4084991359243763,
+      "mean_wrist_peak": 0.40309334793404855,
+      "limit_violations": 0,
+      "min_margin_rad": 0.17208914412747944
+    }
+  },
+  "fast_summary": {
+    "sc_im102_t52_s105_ol88": {
+      "l2_mild": {
+        "n": 10,
+        "full": 2,
+        "drops": 4,
+        "collisions": 4,
+        "longest_clean": 411,
+        "mean_clean": 83.8,
+        "median_steps": 82.5,
+        "mean_catches": 6.6,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9149038968296953,
+        "mean_wrist_peak": 0.6876139638361964,
+        "limit_violations": 4,
+        "min_margin_rad": -0.24650449922636675
+      },
+      "l3_vision_mild": {
+        "n": 10,
+        "full": 5,
+        "drops": 5,
+        "collisions": 0,
+        "longest_clean": 411,
+        "mean_clean": 206.5,
+        "median_steps": 304.5,
+        "mean_catches": 14.4,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9401999179717409,
+        "mean_wrist_peak": 0.5511735216749943,
+        "limit_violations": 3,
+        "min_margin_rad": -0.1629670516061399
+      },
+      "l1_showcase": {
+        "n": 10,
+        "full": 10,
+        "drops": 0,
+        "collisions": 0,
+        "longest_clean": 411,
+        "mean_clean": 411.0,
+        "median_steps": 500.0,
+        "mean_catches": 27.0,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.4515870218739462,
+        "mean_wrist_peak": 0.4303744089468271,
+        "limit_violations": 0,
+        "min_margin_rad": 0.17080297641871467
+      }
+    },
+    "sc_im102_t50_s105_ol86": {
+      "l2_mild": {
+        "n": 10,
+        "full": 0,
+        "drops": 8,
+        "collisions": 2,
+        "longest_clean": 223,
+        "mean_clean": 35.2,
+        "median_steps": 92.0,
+        "mean_catches": 3.5,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9895475383842791,
+        "mean_wrist_peak": 0.7573658966991591,
+        "limit_violations": 6,
+        "min_margin_rad": -0.25340882022776734
+      },
+      "l1_showcase": {
+        "n": 10,
+        "full": 10,
+        "drops": 0,
+        "collisions": 0,
+        "longest_clean": 408,
+        "mean_clean": 408.0,
+        "median_steps": 500.0,
+        "mean_catches": 27.0,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.43489532946542114,
+        "mean_wrist_peak": 0.4268069704725776,
+        "limit_violations": 0,
+        "min_margin_rad": 0.1708473221276614
+      },
+      "l3_vision_mild": {
+        "n": 10,
+        "full": 5,
+        "drops": 5,
+        "collisions": 0,
+        "longest_clean": 411,
+        "mean_clean": 206.8,
+        "median_steps": 304.5,
+        "mean_catches": 14.5,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9449803674950633,
+        "mean_wrist_peak": 0.5621898936292575,
+        "limit_violations": 3,
+        "min_margin_rad": -0.14128431012805898
+      }
+    },
+    "sc_im100_t50_s110_ol85": {
+      "l2_mild": {
+        "n": 10,
+        "full": 0,
+        "drops": 8,
+        "collisions": 2,
+        "longest_clean": 33,
+        "mean_clean": 9.9,
+        "median_steps": 95.5,
+        "mean_catches": 2.2,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9533834219044787,
+        "mean_wrist_peak": 0.7762331453574812,
+        "limit_violations": 6,
+        "min_margin_rad": -0.20204785205512543
+      },
+      "l3_vision_mild": {
+        "n": 10,
+        "full": 5,
+        "drops": 3,
+        "collisions": 2,
+        "longest_clean": 409,
+        "mean_clean": 215.2,
+        "median_steps": 350.0,
+        "mean_catches": 14.8,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.7872480613521512,
+        "mean_wrist_peak": 0.5242173987211004,
+        "limit_violations": 2,
+        "min_margin_rad": -0.16759699690850383
+      },
+      "l1_showcase": {
+        "n": 10,
+        "full": 10,
+        "drops": 0,
+        "collisions": 0,
+        "longest_clean": 409,
+        "mean_clean": 409.0,
+        "median_steps": 500.0,
+        "mean_catches": 27.0,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.5405676444917347,
+        "mean_wrist_peak": 0.5321963163786744,
+        "limit_violations": 0,
+        "min_margin_rad": 0.17076652198442233
+      }
+    },
+    "sc_im98_t52_s110_ol84": {
+      "l2_mild": {
+        "n": 10,
+        "full": 1,
+        "drops": 6,
+        "collisions": 3,
+        "longest_clean": 405,
+        "mean_clean": 42.8,
+        "median_steps": 85.0,
+        "mean_catches": 4.4,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.8250992635468546,
+        "mean_wrist_peak": 0.760386148183587,
+        "limit_violations": 3,
+        "min_margin_rad": -0.1764589269935546
+      },
+      "l3_vision_mild": {
+        "n": 10,
+        "full": 4,
+        "drops": 4,
+        "collisions": 2,
+        "longest_clean": 410,
+        "mean_clean": 166.8,
+        "median_steps": 109.0,
+        "mean_catches": 12.0,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.9541479735188878,
+        "mean_wrist_peak": 0.6317648139029355,
+        "limit_violations": 4,
+        "min_margin_rad": -0.14348962428614742
+      },
+      "l1_showcase": {
+        "n": 10,
+        "full": 10,
+        "drops": 0,
+        "collisions": 0,
+        "longest_clean": 410,
+        "mean_clean": 410.0,
+        "median_steps": 500.0,
+        "mean_catches": 27.0,
+        "mean_anticoll_triggers": 0.0,
+        "wrist_peak": 0.5332453644292102,
+        "mean_wrist_peak": 0.5151557088077221,
+        "limit_violations": 0,
+        "min_margin_rad": 0.17121862363800888
+      }
+    }
+  },
+  "all_calibrated": {
+    "sc_im96_t52_s115_ol84": {
+      "l1_seed30": {
+        "full": 0,
+        "steps": 78,
+        "collisions": 1,
+        "b2_hop_max_mm": 2.98,
+        "min_center_mm": 65.12,
+        "wrist_peak": 0.6797,
+        "min_margin_rad": 0.1737,
+        "dv_z_vs_soft": -0.032
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.15,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 0.96,
+        "finger_cradle_thumb": 0.52,
+        "finger_cradle_thumb2_scale": 1.15,
+        "finger_open_lead_s": 0.084,
+        "finger_open_kp": 4.8,
+        "finger_opening_dv": [
+          [
+            -0.00413,
+            0.02781,
+            0.00993
+          ],
+          [
+            0.00461,
+            -0.11588,
+            0.19328
+          ]
+        ],
+        "finger_feeder_dv": [
+          0.00151,
+          -0.12746,
+          0.51386
+        ],
+        "finger_return_dv": [
+          -0.02707,
+          -0.00982,
+          0.15899
+        ]
+      }
+    },
+    "sc_im102_t52_s105_ol88": {
+      "l1_seed30": {
+        "full": 1,
+        "steps": 500,
+        "collisions": 0,
+        "b2_hop_max_mm": 0.25,
+        "min_center_mm": 118.33,
+        "wrist_peak": 0.4174,
+        "min_margin_rad": 0.1722,
+        "dv_z_vs_soft": -0.021
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.15,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 1.02,
+        "finger_cradle_thumb": 0.52,
+        "finger_cradle_thumb2_scale": 1.05,
+        "finger_open_lead_s": 0.088,
+        "finger_open_kp": 5.2,
+        "finger_opening_dv": [
+          [
+            -0.00411,
+            0.02743,
+            0.01186
+          ],
+          [
+            0.00411,
+            -0.11504,
+            0.19196
+          ]
+        ],
+        "finger_feeder_dv": [
+          -0.10814,
+          -0.16776,
+          0.28497
+        ],
+        "finger_return_dv": [
+          -0.03108,
+          -0.0213,
+          0.20963
+        ]
+      }
+    },
+    "sc_im90_t52_s120_kp34": {
+      "l1_seed30": {
+        "full": 0,
+        "steps": 100,
+        "collisions": 0,
+        "b2_hop_max_mm": 3.35,
+        "min_center_mm": 90.7,
+        "wrist_peak": 0.8406,
+        "min_margin_rad": 0.1092,
+        "dv_z_vs_soft": -0.02
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.4,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 0.9,
+        "finger_cradle_thumb": 0.52,
+        "finger_cradle_thumb2_scale": 1.2,
+        "finger_open_lead_s": 0.072,
+        "finger_open_kp": 4.6,
+        "finger_opening_dv": [
+          [
+            -0.00445,
+            0.03023,
+            0.00942
+          ],
+          [
+            0.00084,
+            -0.1125,
+            0.21355
+          ]
+        ],
+        "finger_feeder_dv": [
+          0.23516,
+          -0.8,
+          0.50567
+        ],
+        "finger_return_dv": [
+          -0.02111,
+          -0.03244,
+          0.17743
+        ]
+      }
+    },
+    "sc_im100_t50_s110_ol85": {
+      "l1_seed30": {
+        "full": 1,
+        "steps": 500,
+        "collisions": 0,
+        "b2_hop_max_mm": 2.16,
+        "min_center_mm": 125.23,
+        "wrist_peak": 0.526,
+        "min_margin_rad": 0.1723,
+        "dv_z_vs_soft": -0.034
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.15,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 1.0,
+        "finger_cradle_thumb": 0.5,
+        "finger_cradle_thumb2_scale": 1.1,
+        "finger_open_lead_s": 0.085,
+        "finger_open_kp": 5.0,
+        "finger_opening_dv": [
+          [
+            -0.00412,
+            0.02763,
+            0.01088
+          ],
+          [
+            0.00438,
+            -0.11544,
+            0.19269
+          ]
+        ],
+        "finger_feeder_dv": [
+          0.09062,
+          0.04315,
+          0.29243
+        ],
+        "finger_return_dv": [
+          -0.02817,
+          -0.00396,
+          0.16893
+        ]
+      }
+    },
+    "sc_im98_t52_s110_ol84": {
+      "l1_seed30": {
+        "full": 1,
+        "steps": 500,
+        "collisions": 0,
+        "b2_hop_max_mm": 1.42,
+        "min_center_mm": 130.13,
+        "wrist_peak": 0.4175,
+        "min_margin_rad": 0.1719,
+        "dv_z_vs_soft": -0.018
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.15,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 0.98,
+        "finger_cradle_thumb": 0.52,
+        "finger_cradle_thumb2_scale": 1.1,
+        "finger_open_lead_s": 0.084,
+        "finger_open_kp": 4.8,
+        "finger_opening_dv": [
+          [
+            -0.00413,
+            0.02784,
+            0.00992
+          ],
+          [
+            0.00423,
+            -0.10936,
+            0.18656
+          ]
+        ],
+        "finger_feeder_dv": [
+          0.00085,
+          -0.03895,
+          0.49835
+        ],
+        "finger_return_dv": [
+          -0.02836,
+          -0.02438,
+          0.19704
+        ]
+      }
+    },
+    "sc_im102_t50_s105_ol86": {
+      "l1_seed30": {
+        "full": 1,
+        "steps": 500,
+        "collisions": 0,
+        "b2_hop_max_mm": 1.14,
+        "min_center_mm": 117.96,
+        "wrist_peak": 0.4177,
+        "min_margin_rad": 0.1708,
+        "dv_z_vs_soft": -0.019
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.15,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kv": 0.07,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.48,
+        "finger_cradle_im": 1.02,
+        "finger_cradle_thumb": 0.5,
+        "finger_cradle_thumb2_scale": 1.05,
+        "finger_open_lead_s": 0.086,
+        "finger_open_kp": 5.0,
+        "finger_opening_dv": [
+          [
+            -0.00412,
+            0.02766,
+            0.01087
+          ],
+          [
+            0.00437,
+            -0.11546,
+            0.19266
+          ]
+        ],
+        "finger_feeder_dv": [
+          -0.10854,
+          -0.15874,
+          0.28137
+        ],
+        "finger_return_dv": [
+          -0.02987,
+          -0.01903,
+          0.20535
+        ]
+      }
+    },
+    "sc_im90_t48_s105": {
+      "l1_seed30": {
+        "full": 1,
+        "steps": 500,
+        "collisions": 0,
+        "b2_hop_max_mm": 9.74,
+        "min_center_mm": 122.78,
+        "wrist_peak": 0.3982,
+        "min_margin_rad": 0.1733,
+        "dv_z_vs_soft": -0.015
+      },
+      "config": {
+        "use_l1_base": true,
+        "aim_lock_window": 0.0,
+        "feeder_min_dwell": 0.24,
+        "adaptive_opening": true,
+        "refresh_feeder_arrival": true,
+        "recover_blend_s": 0.095,
+        "catch_orientation_relaxation": 0.8,
+        "wrist_filter_wn": 42.0,
+        "wrist_filter_zeta": 1.0,
+        "wrist_acc_limit": 60.0,
+        "wrist_filter_catch_only": true,
+        "ref_filter_wn": 42.0,
+        "ref_filter_zeta": 1.0,
+        "ref_acc_limit": 24.0,
+        "ref_xy_only": true,
+        "ref_recover_only": true,
+        "finger_cradle": true,
+        "finger_catch_thumb": 0.1,
+        "finger_catch_im": 0.1,
+        "finger_open_thumb": 0.0,
+        "finger_open_im": 0.0,
+        "finger_opening_cradle_thumb": 0.33,
+        "finger_opening_cradle_im": 0.33,
+        "finger_opening_thumb2_scale": 0.25,
+        "finger_opening_close_delay_s": 0.023,
+        "finger_opening_open_lead_s": 0.047,
+        "finger_cradle_kp_start": 0.55,
+        "finger_cradle_kp": 3.1,
+        "finger_cradle_kv_start": 0.05,
+        "finger_cradle_kv": 0.085,
+        "finger_open_kp": 4.4,
+        "finger_open_kv": 0.072,
+        "finger_close_delay_s": 0.0,
+        "finger_close_dur_s": 0.036,
+        "finger_smooth_cradle": 0.25,
+        "finger_smooth_open": 0.42,
+        "finger_cradle_im": 0.9,
+        "finger_cradle_thumb": 0.48,
+        "finger_cradle_thumb2_scale": 1.05,
+        "finger_open_lead_s": 0.072,
+        "finger_opening_dv": [
+          [
+            -0.0039,
+            0.02794,
+            0.00688
+          ],
+          [
+            -0.00064,
+            -0.11075,
+            0.18666
+          ]
+        ],
+        "finger_feeder_dv": [
+          -0.45249,
+          -0.35586,
+          -0.42483
+        ],
+        "finger_return_dv": [
+          -0.01899,
+          -0.02795,
+          0.16208
+        ]
+      }
+    }
+  }
+}

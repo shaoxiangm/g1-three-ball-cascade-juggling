@@ -1,0 +1,80 @@
+[
+  {
+    "seed": 100,
+    "steps": 72,
+    "clean_cascade": 0,
+    "dropped": true,
+    "collisions": 0,
+    "frames": 40,
+    "bytes": 480394,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l2_mild_fail_s100_drop_step72.gif",
+    "level": "l2_mild",
+    "role": "fail",
+    "outcome": "drop"
+  },
+  {
+    "seed": 109,
+    "steps": 76,
+    "clean_cascade": 0,
+    "dropped": true,
+    "collisions": 0,
+    "frames": 42,
+    "bytes": 501597,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l3_vision_moderate_fail_s109_drop_step76.gif",
+    "level": "l3_vision_moderate",
+    "role": "fail",
+    "outcome": "drop"
+  },
+  {
+    "seed": 109,
+    "steps": 96,
+    "clean_cascade": 0,
+    "dropped": true,
+    "collisions": 0,
+    "frames": 52,
+    "bytes": 625875,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l3_vision_mild_fail_s109_drop_step96.gif",
+    "level": "l3_vision_mild",
+    "role": "fail",
+    "outcome": "drop"
+  },
+  {
+    "seed": 103,
+    "steps": 404,
+    "clean_cascade": 314,
+    "dropped": true,
+    "collisions": 0,
+    "frames": 139,
+    "bytes": 1666295,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l3_vision_moderate_best_s103_drop_step404.gif",
+    "level": "l3_vision_moderate",
+    "role": "best",
+    "outcome": "drop"
+  },
+  {
+    "seed": 103,
+    "steps": 500,
+    "clean_cascade": 411,
+    "dropped": false,
+    "collisions": 0,
+    "frames": 171,
+    "bytes": 2046117,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l2_mild_best_s103_full500_step500.gif",
+    "level": "l2_mild",
+    "role": "best",
+    "outcome": "full500"
+  },
+  {
+    "seed": 102,
+    "steps": 500,
+    "clean_cascade": 410,
+    "dropped": false,
+    "collisions": 0,
+    "frames": 171,
+    "bytes": 2048041,
+    "path": "results\\g1_r029_edge_recenter_sweetspot\\gifs\\r029_final_l3_vision_mild_best_s102_full500_step500.gif",
+    "level": "l3_vision_mild",
+    "role": "best",
+    "outcome": "full500"
+  }
+]
