@@ -40,3 +40,6 @@ MUJOCO_LOG.TXT
 !/results/**/*.md
 !/results/**/*.csv
 !/results/**/*.json
+
+# R030 preview embedded in README.
+!/results/g1_r030_v2_release/gifs/v2_unified_l3_vision_moderate_s100_full500_step500.gif

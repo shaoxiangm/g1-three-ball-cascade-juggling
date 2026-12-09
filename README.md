@@ -16,6 +16,14 @@ Phase 3 使用种子 100–109，每局最多 500 步。R016 的初始 XY 扰动
 
 R017 从 Phase 2 迁移到 Phase 3 时出现负迁移。新增 300 万步训练后，最佳检查点在固定十种子中 0/10 局跑满，8/10 局掉球，2/10 局出现空中碰撞，表现低于 R016 零残差基线。[R017 报告](docs/ai/rounds/R017_report.md)
 
+## 四阶段演示
+
+| R010 · 单臂单球 | R014 · 双手交替抛接 | R016 · 三球级联 | R030 · 带噪三球级联 |
+| :---: | :---: | :---: | :---: |
+| <a href="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R010_phase1_single_arm.gif"><img src="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R010_phase1_single_arm.gif" alt="R010 单臂单球" width="175"></a> | <a href="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R014_phase2_alternating.gif"><img src="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R014_phase2_alternating.gif" alt="R014 双手交替抛接" width="175"></a> | <a href="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R016_phase3_steady_ideal.gif"><img src="https://raw.githubusercontent.com/shaoxiangm/g1-three-ball-cascade-juggling/v2.0-sim2real/results/figures_videos/R016_phase3_steady_ideal.gif" alt="R016 三球级联" width="175"></a> | <a href="results/g1_r030_v2_release/gifs/v2_unified_l3_vision_moderate_s100_full500_step500.gif"><img src="results/g1_r030_v2_release/gifs/v2_unified_l3_vision_moderate_s100_full500_step500.gif" alt="R030 带噪三球级联" width="175"></a> |
+
+R030 为 v2.0 在 `L3 Vision Moderate` 下的单次成功回放，种子 100 跑满 500 步。点击任意动图可查看原图。
+
 ## Sim-to-Real 噪声压测与 `v2.0-sim2real`（R019–R030）
 
 * **压测基准（R019/R020）**：在锁腰、无掌内滑移真值、无物理参数泄露红线下，注入电机力矩/齿槽抖动、通信延迟、编码器零偏/噪声、物理装夹漂移（`l2_mild` / `l2_moderate`），以及 100 Hz / 16 ms（`l3_vision_mild`）与 60 Hz / 24 ms 叠加强干扰（`l3_vision_moderate`）离散延迟噪声相机 + 卡尔曼估计；全部 14 个 Dex3-1 手指执行器均挂载同等级 `L2Disturbance(..., include_fingers=True)`。
