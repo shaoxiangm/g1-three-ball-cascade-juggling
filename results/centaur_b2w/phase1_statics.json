@@ -1,0 +1,233 @@
+{
+  "nq": 73,
+  "nv": 69,
+  "nu": 45,
+  "robot_mass_kg": 108.39252719999998,
+  "com_world_m": [
+    -0.00019601043508717263,
+    0.0010027395619231973,
+    0.6711946307033908
+  ],
+  "wheel_center_x_m": 2.7755575615628914e-17,
+  "com_offset_from_wheel_center_x_mm": -0.1960104350872004,
+  "wheel_loads_N": {
+    "FL": 261.5946637240391,
+    "FR": 261.84626425586566,
+    "RL": 265.7098698323417,
+    "RR": 266.10455755982014
+  },
+  "front_rear_load_ratio_pct": [
+    49.6,
+    50.4
+  ],
+  "unexpected_contacts": [],
+  "trunk_z_settled_m": 0.6075005881936792,
+  "torso_world_pos_settled_m": [
+    0.00011314566148448984,
+    0.0001368714570781319,
+    1.0125005761747055
+  ],
+  "b2w_joints": {
+    "b2w_floating_base_joint": {
+      "joint_id": 3,
+      "qpos_adr": 21,
+      "dof_adr": 18
+    },
+    "b2w_FL_hip_joint": {
+      "joint_id": 4,
+      "qpos_adr": 28,
+      "dof_adr": 24
+    },
+    "b2w_FL_thigh_joint": {
+      "joint_id": 5,
+      "qpos_adr": 29,
+      "dof_adr": 25
+    },
+    "b2w_FL_calf_joint": {
+      "joint_id": 6,
+      "qpos_adr": 30,
+      "dof_adr": 26
+    },
+    "b2w_FL_wheel_joint": {
+      "joint_id": 7,
+      "qpos_adr": 31,
+      "dof_adr": 27
+    },
+    "b2w_FR_hip_joint": {
+      "joint_id": 8,
+      "qpos_adr": 32,
+      "dof_adr": 28
+    },
+    "b2w_FR_thigh_joint": {
+      "joint_id": 9,
+      "qpos_adr": 33,
+      "dof_adr": 29
+    },
+    "b2w_FR_calf_joint": {
+      "joint_id": 10,
+      "qpos_adr": 34,
+      "dof_adr": 30
+    },
+    "b2w_FR_wheel_joint": {
+      "joint_id": 11,
+      "qpos_adr": 35,
+      "dof_adr": 31
+    },
+    "b2w_RL_hip_joint": {
+      "joint_id": 12,
+      "qpos_adr": 36,
+      "dof_adr": 32
+    },
+    "b2w_RL_thigh_joint": {
+      "joint_id": 13,
+      "qpos_adr": 37,
+      "dof_adr": 33
+    },
+    "b2w_RL_calf_joint": {
+      "joint_id": 14,
+      "qpos_adr": 38,
+      "dof_adr": 34
+    },
+    "b2w_RL_wheel_joint": {
+      "joint_id": 15,
+      "qpos_adr": 39,
+      "dof_adr": 35
+    },
+    "b2w_RR_hip_joint": {
+      "joint_id": 16,
+      "qpos_adr": 40,
+      "dof_adr": 36
+    },
+    "b2w_RR_thigh_joint": {
+      "joint_id": 17,
+      "qpos_adr": 41,
+      "dof_adr": 37
+    },
+    "b2w_RR_calf_joint": {
+      "joint_id": 18,
+      "qpos_adr": 42,
+      "dof_adr": 38
+    },
+    "b2w_RR_wheel_joint": {
+      "joint_id": 19,
+      "qpos_adr": 43,
+      "dof_adr": 39
+    }
+  },
+  "b2w_actuators": {
+    "b2w_FR_hip_drive": 29,
+    "b2w_FR_thigh_drive": 30,
+    "b2w_FR_calf_drive": 31,
+    "b2w_FL_hip_drive": 32,
+    "b2w_FL_thigh_drive": 33,
+    "b2w_FL_calf_drive": 34,
+    "b2w_RR_hip_drive": 35,
+    "b2w_RR_thigh_drive": 36,
+    "b2w_RR_calf_drive": 37,
+    "b2w_RL_hip_drive": 38,
+    "b2w_RL_thigh_drive": 39,
+    "b2w_RL_calf_drive": 40,
+    "b2w_FR_wheel_drive": 41,
+    "b2w_FL_wheel_drive": 42,
+    "b2w_RR_wheel_drive": 43,
+    "b2w_RL_wheel_drive": 44
+  },
+  "g1_arm_actuators": [
+    "left_shoulder_pitch_drive",
+    "left_shoulder_roll_drive",
+    "left_shoulder_yaw_drive",
+    "left_elbow_drive",
+    "left_wrist_roll_drive",
+    "left_wrist_pitch_drive",
+    "left_wrist_yaw_drive",
+    "right_shoulder_pitch_drive",
+    "right_shoulder_roll_drive",
+    "right_shoulder_yaw_drive",
+    "right_elbow_drive",
+    "right_wrist_roll_drive",
+    "right_wrist_pitch_drive",
+    "right_wrist_yaw_drive"
+  ],
+  "g1_finger_actuators": [
+    "left_hand_thumb_0_drive",
+    "left_hand_thumb_1_drive",
+    "left_hand_thumb_2_drive",
+    "left_hand_middle_0_drive",
+    "left_hand_middle_1_drive",
+    "left_hand_index_0_drive",
+    "left_hand_index_1_drive",
+    "right_hand_thumb_0_drive",
+    "right_hand_thumb_1_drive",
+    "right_hand_thumb_2_drive",
+    "right_hand_middle_0_drive",
+    "right_hand_middle_1_drive",
+    "right_hand_index_0_drive",
+    "right_hand_index_1_drive"
+  ],
+  "selected_x_mount_m": 0.0,
+  "x_mount_scan": [
+    {
+      "x_mount_m": -0.08,
+      "com_dx_mm": -15.86,
+      "front_rear_pct": [
+        46.69,
+        53.31
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": -0.05,
+      "com_dx_mm": -9.99,
+      "front_rear_pct": [
+        47.71,
+        52.29
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": -0.02,
+      "com_dx_mm": -4.11,
+      "front_rear_pct": [
+        48.74,
+        51.26
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": 0.0,
+      "com_dx_mm": -0.2,
+      "front_rear_pct": [
+        49.6,
+        50.4
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": 0.02,
+      "com_dx_mm": 3.72,
+      "front_rear_pct": [
+        50.01,
+        49.99
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": 0.05,
+      "com_dx_mm": 9.59,
+      "front_rear_pct": [
+        51.02,
+        48.98
+      ],
+      "unexpected_contacts": []
+    },
+    {
+      "x_mount_m": 0.08,
+      "com_dx_mm": 15.47,
+      "front_rear_pct": [
+        52.09,
+        47.91
+      ],
+      "unexpected_contacts": []
+    }
+  ]
+}

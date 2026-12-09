@@ -1,0 +1,23 @@
+{
+  "mode_a_5s_15nm_2p5hz": {
+    "z_settled_m": 0.6077231438442349,
+    "max_z_drift_from_ref_cm": 0.07880053703955836,
+    "max_x_drift_cm": 0.14686998758732828,
+    "max_roll_deg": 0.031388753031921394,
+    "max_pitch_deg": 0.0981583306684106,
+    "max_leg_torque_ratio": 0.23763122379685564,
+    "max_wheel_torque_ratio": 0.004885730416564068,
+    "passed": true
+  },
+  "mode_b_5s_0p28m_step_15nm": {
+    "target_step_m": 0.28,
+    "final_x_disp_m": 0.27966832567288885,
+    "final_tracking_error_cm": 0.03316743271111755,
+    "max_roll_deg": 0.028878758618267025,
+    "max_pitch_deg": 0.3271146164294795,
+    "max_yaw_deg": 0.02575122465157729,
+    "max_leg_torque_ratio": 0.2858987261260078,
+    "max_wheel_torque_ratio": 0.07045357240285283,
+    "passed": true
+  }
+}
