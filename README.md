@@ -33,16 +33,6 @@ R017 从 Phase 2 迁移到 Phase 3 时出现负迁移。新增 300 万步训练�
 
 完整逐种子数据与回归说明见 [R030 收官报告](docs/ai/rounds/R030_report.md) 与 [v2.0 正式验收表](results/g1_r030_v2_release/formal_acceptance.md)。
 
-## 四阶段演示
-
-每段为种子 100 的 10 秒回放。
-
-| R010 · 单臂单球 | R014 · 双手交替抛接 |
-|---|---|
-| <img src="results/figures_videos/R010_phase1_single_arm.gif" alt="R010 单臂单球抛接" width="360"> | <img src="results/figures_videos/R014_phase2_alternating.gif" alt="R014 双手交替抛接" width="360"> |
-| **R016 · 三球级联** | **R018 · 侧置喂球器起手** |
-| <img src="results/figures_videos/R016_phase3_steady_ideal.gif" alt="R016 正面机位三球级联" width="360"> | <img src="results/figures_videos/R018_phase3_feeder_realistic.gif" alt="R018 前侧机位喂球起手和三球级联" width="360"> |
-
 ## 安装与复现
 
 在 Windows PowerShell 的仓库根目录执行。使用 Python 3.13（多线程/并行环境设 `OMP_NUM_THREADS=1`、`MKL_NUM_THREADS=1`）。
@@ -77,4 +67,4 @@ $env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
 & '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --camera obs_front --render --episodes 1
 ```
 
-`results/` 收录 Markdown、CSV、JSON 实验证据，以及 R010 和 R014 的最佳权重与配套归一化文件。发布前运行 `python scripts/check_release.py` 检查暂存区与可达历史的凭据迹象和 50 MB 单文件限制。
+`results/` 收录 Markdown、CSV、JSON 实验证据。R010 和 R014 的最佳权重与配套归一化文件可保存在本地。发布前运行 `python scripts/check_release.py` 检查暂存区与可达历史的凭据迹象和 50 MB 单文件限制。

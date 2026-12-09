@@ -19,6 +19,7 @@ data/processed/*
 *.log
 *.tmp
 ~$*
+*.gif
 *.mp4
 *.mkv
 *.avi
@@ -28,11 +29,10 @@ refs/*.pdf
 MUJOCO_LOG.TXT
 *.pt
 *.ckpt
-best_model.zip
-ppo_phase*.zip
-*vec_normalize.pkl
+*.zip
+*.pkl
 
-# Release artifacts. Ignore local runs except text evidence and approved pairs.
+# Release artifacts. Ignore local runs except text evidence.
 # Git ignore matches paths, not sizes. Run scripts/check_release.py before pushing.
 /results/**
 !/results/**/
@@ -40,13 +40,3 @@ ppo_phase*.zip
 !/results/**/*.md
 !/results/**/*.csv
 !/results/**/*.json
-!/results/g1_ppo_r010_phase1_full/best_model.zip
-!/results/g1_ppo_r010_phase1_full/vec_normalize.pkl
-!/results/g1_ppo_r014_phase2_final/best_model.zip
-!/results/g1_ppo_r014_phase2_final/vec_normalize.pkl
-
-# GIF previews embedded in the GitHub README.
-!/results/figures_videos/R010_phase1_single_arm.gif
-!/results/figures_videos/R014_phase2_alternating.gif
-!/results/figures_videos/R016_phase3_steady_ideal.gif
-!/results/figures_videos/R018_phase3_feeder_realistic.gif
