@@ -75,6 +75,8 @@ class G1Kinematics:
         self.compliant_rot_kp_scale = 1.0
         self.compliant_rot_kv_scale = 1.0
         self.wrist_kv_extra = 0.0
+        self.wrist_margin_relax_band = 0.0
+        self.wrist_margin_relax_max = 0.92
         self.model, self.data = model, data
         by_joint = {
             int(joint): i for i, (joint, _) in enumerate(model.actuator_trnid)
@@ -245,6 +247,17 @@ class G1Kinematics:
             + kv_vec * (np.r_[velocity, ROTATION_WEIGHT * angular_velocity] - jac @ qvel)
             - jdot @ qvel
         )
+        if self.wrist_margin_relax_band > 0.0:
+            w_mrg = float(
+                np.minimum(
+                    joint_position[4:] - palm.limits[4:, 0],
+                    palm.limits[4:, 1] - joint_position[4:],
+                ).min()
+            )
+            if w_mrg < self.wrist_margin_relax_band:
+                u_m = 1.0 - float(np.clip(w_mrg / self.wrist_margin_relax_band, 0.0, 1.0))
+                u_m = u_m * u_m * (3.0 - 2.0 * u_m)
+                orientation_relaxation = max(orientation_relaxation, self.wrist_margin_relax_max * u_m)
         if orientation_relaxation:
             weights = np.array([1., 1., 1., 1. - orientation_relaxation,
                                 1. - .2 * orientation_relaxation, 1. - orientation_relaxation])

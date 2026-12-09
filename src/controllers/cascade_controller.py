@@ -491,6 +491,18 @@ class CascadeController:
         self.relay_cond_eta_s = 0.0
         self.relay_post_soft_alpha = 0.0
         self.relay_post_window = 0.045
+        # R029 Sensor-Decoupled Filter, Limit Buffer, and EdgeRecenter (all off by default)
+        self.decoupled_vision_filter = False
+        self.l2_catch_limit = 0.10928
+        self.load_orient_relax_s = 0.0
+        self.edge_recenter = False
+        self.edge_recenter_deadband_m = 0.018
+        self.edge_recenter_keep_x = 0.40
+        self.edge_recenter_keep_y = 0.40
+        self.edge_recenter_max_shift_x = 0.035
+        self.edge_recenter_max_outer_y = 0.035
+        self.edge_recenter_max_inward_y = 0.0
+        self.edge_recenter_low_ratio = 0.65
         self.noisy_only = False
         self.recovery_config = dict(recovery_config) if recovery_config else None
         if self.recovery_config:
@@ -733,6 +745,10 @@ class CascadeController:
             "mod_fps_filter", "mod_fps_thresh", "mod_catch_limit", "mod_catch_ref_wn",
             "mod_catch_wrist_wn", "mod_catch_wrist_acc", "mod_wrist_wn", "mod_wrist_acc",
             "mod_ref_wn", "mod_wrist_lead_scale",
+            "decoupled_vision_filter", "l2_catch_limit", "load_orient_relax_s",
+            "edge_recenter", "edge_recenter_deadband_m", "edge_recenter_keep_x",
+            "edge_recenter_keep_y", "edge_recenter_max_shift_x",
+            "edge_recenter_max_outer_y", "edge_recenter_max_inward_y", "edge_recenter_low_ratio",
         ):
             if _key in cfg:
                 cur = getattr(self, _key)
@@ -760,6 +776,23 @@ class CascadeController:
         ):
             if _okey in cfg:
                 setattr(self, _okey, None if cfg[_okey] is None else float(cfg[_okey]))
+        if "wrist_margin_relax_band" in cfg:
+            self.kin.wrist_margin_relax_band = float(cfg["wrist_margin_relax_band"])
+        if "wrist_margin_relax_max" in cfg:
+            self.kin.wrist_margin_relax_max = float(cfg["wrist_margin_relax_max"])
+        if self.decoupled_vision_filter and self.vision_settings is None:
+            self.pattern = replace(self.pattern, catch_limit=self.l2_catch_limit)
+            self.catch_ref_filter_wn = 0.0
+            self.catch_wrist_filter_wn = 0.0
+            self.catch_wrist_acc_limit = 0.0
+            self.wrist_filter_wn = 42.0
+            self.wrist_acc_limit = 60.0
+            self.wrist_filter_catch_only = True
+            self.ref_filter_wn = 42.0
+            self.ref_acc_limit = 24.0
+            self.ref_recover_only = True
+            self.catch_only_wrist_lead = False
+            self.kin.wrist_lead_scale = None
         if self.mod_fps_filter and self.vision_settings is not None and self.vision_settings.fps <= self.mod_fps_thresh:
             self.pattern = replace(self.pattern, catch_limit=self.mod_catch_limit)
             self.catch_ref_filter_wn = self.mod_catch_ref_wn
@@ -942,6 +975,29 @@ class CascadeController:
         # Aim for the physical cradle below the preview plane.
         aim = self.pattern.catch[1 - side] - np.array([0.0, 0.0, RELEASE_AIM_DEPTH])
         planned_flight_time = float(self.pattern.flight_time)
+        inward = -1.0 if side == 0 else 1.0
+        edge_sx, edge_sy_in = 0.0, 0.0
+        if self.edge_recenter and flight is not None:
+            dx_c = float(position[0] - self.pattern.catch[side, 0])
+            dy_c = float(position[1] - self.pattern.catch[side, 1])
+            dy_in_c = inward * dy_c
+            off_r = float(np.hypot(dx_c, dy_c))
+            if off_r > self.edge_recenter_deadband_m:
+                excess = (off_r - self.edge_recenter_deadband_m) / max(1e-6, off_r)
+                edge_sx = float(np.clip(
+                    self.edge_recenter_keep_x * excess * dx_c,
+                    -self.edge_recenter_max_shift_x, self.edge_recenter_max_shift_x,
+                ))
+                edge_sy_in = float(np.clip(
+                    self.edge_recenter_keep_y * excess * dy_in_c,
+                    -self.edge_recenter_max_outer_y, self.edge_recenter_max_inward_y,
+                ))
+                planned_release[0] = float(np.clip(planned_release[0] + edge_sx, 0.215, 0.305))
+                new_y = planned_release[1] + inward * edge_sy_in
+                if side == 0:
+                    planned_release[1] = float(np.clip(new_y, 0.035, 0.140))
+                else:
+                    planned_release[1] = float(np.clip(new_y, -0.140, -0.035))
         anticoll_checked = False
         if self.scoop_anticoll_enable and (self.anticoll_include_opening or flight is not None):
             anticoll_checked = not self.anticoll_enable
@@ -959,12 +1015,15 @@ class CascadeController:
                 self.anticoll_triggers += 1
         hand.desired_velocity = launch_velocity(planned_release, aim, planned_flight_time)
         throw_start = release - THROW_STROKE
-        inward = -1.0 if side == 0 else 1.0
         command_velocity = hand.desired_velocity + correction * [1.0, inward, 1.0]
         if self.adaptation_gain:
             command_velocity[:2] += self.release_trim[side]
         x_shift = SCOOP_FORE_AFT * (planned_release[0] - self.pattern.catch[side, 0])
-        low = self.pattern.catch[side] + [x_shift, inward * scoop_width, -self.pattern.load_depth]
+        low = self.pattern.catch[side] + [
+            x_shift,
+            inward * (scoop_width + self.edge_recenter_low_ratio * edge_sy_in),
+            -self.pattern.load_depth,
+        ]
         hand.base_command_velocity[:] = command_velocity
         hand.base_release_time = float(release)
         hand.planned_release[:] = planned_release
@@ -1635,7 +1694,20 @@ class CascadeController:
             extension = np.linalg.norm(hand.catch_offset[:2])
             relax = self.catch_orientation_relaxation * smoothstep((extension - .028) / .055)
             if not in_catch_or_recover:
-                relax = 0.
+                if (
+                    self.load_orient_relax_s > 0.0
+                    and hand.phase == HandPhase.LOAD
+                    and hand.incoming_flight is not None
+                    and impact_time < self.load_orient_relax_s
+                ):
+                    palm_ext = float(np.linalg.norm(references[side, :2] - self.pattern.catch[side, :2]))
+                    relax = (
+                        self.catch_orientation_relaxation
+                        * smoothstep((palm_ext - 0.028) / 0.055)
+                        * (1.0 - smoothstep(impact_time / self.load_orient_relax_s))
+                    )
+                else:
+                    relax = 0.0
             tactile_impact = (
                 self.tactile_compliant_catch
                 and hand.tactile_impact_time is not None
