@@ -1,0 +1,2069 @@
+{
+  "summary": {
+    "l2_mild": {
+      "n": 30,
+      "full": 5,
+      "collisions": 7,
+      "drops": 18,
+      "pair_counts": {
+        "1-2": 4,
+        "0-1": 3
+      },
+      "kind_counts": {
+        "rising_vs_falling": 7
+      },
+      "beat_bins": {
+        "<=4 throws (opening/early)": 7,
+        "5-8 throws (cycle 2)": 0,
+        ">=9 throws": 0
+      },
+      "mean_abs_dx_dy_dz_mm": [
+        34.2,
+        29.1,
+        44.3
+      ],
+      "mean_rising_age_s": 0.079,
+      "drop_causes": {
+        "out_of_workspace_missed_palm": 18
+      },
+      "drop_balls": {
+        "1": 4,
+        "2": 13,
+        "0": 1
+      }
+    },
+    "l3_vision_mild": {
+      "n": 30,
+      "full": 5,
+      "collisions": 16,
+      "drops": 9,
+      "pair_counts": {
+        "1-2": 6,
+        "0-2": 6,
+        "0-1": 4
+      },
+      "kind_counts": {
+        "rising_vs_falling": 16
+      },
+      "beat_bins": {
+        "<=4 throws (opening/early)": 13,
+        "5-8 throws (cycle 2)": 3,
+        ">=9 throws": 0
+      },
+      "mean_abs_dx_dy_dz_mm": [
+        25.4,
+        28.1,
+        44.2
+      ],
+      "mean_rising_age_s": 0.104,
+      "drop_causes": {
+        "out_of_workspace_missed_palm": 8,
+        "post_touch_bounce_or_rim_roll": 1
+      },
+      "drop_balls": {
+        "2": 6,
+        "1": 3
+      }
+    },
+    "l3_vision_moderate": {
+      "n": 30,
+      "full": 0,
+      "collisions": 12,
+      "drops": 18,
+      "pair_counts": {
+        "0-1": 4,
+        "0-2": 4,
+        "1-2": 4
+      },
+      "kind_counts": {
+        "rising_vs_falling": 11,
+        "both_rising": 1
+      },
+      "beat_bins": {
+        "<=4 throws (opening/early)": 9,
+        "5-8 throws (cycle 2)": 3,
+        ">=9 throws": 0
+      },
+      "mean_abs_dx_dy_dz_mm": [
+        22.8,
+        29.0,
+        45.4
+      ],
+      "mean_rising_age_s": 0.106,
+      "drop_causes": {
+        "out_of_workspace_missed_palm": 18
+      },
+      "drop_balls": {
+        "1": 4,
+        "0": 5,
+        "2": 9
+      }
+    }
+  },
+  "episodes": [
+    {
+      "level": "l2_mild",
+      "seed": 20,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 21,
+      "outcome": "drop",
+      "steps": 125,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 126,
+        "time_s": 2.508,
+        "releases": 7,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 198.1,
+        "last_landing_err_mm": [
+          -22.0,
+          -21.2
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 22,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.158,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.042,
+        "falling_age_s": 0.514,
+        "vz_rising": 2.41,
+        "vz_falling": -2.2,
+        "dx_mm": 40.0,
+        "dy_mm": -17.6,
+        "dz_mm": -49.5,
+        "dist_mm": 66.0,
+        "z_m": 1.163
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 23,
+      "outcome": "drop",
+      "steps": 95,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 96,
+        "time_s": 1.902,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 201.1,
+        "last_landing_err_mm": [
+          -58.0,
+          -330.2
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 24,
+      "outcome": "drop",
+      "steps": 95,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 96,
+        "time_s": 1.908,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 263.6,
+        "last_landing_err_mm": [
+          36.1,
+          414.1
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 25,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 26,
+      "outcome": "collision",
+      "steps": 58,
+      "catches": 2,
+      "collision": {
+        "step": 59,
+        "time_s": 1.164,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.052,
+        "falling_age_s": 0.522,
+        "vz_rising": 2.39,
+        "vz_falling": -2.19,
+        "dx_mm": 19.9,
+        "dy_mm": -25.3,
+        "dz_mm": -55.4,
+        "dist_mm": 64.1,
+        "z_m": 1.191
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 27,
+      "outcome": "drop",
+      "steps": 91,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 92,
+        "time_s": 1.834,
+        "releases": 4,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": null
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 28,
+      "outcome": "drop",
+      "steps": 96,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 97,
+        "time_s": 1.924,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 122.4,
+        "last_landing_err_mm": [
+          -105.4,
+          -239.6
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 29,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 30,
+      "outcome": "drop",
+      "steps": 107,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 108,
+        "time_s": 2.142,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -110.6,
+          -153.9
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 31,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 32,
+      "outcome": "drop",
+      "steps": 91,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 92,
+        "time_s": 1.828,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 184.1,
+        "last_landing_err_mm": [
+          -17.8,
+          -328.2
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 33,
+      "outcome": "drop",
+      "steps": 112,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 113,
+        "time_s": 2.258,
+        "releases": 6,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -8.7,
+          -53.1
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 34,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 35,
+      "outcome": "drop",
+      "steps": 95,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 96,
+        "time_s": 1.918,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 105.3,
+        "last_landing_err_mm": [
+          -116.0,
+          -221.7
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 36,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.156,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.044,
+        "falling_age_s": 0.512,
+        "vz_rising": 2.39,
+        "vz_falling": -2.2,
+        "dx_mm": 37.4,
+        "dy_mm": 17.9,
+        "dz_mm": -50.5,
+        "dist_mm": 65.3,
+        "z_m": 1.16
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 37,
+      "outcome": "drop",
+      "steps": 96,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 97,
+        "time_s": 1.922,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 120.4,
+        "last_landing_err_mm": [
+          -100.9,
+          -237.7
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 38,
+      "outcome": "collision",
+      "steps": 58,
+      "catches": 2,
+      "collision": {
+        "step": 59,
+        "time_s": 1.166,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.066,
+        "falling_age_s": 0.522,
+        "vz_rising": 1.97,
+        "vz_falling": -2.32,
+        "dx_mm": 40.0,
+        "dy_mm": -44.6,
+        "dz_mm": -25.7,
+        "dist_mm": 65.2,
+        "z_m": 1.137
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 39,
+      "outcome": "collision",
+      "steps": 38,
+      "catches": 0,
+      "collision": {
+        "step": 39,
+        "time_s": 0.774,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.132,
+        "falling_age_s": 0.454,
+        "vz_rising": 1.54,
+        "vz_falling": -1.47,
+        "dx_mm": 32.3,
+        "dy_mm": 31.0,
+        "dz_mm": -48.2,
+        "dist_mm": 65.8,
+        "z_m": 1.34
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 40,
+      "outcome": "collision",
+      "steps": 37,
+      "catches": 0,
+      "collision": {
+        "step": 38,
+        "time_s": 0.754,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.11,
+        "falling_age_s": 0.436,
+        "vz_rising": 1.75,
+        "vz_falling": -1.44,
+        "dx_mm": 37.7,
+        "dy_mm": 39.5,
+        "dz_mm": -32.8,
+        "dist_mm": 63.7,
+        "z_m": 1.297
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 41,
+      "outcome": "drop",
+      "steps": 151,
+      "catches": 7,
+      "collision": null,
+      "drop": {
+        "step": 152,
+        "time_s": 3.028,
+        "releases": 7,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 143.6,
+        "last_landing_err_mm": [
+          -216.3,
+          -602.3
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 42,
+      "outcome": "drop",
+      "steps": 85,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 86,
+        "time_s": 1.716,
+        "releases": 4,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 95.1,
+        "last_landing_err_mm": [
+          33.1,
+          -193.8
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 43,
+      "outcome": "drop",
+      "steps": 103,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 104,
+        "time_s": 2.078,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -105.9,
+          -160.8
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 44,
+      "outcome": "drop",
+      "steps": 108,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 109,
+        "time_s": 2.162,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 260.9,
+        "last_landing_err_mm": [
+          -13.3,
+          770.2
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 45,
+      "outcome": "drop",
+      "steps": 96,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 97,
+        "time_s": 1.928,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 98.4,
+        "last_landing_err_mm": [
+          -105.6,
+          -213.6
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 46,
+      "outcome": "collision",
+      "steps": 37,
+      "catches": 0,
+      "collision": {
+        "step": 38,
+        "time_s": 0.75,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.106,
+        "falling_age_s": 0.43,
+        "vz_rising": 1.8,
+        "vz_falling": -1.39,
+        "dx_mm": 32.2,
+        "dy_mm": 27.6,
+        "dz_mm": -48.3,
+        "dist_mm": 64.2,
+        "z_m": 1.301
+      },
+      "drop": null
+    },
+    {
+      "level": "l2_mild",
+      "seed": 47,
+      "outcome": "drop",
+      "steps": 109,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 110,
+        "time_s": 2.194,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -104.0,
+          -147.5
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 48,
+      "outcome": "drop",
+      "steps": 122,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 123,
+        "time_s": 2.448,
+        "releases": 6,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 193.0,
+        "last_landing_err_mm": [
+          -751.0,
+          4.8
+        ]
+      }
+    },
+    {
+      "level": "l2_mild",
+      "seed": 49,
+      "outcome": "drop",
+      "steps": 127,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 128,
+        "time_s": 2.548,
+        "releases": 7,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -38.0,
+          195.5
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 20,
+      "outcome": "collision",
+      "steps": 84,
+      "catches": 3,
+      "collision": {
+        "step": 85,
+        "time_s": 1.684,
+        "releases": 5,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.02,
+        "falling_age_s": 0.572,
+        "vz_rising": 2.73,
+        "vz_falling": -2.62,
+        "dx_mm": 24.9,
+        "dy_mm": -37.8,
+        "dz_mm": -40.1,
+        "dist_mm": 60.5,
+        "z_m": 1.089
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 21,
+      "outcome": "collision",
+      "steps": 125,
+      "catches": 6,
+      "collision": {
+        "step": 126,
+        "time_s": 2.516,
+        "releases": 7,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.148,
+        "falling_age_s": 0.374,
+        "vz_rising": 1.46,
+        "vz_falling": -0.92,
+        "dx_mm": -17.3,
+        "dy_mm": 56.7,
+        "dz_mm": -22.4,
+        "dist_mm": 63.3,
+        "z_m": 1.352
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 22,
+      "outcome": "collision",
+      "steps": 37,
+      "catches": 0,
+      "collision": {
+        "step": 38,
+        "time_s": 0.758,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.116,
+        "falling_age_s": 0.44,
+        "vz_rising": 1.73,
+        "vz_falling": -1.42,
+        "dx_mm": 31.6,
+        "dy_mm": 36.7,
+        "dz_mm": -44.1,
+        "dist_mm": 65.5,
+        "z_m": 1.314
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 23,
+      "outcome": "collision",
+      "steps": 74,
+      "catches": 3,
+      "collision": {
+        "step": 75,
+        "time_s": 1.498,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.154,
+        "falling_age_s": 0.378,
+        "vz_rising": 1.42,
+        "vz_falling": -0.84,
+        "dx_mm": -14.3,
+        "dy_mm": 19.0,
+        "dz_mm": -58.8,
+        "dist_mm": 63.5,
+        "z_m": 1.38
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 24,
+      "outcome": "drop",
+      "steps": 102,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 103,
+        "time_s": 2.054,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 252.3,
+        "last_landing_err_mm": [
+          -42.0,
+          502.5
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 25,
+      "outcome": "collision",
+      "steps": 37,
+      "catches": 0,
+      "collision": {
+        "step": 38,
+        "time_s": 0.758,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.116,
+        "falling_age_s": 0.44,
+        "vz_rising": 1.73,
+        "vz_falling": -1.42,
+        "dx_mm": 31.7,
+        "dy_mm": 30.2,
+        "dz_mm": -46.5,
+        "dist_mm": 63.9,
+        "z_m": 1.316
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 26,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 27,
+      "outcome": "drop",
+      "steps": 106,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 107,
+        "time_s": 2.132,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 270.2,
+        "last_landing_err_mm": [
+          -41.6,
+          587.6
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 28,
+      "outcome": "drop",
+      "steps": 84,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 85,
+        "time_s": 1.682,
+        "releases": 4,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -5.6,
+          -168.2
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 29,
+      "outcome": "collision",
+      "steps": 75,
+      "catches": 3,
+      "collision": {
+        "step": 76,
+        "time_s": 1.502,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.158,
+        "falling_age_s": 0.384,
+        "vz_rising": 1.38,
+        "vz_falling": -0.91,
+        "dx_mm": 42.8,
+        "dy_mm": 2.5,
+        "dz_mm": -46.7,
+        "dist_mm": 63.4,
+        "z_m": 1.379
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 30,
+      "outcome": "collision",
+      "steps": 76,
+      "catches": 3,
+      "collision": {
+        "step": 77,
+        "time_s": 1.522,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.178,
+        "falling_age_s": 0.408,
+        "vz_rising": 1.18,
+        "vz_falling": -1.04,
+        "dx_mm": -28.0,
+        "dy_mm": -56.8,
+        "dz_mm": -15.7,
+        "dist_mm": 65.2,
+        "z_m": 1.389
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 31,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 32,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 33,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.156,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.038,
+        "falling_age_s": 0.514,
+        "vz_rising": 2.48,
+        "vz_falling": -2.21,
+        "dx_mm": 26.4,
+        "dy_mm": -36.0,
+        "dz_mm": -45.8,
+        "dist_mm": 64.0,
+        "z_m": 1.159
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 34,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.15,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.032,
+        "falling_age_s": 0.504,
+        "vz_rising": 2.53,
+        "vz_falling": -2.2,
+        "dx_mm": 3.1,
+        "dy_mm": 24.9,
+        "dz_mm": -51.4,
+        "dist_mm": 57.2,
+        "z_m": 1.145
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 35,
+      "outcome": "collision",
+      "steps": 38,
+      "catches": 0,
+      "collision": {
+        "step": 39,
+        "time_s": 0.764,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.122,
+        "falling_age_s": 0.446,
+        "vz_rising": 1.67,
+        "vz_falling": -1.47,
+        "dx_mm": 33.1,
+        "dy_mm": 48.2,
+        "dz_mm": -29.6,
+        "dist_mm": 65.6,
+        "z_m": 1.317
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 36,
+      "outcome": "drop",
+      "steps": 95,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 96,
+        "time_s": 1.902,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 155.8,
+        "last_landing_err_mm": [
+          -70.2,
+          -279.4
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 37,
+      "outcome": "drop",
+      "steps": 106,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 107,
+        "time_s": 2.134,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 254.3,
+        "last_landing_err_mm": [
+          -81.2,
+          712.2
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 38,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.156,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.04,
+        "falling_age_s": 0.514,
+        "vz_rising": 2.47,
+        "vz_falling": -2.18,
+        "dx_mm": 27.6,
+        "dy_mm": -3.8,
+        "dz_mm": -59.2,
+        "dist_mm": 65.4,
+        "z_m": 1.167
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 39,
+      "outcome": "drop",
+      "steps": 146,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 147,
+        "time_s": 2.928,
+        "releases": 6,
+        "ball": 1,
+        "cause": "post_touch_bounce_or_rim_roll",
+        "min_palm_dist_mm": 5.1,
+        "last_landing_err_mm": [
+          9.0,
+          -133.8
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 40,
+      "outcome": "collision",
+      "steps": 125,
+      "catches": 6,
+      "collision": {
+        "step": 126,
+        "time_s": 2.52,
+        "releases": 7,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.152,
+        "falling_age_s": 0.38,
+        "vz_rising": 1.43,
+        "vz_falling": -0.84,
+        "dx_mm": 17.2,
+        "dy_mm": 13.3,
+        "dz_mm": -62.2,
+        "dist_mm": 65.9,
+        "z_m": 1.379
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 41,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.158,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.042,
+        "falling_age_s": 0.518,
+        "vz_rising": 2.39,
+        "vz_falling": -2.25,
+        "dx_mm": 41.4,
+        "dy_mm": -24.1,
+        "dz_mm": -41.7,
+        "dist_mm": 63.5,
+        "z_m": 1.145
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 42,
+      "outcome": "collision",
+      "steps": 76,
+      "catches": 3,
+      "collision": {
+        "step": 76,
+        "time_s": 1.52,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.178,
+        "falling_age_s": 0.408,
+        "vz_rising": 1.19,
+        "vz_falling": -0.99,
+        "dx_mm": -1.7,
+        "dy_mm": -52.7,
+        "dz_mm": -37.8,
+        "dist_mm": 64.9,
+        "z_m": 1.397
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 43,
+      "outcome": "collision",
+      "steps": 58,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.16,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.052,
+        "falling_age_s": 0.518,
+        "vz_rising": 2.2,
+        "vz_falling": -2.25,
+        "dx_mm": 38.2,
+        "dy_mm": -5.7,
+        "dz_mm": -47.6,
+        "dist_mm": 61.3,
+        "z_m": 1.147
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 44,
+      "outcome": "drop",
+      "steps": 176,
+      "catches": 8,
+      "collision": null,
+      "drop": {
+        "step": 177,
+        "time_s": 3.526,
+        "releases": 10,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 161.2,
+        "last_landing_err_mm": [
+          -20.2,
+          18.1
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 45,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 46,
+      "outcome": "drop",
+      "steps": 110,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 111,
+        "time_s": 2.21,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -99.9,
+          -141.0
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 47,
+      "outcome": "drop",
+      "steps": 81,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 82,
+        "time_s": 1.626,
+        "releases": 4,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 100.1,
+        "last_landing_err_mm": [
+          92.9,
+          -78.5
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 48,
+      "outcome": "collision",
+      "steps": 37,
+      "catches": 0,
+      "collision": {
+        "step": 38,
+        "time_s": 0.758,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.116,
+        "falling_age_s": 0.44,
+        "vz_rising": 1.69,
+        "vz_falling": -1.41,
+        "dx_mm": 26.3,
+        "dy_mm": -1.8,
+        "dz_mm": -58.3,
+        "dist_mm": 63.9,
+        "z_m": 1.314
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_mild",
+      "seed": 49,
+      "outcome": "full",
+      "steps": 500,
+      "catches": 28,
+      "collision": null,
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 20,
+      "outcome": "drop",
+      "steps": 89,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 90,
+        "time_s": 1.794,
+        "releases": 4,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": null
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 21,
+      "outcome": "collision",
+      "steps": 91,
+      "catches": 3,
+      "collision": {
+        "step": 92,
+        "time_s": 1.836,
+        "releases": 5,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.09,
+        "falling_age_s": 0.488,
+        "vz_rising": 2.07,
+        "vz_falling": -1.88,
+        "dx_mm": 46.5,
+        "dy_mm": 31.2,
+        "dz_mm": -28.0,
+        "dist_mm": 62.6,
+        "z_m": 1.257
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 22,
+      "outcome": "collision",
+      "steps": 89,
+      "catches": 4,
+      "collision": {
+        "step": 90,
+        "time_s": 1.796,
+        "releases": 5,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.11,
+        "falling_age_s": 0.448,
+        "vz_rising": 1.87,
+        "vz_falling": -1.53,
+        "dx_mm": 37.8,
+        "dy_mm": 40.9,
+        "dz_mm": -35.1,
+        "dist_mm": 65.9,
+        "z_m": 1.297
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 23,
+      "outcome": "drop",
+      "steps": 97,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 98,
+        "time_s": 1.948,
+        "releases": 4,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 123.6,
+        "last_landing_err_mm": [
+          279.1,
+          304.0
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 24,
+      "outcome": "collision",
+      "steps": 38,
+      "catches": 0,
+      "collision": {
+        "step": 39,
+        "time_s": 0.768,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.126,
+        "falling_age_s": 0.448,
+        "vz_rising": 1.68,
+        "vz_falling": -1.49,
+        "dx_mm": -2.5,
+        "dy_mm": -58.6,
+        "dz_mm": -24.6,
+        "dist_mm": 63.6,
+        "z_m": 1.328
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 25,
+      "outcome": "drop",
+      "steps": 64,
+      "catches": 2,
+      "collision": null,
+      "drop": {
+        "step": 65,
+        "time_s": 1.294,
+        "releases": 3,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          52.6,
+          175.1
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 26,
+      "outcome": "drop",
+      "steps": 165,
+      "catches": 7,
+      "collision": null,
+      "drop": {
+        "step": 166,
+        "time_s": 3.316,
+        "releases": 9,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -40.3,
+          -169.9
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 27,
+      "outcome": "drop",
+      "steps": 93,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 94,
+        "time_s": 1.872,
+        "releases": 4,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 181.2,
+        "last_landing_err_mm": [
+          -61.4,
+          -309.3
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 28,
+      "outcome": "collision",
+      "steps": 75,
+      "catches": 3,
+      "collision": {
+        "step": 75,
+        "time_s": 1.5,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.156,
+        "falling_age_s": 0.38,
+        "vz_rising": 1.43,
+        "vz_falling": -0.81,
+        "dx_mm": 14.6,
+        "dy_mm": 11.4,
+        "dz_mm": -61.5,
+        "dist_mm": 64.2,
+        "z_m": 1.39
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 29,
+      "outcome": "collision",
+      "steps": 58,
+      "catches": 2,
+      "collision": {
+        "step": 59,
+        "time_s": 1.162,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.048,
+        "falling_age_s": 0.502,
+        "vz_rising": 2.61,
+        "vz_falling": -2.09,
+        "dx_mm": 19.2,
+        "dy_mm": 28.6,
+        "dz_mm": -49.8,
+        "dist_mm": 60.6,
+        "z_m": 1.172
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 30,
+      "outcome": "drop",
+      "steps": 111,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 112,
+        "time_s": 2.23,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -105.1,
+          -142.9
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 31,
+      "outcome": "drop",
+      "steps": 109,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 110,
+        "time_s": 2.184,
+        "releases": 6,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 230.8,
+        "last_landing_err_mm": [
+          -30.7,
+          29.7
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 32,
+      "outcome": "collision",
+      "steps": 76,
+      "catches": 3,
+      "collision": {
+        "step": 77,
+        "time_s": 1.528,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.184,
+        "falling_age_s": 0.412,
+        "vz_rising": 1.11,
+        "vz_falling": -0.98,
+        "dx_mm": 16.1,
+        "dy_mm": -31.2,
+        "dz_mm": -54.4,
+        "dist_mm": 64.8,
+        "z_m": 1.41
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 33,
+      "outcome": "drop",
+      "steps": 110,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 111,
+        "time_s": 2.218,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          -110.2,
+          -140.9
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 34,
+      "outcome": "drop",
+      "steps": 108,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 109,
+        "time_s": 2.176,
+        "releases": 5,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 172.4,
+        "last_landing_err_mm": [
+          -19.0,
+          32.6
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 35,
+      "outcome": "drop",
+      "steps": 134,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 135,
+        "time_s": 2.684,
+        "releases": 7,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": null,
+        "last_landing_err_mm": [
+          16.2,
+          63.5
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 36,
+      "outcome": "drop",
+      "steps": 88,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 89,
+        "time_s": 1.768,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 128.3,
+        "last_landing_err_mm": [
+          18.8,
+          -271.4
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 37,
+      "outcome": "collision",
+      "steps": 57,
+      "catches": 2,
+      "collision": {
+        "step": 58,
+        "time_s": 1.158,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.038,
+        "falling_age_s": 0.498,
+        "vz_rising": 2.56,
+        "vz_falling": -2.1,
+        "dx_mm": 8.0,
+        "dy_mm": 1.3,
+        "dz_mm": -56.5,
+        "dist_mm": 57.0,
+        "z_m": 1.149
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 38,
+      "outcome": "collision",
+      "steps": 58,
+      "catches": 2,
+      "collision": {
+        "step": 59,
+        "time_s": 1.162,
+        "releases": 3,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.04,
+        "falling_age_s": 0.498,
+        "vz_rising": 2.44,
+        "vz_falling": -2.09,
+        "dx_mm": -20.0,
+        "dy_mm": 16.8,
+        "dz_mm": -59.2,
+        "dist_mm": 64.7,
+        "z_m": 1.169
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 39,
+      "outcome": "collision",
+      "steps": 54,
+      "catches": 2,
+      "collision": {
+        "step": 55,
+        "time_s": 1.09,
+        "releases": 2,
+        "pair": "0-2",
+        "kind": "both_rising",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": null,
+        "falling_age_s": null,
+        "vz_rising": 0.17,
+        "vz_falling": 1.25,
+        "dx_mm": -31.0,
+        "dy_mm": -53.2,
+        "dz_mm": -23.4,
+        "dist_mm": 65.9,
+        "z_m": 0.891
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 40,
+      "outcome": "drop",
+      "steps": 97,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 98,
+        "time_s": 1.952,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 85.2,
+        "last_landing_err_mm": [
+          -73.9,
+          193.6
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 41,
+      "outcome": "collision",
+      "steps": 38,
+      "catches": 0,
+      "collision": {
+        "step": 39,
+        "time_s": 0.768,
+        "releases": 2,
+        "pair": "0-1",
+        "kind": "rising_vs_falling",
+        "rising_ball": 1,
+        "falling_ball": 0,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.124,
+        "falling_age_s": 0.448,
+        "vz_rising": 1.62,
+        "vz_falling": -1.47,
+        "dx_mm": 29.3,
+        "dy_mm": 40.9,
+        "dz_mm": -41.4,
+        "dist_mm": 65.2,
+        "z_m": 1.324
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 42,
+      "outcome": "drop",
+      "steps": 58,
+      "catches": 1,
+      "collision": null,
+      "drop": {
+        "step": 59,
+        "time_s": 1.166,
+        "releases": 3,
+        "ball": 0,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 136.4,
+        "last_landing_err_mm": [
+          99.8,
+          245.1
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 43,
+      "outcome": "collision",
+      "steps": 111,
+      "catches": 5,
+      "collision": {
+        "step": 112,
+        "time_s": 2.224,
+        "releases": 6,
+        "pair": "1-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 2,
+        "falling_ball": 1,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.084,
+        "falling_age_s": 0.476,
+        "vz_rising": 2.16,
+        "vz_falling": -1.74,
+        "dx_mm": 20.4,
+        "dy_mm": 13.2,
+        "dz_mm": -58.9,
+        "dist_mm": 63.7,
+        "z_m": 1.268
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 44,
+      "outcome": "drop",
+      "steps": 137,
+      "catches": 5,
+      "collision": null,
+      "drop": {
+        "step": 138,
+        "time_s": 2.75,
+        "releases": 7,
+        "ball": 1,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 120.6,
+        "last_landing_err_mm": [
+          -169.9,
+          166.6
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 45,
+      "outcome": "drop",
+      "steps": 86,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 87,
+        "time_s": 1.73,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 138.2,
+        "last_landing_err_mm": [
+          54.8,
+          -246.2
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 46,
+      "outcome": "drop",
+      "steps": 115,
+      "catches": 4,
+      "collision": null,
+      "drop": {
+        "step": 116,
+        "time_s": 2.306,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 210.3,
+        "last_landing_err_mm": [
+          92.1,
+          875.6
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 47,
+      "outcome": "drop",
+      "steps": 149,
+      "catches": 6,
+      "collision": null,
+      "drop": {
+        "step": 150,
+        "time_s": 2.996,
+        "releases": 8,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 240.9,
+        "last_landing_err_mm": [
+          -36.6,
+          20.7
+        ]
+      }
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 48,
+      "outcome": "collision",
+      "steps": 75,
+      "catches": 3,
+      "collision": {
+        "step": 76,
+        "time_s": 1.504,
+        "releases": 4,
+        "pair": "0-2",
+        "kind": "rising_vs_falling",
+        "rising_ball": 0,
+        "falling_ball": 2,
+        "rising_from_feeder": false,
+        "falling_from_feeder": false,
+        "rising_age_s": 0.162,
+        "falling_age_s": 0.38,
+        "vz_rising": 1.46,
+        "vz_falling": -0.78,
+        "dx_mm": 28.5,
+        "dy_mm": -20.9,
+        "dz_mm": -52.0,
+        "dist_mm": 62.9,
+        "z_m": 1.407
+      },
+      "drop": null
+    },
+    {
+      "level": "l3_vision_moderate",
+      "seed": 49,
+      "outcome": "drop",
+      "steps": 92,
+      "catches": 3,
+      "collision": null,
+      "drop": {
+        "step": 93,
+        "time_s": 1.85,
+        "releases": 5,
+        "ball": 2,
+        "cause": "out_of_workspace_missed_palm",
+        "min_palm_dist_mm": 195.0,
+        "last_landing_err_mm": [
+          -16.8,
+          -329.8
+        ]
+      }
+    }
+  ]
+}
