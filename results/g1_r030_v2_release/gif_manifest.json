@@ -1,0 +1,17 @@
+[
+  {
+    "seed": 100,
+    "steps": 500,
+    "clean_cascade": 405,
+    "dropped": false,
+    "collisions": 0,
+    "frames": 171,
+    "bytes": 2050425,
+    "path": "results\\g1_r030_v2_release\\gifs\\v2_unified_l3_vision_moderate_s100_full500_step500.gif",
+    "level": "l3_vision_moderate",
+    "outcome": "full500",
+    "wrist_peak": 0.684031717708592,
+    "min_margin_rad": 0.1427784771373295,
+    "catches": 27
+  }
+]

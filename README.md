@@ -1,6 +1,6 @@
 # Unitree G1 三球级联杂耍
 
-G1 上半身锁腰，双臂通过 Dex3-1 三指手与沙球的 MuJoCo 原生接触完成级联。控制器使用解析抛物线先验和六自由度笛卡尔逆运动学，课程学习依次训练单臂单球、双臂交接单球，再尝试三球残差 PPO。展示版使用零残差先验、侧置喂球器和 realistic 电驱。
+G1 上半身锁腰，双臂通过 Dex3-1 三指手与沙球的 MuJoCo 原生接触完成级联。控制器使用解析抛物线先验和六自由度笛卡尔逆运动学，课程学习依次训练单臂单球、双臂交接单球，在 R018 完成无噪声展示封版后，经 R019–R030 推进真机噪声、延迟视觉与 Dex3-1 三指动态深碗控球重构，在 R030 完成 `v2.0-sim2real` 封版。
 
 ## 验收里程碑
 
@@ -9,11 +9,29 @@ G1 上半身锁腰，双臂通过 Dex3-1 三指手与沙球的 MuJoCo 原生接�
 | [R010](docs/ai/rounds/R010_report.md) | Phase 1 学习策略 | 0% | 连续达标接回 10 次，平均落点误差 0.72 cm |
 | [R014](docs/ai/rounds/R014_report.md) | Phase 2 学习策略 | 0% | 10/10 局跑满，交替接回率 89.8% |
 | [R016](docs/ai/rounds/R016_report.md) | Phase 3 零残差，`steady + ideal` | 10% | 9/10 局跑满，零空中碰撞，最长级联 449 步 |
-| [R018](docs/ai/rounds/R018_report.md) | Phase 3 零残差，`feeder + realistic` | 0% | 10/10 局跑满，零空中碰撞，每局连续级联 412 步 |
+| [R018](docs/ai/rounds/R018_report.md) | Phase 3 零残差，`feeder + realistic` (`v1.0-showcase`) | 0% | 10/10 局跑满，零空中碰撞，每局连续级联 412 步 |
+| [R030](docs/ai/rounds/R030_report.md) | Phase 3 `hardened + selected_v2_unified.json` (`v2.0-sim2real`) | 0%–50% | 单一配置在正式 `100–109` 同时打通 `l1 10/10`、`l2_mild 2/10`、`l3_vision_mild 3/10`、`l3_vision_moderate 2/10` |
 
 Phase 3 使用种子 100–109，每局最多 500 步。R016 的初始 XY 扰动为逐轴 ±0.30 mm。R018 的掌中球初始 XY 扰动为 ±0.03 mm，第三球由喂球器托杯定位。[逐种子输出](results/g1_r018_showcase/feeder_realistic.md)
 
 R017 从 Phase 2 迁移到 Phase 3 时出现负迁移。新增 300 万步训练后，最佳检查点在固定十种子中 0/10 局跑满，8/10 局掉球，2/10 局出现空中碰撞，表现低于 R016 零残差基线。[R017 报告](docs/ai/rounds/R017_report.md)
+
+## Sim-to-Real 噪声压测与 `v2.0-sim2real`（R019–R030）
+
+* **压测基准（R019/R020）**：在锁腰、无掌内滑移真值、无物理参数泄露红线下，注入电机力矩/齿槽抖动、通信延迟、编码器零偏/噪声、物理装夹漂移（`l2_mild` / `l2_moderate`），以及 100 Hz / 16 ms（`l3_vision_mild`）与 60 Hz / 24 ms 叠加强干扰（`l3_vision_moderate`）离散延迟噪声相机 + 卡尔曼估计；全部 14 个 Dex3-1 手指执行器均挂载同等级 `L2Disturbance(..., include_fingers=True)`。
+* **核心控制器重构（R021–R030）**：摘除滑移作弊并引入加权阻尼 IK（R023）、定位 `aim_lock` / 驻留时序根因（R024）、二阶参考/腕部带宽隔离与速度匹配柔顺接球（R025）、Dex3-1 动态深碗三指摇篮与雅可比联合前馈标定（R027–R029），并依控制器已知硬件传感态（`self.vision_settings is not None`）合法统一默认配置 [`results/g1_r030_v2_release/selected_v2_unified.json`](results/g1_r030_v2_release/selected_v2_unified.json)。
+
+### `v2.0-sim2real` 单一配置 5 档正式十种子（`100–109`）验收表
+
+| 压测档位 | 满 500 步 | 掉球率 | 空中碰撞率 | 最长 / 平均净级联 | 中位步数 | 越限局数 | 腕峰力矩 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `l1_showcase` | **10/10** | 0% | 0% | 411 / 411.0 | 500.0 | 0/10 | 41.5% |
+| `l2_mild` | **2/10** | 40% | 40% | 411 / 82.1 | 75.0 | 2/10 | 97.3% |
+| `l3_vision_mild` | **3/10** | 20% | 50% | 410 / 123.0 | 77.5 | 0/10 | 61.0% |
+| `l3_vision_moderate` | **2/10** | 50% | 30% | 411 / 93.5 | 79.5 | 1/10 | 98.9% |
+| `l2_moderate` | 0/10 | 90% | 10% | 0 / 0.0 | 55.0 | 3/10 | 94.3% |
+
+完整逐种子数据与回归说明见 [R030 收官报告](docs/ai/rounds/R030_report.md) 与 [v2.0 正式验收表](results/g1_r030_v2_release/formal_acceptance.md)。
 
 ## 四阶段演示
 
@@ -27,19 +45,32 @@ R017 从 Phase 2 迁移到 Phase 3 时出现负迁移。新增 300 万步训练�
 
 ## 安装与复现
 
-在 Windows PowerShell 的仓库根目录执行。使用 Python 3.13。
+在 Windows PowerShell 的仓库根目录执行。使用 Python 3.13（多线程/并行环境设 `OMP_NUM_THREADS=1`、`MKL_NUM_THREADS=1`）。
 
 ```powershell
 py -3.13 -m venv .venv
 & '.\.venv\Scripts\python.exe' -m pip install -r requirements.txt
+$env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
 & '.\.venv\Scripts\python.exe' -m experiments.smoke_all_phases
-& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode steady --motor-profile ideal --baseline zero --episodes 10
-& '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --episodes 10
+& '.\.venv\Scripts\python.exe' -m experiments.verify_throw_gate
+& '.\.venv\Scripts\python.exe' -m experiments.r030_v2_release
 ```
 
-## 双机位展示
+## 一键展示与回放命令（`obs_lab_34` / `obs_front`）
 
-分别执行，关闭当前窗口后再打开下一机位。每条命令播放种子 100 的一局。
+### `v2.0-sim2real` 单一统一配置（`selected_v2_unified.json`，`obs_lab_34` 机位）
+
+将 `--episodes 1` 改为 `--episodes 10` 可连续播放全部正式种子 `100–109`：
+
+```powershell
+$env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+.\.venv\Scripts\python.exe -m src.eval --phase 3 --realism-level l1_showcase --controller-mode hardened --recovery-config results\g1_r030_v2_release\selected_v2_unified.json --baseline zero --episodes 1 --camera obs_lab_34 --render
+.\.venv\Scripts\python.exe -m src.eval --phase 3 --realism-level l2_mild --controller-mode hardened --recovery-config results\g1_r030_v2_release\selected_v2_unified.json --baseline zero --episodes 1 --camera obs_lab_34 --render
+.\.venv\Scripts\python.exe -m src.eval --phase 3 --realism-level l3_vision_mild --controller-mode hardened --recovery-config results\g1_r030_v2_release\selected_v2_unified.json --baseline zero --episodes 1 --camera obs_lab_34 --render
+.\.venv\Scripts\python.exe -m src.eval --phase 3 --realism-level l3_vision_moderate --controller-mode hardened --recovery-config results\g1_r030_v2_release\selected_v2_unified.json --baseline zero --episodes 1 --camera obs_lab_34 --render
+```
+
+### `v1.0-showcase` 双机位展示（`legacy`）
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m src.eval --phase 3 --startup-mode feeder --motor-profile realistic --baseline zero --camera obs_lab_34 --render --episodes 1
