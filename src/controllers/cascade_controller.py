@@ -363,10 +363,26 @@ class CascadeController:
         self.ref_acc_limit = 25.0
         self.ref_xy_only = False
         self.ref_recover_only = False
+        self.catch_ref_filter_wn = 0.0
+        self.catch_ref_filter_zeta = 1.0
+        self.catch_ref_acc_limit = 18.0
         self.wrist_filter_wn = 0.0
         self.wrist_filter_zeta = 1.0
         self.wrist_acc_limit = 70.0
         self.wrist_filter_catch_only = False
+        self.wrist_load_filter_s = 0.0
+        self.catch_wrist_filter_wn = 0.0
+        self.catch_wrist_acc_limit = 0.0
+        self.mod_fps_filter = False
+        self.mod_fps_thresh = 70.0
+        self.mod_catch_limit = 0.096
+        self.mod_catch_ref_wn = 28.0
+        self.mod_catch_wrist_wn = 28.0
+        self.mod_catch_wrist_acc = 34.0
+        self.mod_wrist_wn = 30.0
+        self.mod_wrist_acc = 40.0
+        self.mod_ref_wn = 28.0
+        self.mod_wrist_lead_scale = 0.65
         self.recover_blend_s = 0.0
         self.tactile_compliant_catch = False
         self.compliant_window = 0.035
@@ -429,6 +445,9 @@ class CascadeController:
         self.anticoll_dx_step_m = 0.015
         self.anticoll_eff_dt = 0.022
         self.anticoll_eff_dv = np.array([0.0, -0.18, -0.34])
+        self.anticoll_eff_dv_inward = False
+        self.anticoll_dx_min_age_s = 0.0
+        self.anticoll_dx_max_unc = 1.0
         self.anticoll_aim_dx_scale = 1.0
         self.scoop_anticoll_enable = False
         self.scoop_dx_only = False
@@ -453,7 +472,13 @@ class CascadeController:
         self.finger_smooth_open = 0.23
         self.finger_tactile_gate = True
         self.finger_return_dv = None
+        self.finger_feeder_dv = None
         self.finger_opening_dv = None
+        self.finger_opening_cradle_thumb = None
+        self.finger_opening_cradle_im = None
+        self.finger_opening_thumb2_scale = None
+        self.finger_opening_close_delay_s = None
+        self.finger_opening_open_lead_s = None
         self.relay_catch = False
         self.relay_pre_window = 0.088
         self.relay_sweep_s = 0.052
@@ -690,7 +715,8 @@ class CascadeController:
             "anticoll_dt_flight_min_s", "anticoll_dt_flight_max_s",
             "anticoll_dt_rel_min_s", "anticoll_dt_rel_max_s", "anticoll_reg_weight",
             "anticoll_replan_load", "anticoll_use_eff_model", "anticoll_dx_weight",
-            "anticoll_dx_step_m", "anticoll_eff_dt", "anticoll_aim_dx_scale",
+            "anticoll_dx_step_m", "anticoll_eff_dt", "anticoll_eff_dv_inward",
+            "anticoll_dx_min_age_s", "anticoll_dx_max_unc", "anticoll_aim_dx_scale",
             "scoop_anticoll_enable", "scoop_dx_only",
             "finger_cradle", "finger_catch_thumb", "finger_catch_im",
             "finger_open_thumb", "finger_open_im",
@@ -702,6 +728,11 @@ class CascadeController:
             "relay_catch", "relay_pre_window", "relay_sweep_s", "relay_pre_lift",
             "relay_extra_sink", "relay_vm_gain_z", "relay_vm_gain_xy", "relay_max_vz",
             "relay_cond_xy_m", "relay_cond_eta_s", "relay_post_soft_alpha", "relay_post_window",
+            "catch_ref_filter_wn", "catch_ref_filter_zeta", "catch_ref_acc_limit",
+            "wrist_load_filter_s", "catch_wrist_filter_wn", "catch_wrist_acc_limit",
+            "mod_fps_filter", "mod_fps_thresh", "mod_catch_limit", "mod_catch_ref_wn",
+            "mod_catch_wrist_wn", "mod_catch_wrist_acc", "mod_wrist_wn", "mod_wrist_acc",
+            "mod_ref_wn", "mod_wrist_lead_scale",
         ):
             if _key in cfg:
                 cur = getattr(self, _key)
@@ -716,9 +747,29 @@ class CascadeController:
         if "finger_return_dv" in cfg:
             val = cfg["finger_return_dv"]
             self.finger_return_dv = None if val is None else np.asarray(val, dtype=float)
+        if "finger_feeder_dv" in cfg:
+            val = cfg["finger_feeder_dv"]
+            self.finger_feeder_dv = None if val is None else np.asarray(val, dtype=float)
         if "finger_opening_dv" in cfg:
             val = cfg["finger_opening_dv"]
             self.finger_opening_dv = None if val is None else np.asarray(val, dtype=float)
+        for _okey in (
+            "finger_opening_cradle_thumb", "finger_opening_cradle_im",
+            "finger_opening_thumb2_scale", "finger_opening_close_delay_s",
+            "finger_opening_open_lead_s",
+        ):
+            if _okey in cfg:
+                setattr(self, _okey, None if cfg[_okey] is None else float(cfg[_okey]))
+        if self.mod_fps_filter and self.vision_settings is not None and self.vision_settings.fps <= self.mod_fps_thresh:
+            self.pattern = replace(self.pattern, catch_limit=self.mod_catch_limit)
+            self.catch_ref_filter_wn = self.mod_catch_ref_wn
+            self.catch_wrist_filter_wn = self.mod_catch_wrist_wn
+            self.catch_wrist_acc_limit = self.mod_catch_wrist_acc
+            self.wrist_filter_wn = self.mod_wrist_wn
+            self.wrist_acc_limit = self.mod_wrist_acc
+            self.ref_filter_wn = self.mod_ref_wn
+            self.catch_only_wrist_lead = True
+            self.kin.wrist_lead_scale = self.mod_wrist_lead_scale
 
     def set_curriculum_alpha(self, alpha: float) -> None:
         self.curriculum_alpha = float(np.clip(alpha, 0.0, 1.0))
@@ -884,6 +935,8 @@ class CascadeController:
             if flight is None and self.finger_opening_dv is not None:
                 dv_open = self.finger_opening_dv[side] if self.finger_opening_dv.ndim == 2 else self.finger_opening_dv
                 correction = correction + dv_open
+            elif flight is not None and flight.from_feeder and self.finger_feeder_dv is not None:
+                correction = correction + self.finger_feeder_dv
             elif flight is not None and self.finger_return_dv is not None:
                 correction = correction + self.finger_return_dv
         # Aim for the physical cradle below the preview plane.
@@ -1159,11 +1212,15 @@ class CascadeController:
             goal = goal * blend
             v_goal = v_goal * blend
             tilt_goal = tilt_goal * blend
-        if self.ref_filter_wn > 0.0 and (not self.ref_recover_only or hand.phase == HandPhase.RECOVER):
-            wn = self.ref_filter_wn
+        use_catch_ref = self.catch_ref_filter_wn > 0.0 and hand.phase == HandPhase.CATCH
+        use_main_ref = self.ref_filter_wn > 0.0 and (not self.ref_recover_only or hand.phase == HandPhase.RECOVER)
+        if use_catch_ref or use_main_ref:
+            wn = self.catch_ref_filter_wn if use_catch_ref else self.ref_filter_wn
+            zeta = self.catch_ref_filter_zeta if use_catch_ref else self.ref_filter_zeta
+            acc_lim = self.catch_ref_acc_limit if use_catch_ref else self.ref_acc_limit
             acc_ref = np.clip(
-                wn * wn * (goal - hand.catch_offset) + 2.0 * self.ref_filter_zeta * wn * (v_goal - hand.catch_offset_vel),
-                -self.ref_acc_limit, self.ref_acc_limit,
+                wn * wn * (goal - hand.catch_offset) + 2.0 * zeta * wn * (v_goal - hand.catch_offset_vel),
+                -acc_lim, acc_lim,
             )
             hand.catch_offset_vel = np.clip(hand.catch_offset_vel + self.dt * acc_ref, -1.10, 1.10)
             hand.catch_offset += self.dt * hand.catch_offset_vel
@@ -1261,7 +1318,12 @@ class CascadeController:
         def eval_batch_min_dist(rel_pos: np.ndarray, v_launch: np.ndarray, t_rel: np.ndarray) -> np.ndarray:
             md = _eval_single(rel_pos, v_launch, t_rel)
             if self.anticoll_use_eff_model:
-                v_eff = v_launch + self.anticoll_eff_dv[None, :]
+                eff_dv = (
+                    np.array([self.anticoll_eff_dv[0], inward * self.anticoll_eff_dv[1], self.anticoll_eff_dv[2]])
+                    if self.anticoll_eff_dv_inward
+                    else self.anticoll_eff_dv
+                )
+                v_eff = v_launch + eff_dv[None, :]
                 md = np.minimum(md, _eval_single(rel_pos, v_eff, t_rel + self.anticoll_eff_dt))
             return md
 
@@ -1286,7 +1348,19 @@ class CascadeController:
             dy_vals = [0.0]
             dT_vals = [0.0]
         else:
-            if self.anticoll_dx_m > 0.0 and (dx_only or not self.scoop_dx_only):
+            allow_dx = self.anticoll_dx_m > 0.0 and (dx_only or not self.scoop_dx_only)
+            if allow_dx and (self.anticoll_dx_min_age_s > 0.0 or self.anticoll_dx_max_unc < 0.9):
+                for b_op, fl_op, _, _ in in_states:
+                    if fl_op.released_at is not None and (now - fl_op.released_at) < self.anticoll_dx_min_age_s:
+                        allow_dx = False
+                        break
+                    if self.vision is not None and self.anticoll_dx_max_unc < 0.9:
+                        rem = max(0.05, float(fl_op.arrival - now))
+                        unc = self.vision.landing_uncertainty(b_op, rem)
+                        if unc is None or unc > self.anticoll_dx_max_unc:
+                            allow_dx = False
+                            break
+            if allow_dx:
                 step = self.anticoll_dx_step_m if self.anticoll_dx_step_m > 1e-6 else self.anticoll_dx_m
                 dx_set = {0.0, -self.anticoll_dx_m, self.anticoll_dx_m}
                 cur_x = step
@@ -1435,14 +1509,20 @@ class CascadeController:
     def _command_fingers(self, side: int, distance: float) -> None:
         hand = self.hands[side]
         now = self.data.time
-        if hand.phase == HandPhase.THROW and now >= hand.release_time - self.finger_open_lead_s:
-            u_rel = smoothstep(1.0 - (hand.release_time - now) / max(1e-4, self.finger_open_lead_s))
-            th = self.finger_cradle_thumb + u_rel * (self.finger_open_thumb - self.finger_cradle_thumb)
-            im = self.finger_cradle_im + u_rel * (self.finger_open_im - self.finger_cradle_im)
+        is_opening = hand.phase in (HandPhase.LOAD, HandPhase.THROW) and hand.incoming_flight is None
+        cradle_th = self.finger_cradle_thumb if (not is_opening or self.finger_opening_cradle_thumb is None) else self.finger_opening_cradle_thumb
+        cradle_im = self.finger_cradle_im if (not is_opening or self.finger_opening_cradle_im is None) else self.finger_opening_cradle_im
+        t2_scale = self.finger_cradle_thumb2_scale if (not is_opening or self.finger_opening_thumb2_scale is None) else self.finger_opening_thumb2_scale
+        close_delay = self.finger_close_delay_s if (not is_opening or self.finger_opening_close_delay_s is None) else self.finger_opening_close_delay_s
+        open_lead = self.finger_open_lead_s if (not is_opening or self.finger_opening_open_lead_s is None) else self.finger_opening_open_lead_s
+        if hand.phase == HandPhase.THROW and now >= hand.release_time - open_lead:
+            u_rel = smoothstep(1.0 - (hand.release_time - now) / max(1e-4, open_lead))
+            th = cradle_th + u_rel * (self.finger_open_thumb - cradle_th)
+            im = cradle_im + u_rel * (self.finger_open_im - cradle_im)
             amounts = np.array([0.0, th, th, im, im, im, im], dtype=float)
             self.kin.fingers_custom(
                 hand.palm, amounts, self.finger_open_kp, self.finger_open_kv,
-                self.finger_smooth_open, thumb2_scale=self.finger_cradle_thumb2_scale,
+                self.finger_smooth_open, thumb2_scale=t2_scale,
             )
             return
         if hand.phase in (HandPhase.LOAD, HandPhase.THROW):
@@ -1450,18 +1530,18 @@ class CascadeController:
                 hand.incoming_flight is None
                 or not self.finger_tactile_gate
                 or hand.tactile_supported
-                or (now - hand.catch_since >= self.finger_close_delay_s)
+                or (now - hand.catch_since >= close_delay)
             )
             if has_touch:
-                u_cl = smoothstep((now - hand.catch_since - self.finger_close_delay_s) / max(1e-4, self.finger_close_dur_s))
-                th = self.finger_catch_thumb + u_cl * (self.finger_cradle_thumb - self.finger_catch_thumb)
-                im = self.finger_catch_im + u_cl * (self.finger_cradle_im - self.finger_catch_im)
+                u_cl = smoothstep((now - hand.catch_since - close_delay) / max(1e-4, self.finger_close_dur_s))
+                th = self.finger_catch_thumb + u_cl * (cradle_th - self.finger_catch_thumb)
+                im = self.finger_catch_im + u_cl * (cradle_im - self.finger_catch_im)
                 kp_c = self.finger_cradle_kp_start + u_cl * (self.finger_cradle_kp - self.finger_cradle_kp_start)
                 kv_c = self.finger_cradle_kv_start + u_cl * (self.finger_cradle_kv - self.finger_cradle_kv_start)
                 amounts = np.array([0.0, th, th, im, im, im, im], dtype=float)
                 self.kin.fingers_custom(
                     hand.palm, amounts, kp_c, kv_c,
-                    self.finger_smooth_cradle, thumb2_scale=self.finger_cradle_thumb2_scale,
+                    self.finger_smooth_cradle, thumb2_scale=t2_scale,
                 )
                 return
         if distance < 0.25:
@@ -1512,11 +1592,25 @@ class CascadeController:
                 self.kin.fingers(hand.palm, "open" if distance < 0.25 else "rest")
 
             in_catch_or_recover = hand.phase in (HandPhase.CATCH, HandPhase.RECOVER)
-            if self.wrist_filter_wn > 0.0 and (not self.wrist_filter_catch_only or in_catch_or_recover):
-                wn_w = self.wrist_filter_wn
+            in_wrist_filter_load = (
+                self.wrist_load_filter_s > 0.0
+                and hand.phase == HandPhase.LOAD
+                and (self.data.time - hand.catch_since) < self.wrist_load_filter_s
+            )
+            if self.wrist_filter_wn > 0.0 and (not self.wrist_filter_catch_only or in_catch_or_recover or in_wrist_filter_load):
+                wn_w = (
+                    self.catch_wrist_filter_wn
+                    if (self.catch_wrist_filter_wn > 0.0 and hand.phase == HandPhase.CATCH)
+                    else self.wrist_filter_wn
+                )
+                acc_lim_w = (
+                    self.catch_wrist_acc_limit
+                    if (self.catch_wrist_acc_limit > 0.0 and hand.phase == HandPhase.CATCH)
+                    else self.wrist_acc_limit
+                )
                 wrist_acceleration = np.clip(
                     wn_w * wn_w * (tilt - hand.wrist) - 2.0 * self.wrist_filter_zeta * wn_w * hand.wrist_speed,
-                    -self.wrist_acc_limit, self.wrist_acc_limit,
+                    -acc_lim_w, acc_lim_w,
                 )
                 hand.wrist_speed = np.clip(hand.wrist_speed + self.dt * wrist_acceleration, -4.5, 4.5)
                 hand.wrist += self.dt * hand.wrist_speed
