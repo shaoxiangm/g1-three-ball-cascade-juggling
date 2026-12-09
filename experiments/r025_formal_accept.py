@@ -108,8 +108,10 @@ def main():
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for lvl in LEVELS:
-        leg_s = r022_cmp["levels"][lvl]["legacy"]["summary"]
-        r023_s = r023_cmp["levels"][lvl]["hardened"]["summary"]
+        leg_sum = r022_cmp["r021"][lvl]["legacy"]["summary"]
+        leg_saf = r022_cmp["historical_safety"]["legacy"][lvl]["summary"]
+        leg_s = {**leg_sum, **leg_saf}
+        r023_s = {**r023_cmp[lvl]["summary"], **r023_cmp[lvl]["safety"]}
         r024_b_s = r024_acc["levels"][lvl]["r024_base"]["summary"]
         r024_p_s = r024_acc["levels"][lvl]["r024_ppo"]["summary"]
         sb_s = audited["softbase"][lvl]["summary"]
