@@ -1,0 +1,132 @@
+{
+  "name": "tb_on_gentle",
+  "config": {
+    "use_l1_base": true,
+    "aim_lock_window": 0.0,
+    "feeder_min_dwell": 0.24,
+    "adaptive_opening": true,
+    "refresh_feeder_arrival": true,
+    "recover_blend_s": 0.095,
+    "catch_orientation_relaxation": 0.8,
+    "wrist_filter_wn": 42.0,
+    "wrist_filter_zeta": 1.0,
+    "wrist_acc_limit": 60.0,
+    "wrist_filter_catch_only": true,
+    "ref_filter_wn": 42.0,
+    "ref_filter_zeta": 1.0,
+    "ref_acc_limit": 24.0,
+    "ref_xy_only": true,
+    "ref_recover_only": true,
+    "adapt_rls": true,
+    "adapt_lr_xy": 0.45,
+    "adapt_lr_z": 0.25,
+    "adapt_lr_dt": 0.15,
+    "adapt_gamma": 0.75,
+    "adapt_reg": 0.55,
+    "adapt_shrink": 0.06,
+    "adapt_rls_deadzone_m": 0.016,
+    "adapt_t_low": 0.04,
+    "adapt_t_high": 0.14,
+    "adapt_load_refresh": true,
+    "event_weights": [
+      [
+        -0.2,
+        0.0,
+        0.0,
+        -0.22,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -0.2,
+        0.0,
+        0.0,
+        -0.22,
+        0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.12,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "dev30_summary": {
+    "l2_mild": {
+      "n": 30,
+      "full": 4,
+      "drops": 17,
+      "collisions": 9,
+      "longest_clean": 411,
+      "mean_clean": 72.83333333333333,
+      "median_steps": 97.5,
+      "mean_catches": 5.8,
+      "wrist_peak": 1.0,
+      "mean_wrist_peak": 0.6644749320098864,
+      "limit_violations": 10,
+      "min_margin_rad": -0.2431315682794204
+    },
+    "l3_vision_moderate": {
+      "n": 30,
+      "full": 0,
+      "drops": 13,
+      "collisions": 17,
+      "longest_clean": 140,
+      "mean_clean": 7.4,
+      "median_steps": 76.5,
+      "mean_catches": 1.7333333333333334,
+      "wrist_peak": 0.9537516109766598,
+      "mean_wrist_peak": 0.6333005144443132,
+      "limit_violations": 9,
+      "min_margin_rad": -0.2206941480220923
+    },
+    "l3_vision_mild": {
+      "n": 30,
+      "full": 8,
+      "drops": 9,
+      "collisions": 13,
+      "longest_clean": 411,
+      "mean_clean": 123.3,
+      "median_steps": 101.5,
+      "mean_catches": 8.766666666666667,
+      "wrist_peak": 0.9682846349125758,
+      "mean_wrist_peak": 0.5976224323438539,
+      "limit_violations": 6,
+      "min_margin_rad": -0.22015204983181613
+    },
+    "l1_showcase": {
+      "n": 30,
+      "full": 30,
+      "drops": 0,
+      "collisions": 0,
+      "longest_clean": 410,
+      "mean_clean": 410.0,
+      "median_steps": 500.0,
+      "mean_catches": 26.0,
+      "wrist_peak": 0.4610792441690876,
+      "mean_wrist_peak": 0.46062977290107227,
+      "limit_violations": 0,
+      "min_margin_rad": 0.17242828688138445
+    }
+  }
+}
