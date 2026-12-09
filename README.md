@@ -78,3 +78,7 @@ $env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
 ```
 
 `results/` 收录 Markdown、CSV、JSON 实验证据。R010 和 R014 的最佳权重与配套归一化文件可保存在本地。发布前运行 `python scripts/check_release.py` 检查暂存区与可达历史的凭据迹象和 50 MB 单文件限制。
+
+## 开源许可证
+
+项目原创软件及配套技术文档采用 [MIT 许可证](LICENSE)。第三方机器人模型、网格及其衍生材料适用各自的上游许可证，详见[第三方许可声明](THIRD_PARTY_NOTICES.md)。

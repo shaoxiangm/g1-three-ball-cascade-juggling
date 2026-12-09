@@ -78,3 +78,7 @@ $env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
 ```
 
 The `results/` directory contains experiment records in Markdown, CSV, and JSON. The best R010 and R014 checkpoints and their normalization files can be stored locally. Before publishing, run `python scripts/check_release.py` to scan the index and reachable history for credential patterns and files over 50 MB.
+
+## License
+
+The original project software and its accompanying technical documentation are licensed under the [MIT License](LICENSE). Third-party robot models, meshes, and derived material are covered by their respective upstream licenses. See the [third-party notices](THIRD_PARTY_NOTICES.md) for sources and license files.
