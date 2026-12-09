@@ -286,6 +286,9 @@ class Hand:
     base_command_velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))
     base_release_time: float = 0.0
     planned_release: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    planned_aim: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    planned_flight_time: float = FLIGHT_TIME
+    anticoll_checked: bool = False
     scoop_low: np.ndarray = field(default_factory=lambda: np.zeros(3))
     event_features: np.ndarray = field(default_factory=lambda: np.zeros(8))
 
@@ -403,6 +406,38 @@ class CascadeController:
         self.adapt_load_refresh = True
         self.event_weights = None
         self.event_scale = np.array([0.08, 0.08, 0.08, 0.020])
+        # R026 Anti-Collision & RelayCatch options (all off by default for zero regression)
+        self.anticoll_enable = False
+        self.anticoll_time_only = False
+        self.anticoll_include_opening = True
+        self.anticoll_safe_trigger_m = 0.110
+        self.anticoll_target_clear_m = 0.105
+        self.anticoll_lead_s = 0.020
+        self.anticoll_return_min_s = 0.195
+        self.anticoll_horizon_s = 0.42
+        self.anticoll_samples = 43
+        self.anticoll_dx_m = 0.028
+        self.anticoll_dy_inward_m = 0.026
+        self.anticoll_dt_flight_min_s = -0.065
+        self.anticoll_dt_flight_max_s = 0.035
+        self.anticoll_dt_rel_min_s = -0.015
+        self.anticoll_dt_rel_max_s = 0.055
+        self.anticoll_reg_weight = 0.15
+        self.anticoll_replan_load = True
+        self.anticoll_use_eff_model = False
+        self.anticoll_dx_weight = 1.0
+        self.relay_catch = False
+        self.relay_pre_window = 0.088
+        self.relay_sweep_s = 0.052
+        self.relay_pre_lift = 0.016
+        self.relay_extra_sink = 0.010
+        self.relay_vm_gain_z = 0.28
+        self.relay_vm_gain_xy = 0.15
+        self.relay_max_vz = 1.15
+        self.relay_cond_xy_m = 0.0
+        self.relay_cond_eta_s = 0.0
+        self.relay_post_soft_alpha = 0.0
+        self.relay_post_window = 0.045
         self.noisy_only = False
         self.recovery_config = dict(recovery_config) if recovery_config else None
         if self.recovery_config:
@@ -616,6 +651,26 @@ class CascadeController:
             self.adaptive_opening = bool(cfg["adaptive_opening"])
         if "catch_only_wrist_lead" in cfg:
             self.catch_only_wrist_lead = bool(cfg["catch_only_wrist_lead"])
+        for _key in (
+            "anticoll_enable", "anticoll_time_only", "anticoll_include_opening",
+            "anticoll_safe_trigger_m", "anticoll_target_clear_m", "anticoll_lead_s",
+            "anticoll_return_min_s", "anticoll_horizon_s", "anticoll_samples",
+            "anticoll_dx_m", "anticoll_dy_inward_m",
+            "anticoll_dt_flight_min_s", "anticoll_dt_flight_max_s",
+            "anticoll_dt_rel_min_s", "anticoll_dt_rel_max_s", "anticoll_reg_weight",
+            "anticoll_replan_load", "anticoll_use_eff_model", "anticoll_dx_weight",
+            "relay_catch", "relay_pre_window", "relay_sweep_s", "relay_pre_lift",
+            "relay_extra_sink", "relay_vm_gain_z", "relay_vm_gain_xy", "relay_max_vz",
+            "relay_cond_xy_m", "relay_cond_eta_s", "relay_post_soft_alpha", "relay_post_window",
+        ):
+            if _key in cfg:
+                cur = getattr(self, _key)
+                if isinstance(cur, bool):
+                    setattr(self, _key, bool(cfg[_key]))
+                elif isinstance(cur, int):
+                    setattr(self, _key, int(cfg[_key]))
+                else:
+                    setattr(self, _key, float(cfg[_key]))
 
     def set_curriculum_alpha(self, alpha: float) -> None:
         self.curriculum_alpha = float(np.clip(alpha, 0.0, 1.0))
@@ -662,6 +717,7 @@ class CascadeController:
         self.rls_h = np.zeros((2, 2))
         self.last_throw_err = np.zeros((2, 3))
         self.adaptation_updates = []
+        self.anticoll_triggers = 0
         self.impact_balls: set[int] = set()
         self.airborne = AirborneTracker(self.dt, 3) if self.use_airborne_tracker else None
 
@@ -789,6 +845,9 @@ class CascadeController:
         hand.base_command_velocity[:] = command_velocity
         hand.base_release_time = float(release)
         hand.planned_release[:] = planned_release
+        hand.planned_aim[:] = aim
+        hand.planned_flight_time = float(self.pattern.flight_time)
+        hand.anticoll_checked = False
         hand.scoop_low[:] = low
         nom_dwell = self.pattern.feeder_dwell if (flight is not None and flight.from_feeder) else self.pattern.catch_to_release
         hand.event_features[:] = np.array([
@@ -830,9 +889,18 @@ class CascadeController:
             release = max(release, min_rel)
             hand.release_time = release
             throw_start = release - THROW_STROKE
-            hand.load.end = throw_start
+            if hand.load is not None:
+                if self.data.time <= hand.load.start + 1e-9:
+                    hand.load.end = throw_start
+                    p0_t, v0_t, a0_t = hand.scoop_low, ZERO, ZERO
+                elif throw_start < hand.load.end:
+                    p0_t, v0_t, a0_t = hand.load.at(throw_start)
+                else:
+                    p0_t, v0_t, a0_t = hand.scoop_low, ZERO, ZERO
+            else:
+                p0_t, v0_t, a0_t = hand.scoop_low, ZERO, ZERO
             hand.throw = Quintic.between(
-                throw_start, release, hand.scoop_low, ZERO, ZERO, hand.planned_release,
+                throw_start, release, p0_t, v0_t, a0_t, hand.planned_release,
                 command_velocity, STOP_ACCELERATION,
             )
             hand.recover = Quintic.between(
@@ -879,7 +947,7 @@ class CascadeController:
         if self.feeder is not None and side == 0 and hand.ball == 0 and self.feeder.start_time is None:
             self.feeder.start_time = self.data.time + self.pattern.feeder_delay
         self.flights[hand.ball] = Flight(
-            1 - side, hand.release_time + self.pattern.flight_time, t,
+            1 - side, hand.release_time + hand.planned_flight_time, t,
             hand.separated_palm_z, float(self.sensed_position(hand.ball)[2]),
         )
         hand.ball = None
@@ -960,7 +1028,44 @@ class CascadeController:
                         hand.aim_locked = True
                         hand.aim_xy[:] = goal[:2]
                     goal[2] = -self.pattern.catch_sink * smoothstep(1.0 - eta / 0.057)
-                    if self.vm_window > 0.0 and eta <= self.vm_window:
+                    if self.relay_catch and eta <= self.relay_pre_window:
+                        w_rel = 1.0
+                        if self.relay_cond_xy_m > 0.0 or self.relay_cond_eta_s > 0.0:
+                            r_xy = (np.linalg.norm(goal[:2]) / self.relay_cond_xy_m) if self.relay_cond_xy_m > 0.0 else 0.0
+                            r_et = (abs((now + eta) - planned_arrival) / self.relay_cond_eta_s) if self.relay_cond_eta_s > 0.0 else 0.0
+                            w_rel = smoothstep(max(r_xy, r_et) - 0.3)
+                        if w_rel > 1e-4:
+                            sweep = min(self.relay_sweep_s, self.relay_pre_window - 0.005)
+                            if self.relay_pre_lift <= 1e-6:
+                                if eta <= sweep:
+                                    u_dn = float(np.clip((sweep - eta) / max(1e-4, sweep), 0.0, 1.0))
+                                    s_dn = smoothstep(u_dn)
+                                    z_rel = -(self.pattern.catch_sink + self.relay_extra_sink * s_dn) * smoothstep(1.0 - eta / max(sweep, 0.057))
+                                    vz_match = float(np.clip(self.relay_vm_gain_z * v[2], -self.relay_max_vz, 0.0))
+                                    vz_rel = float(np.clip(s_dn * vz_match, -self.relay_max_vz, 0.0))
+                                    if self.relay_vm_gain_xy > 0.0:
+                                        v_goal[:2] = w_rel * s_dn * np.clip(self.relay_vm_gain_xy * v[:2], -0.45, 0.45)
+                                    goal[2] = (1.0 - w_rel) * goal[2] + w_rel * z_rel
+                                    v_goal[2] = w_rel * vz_rel
+                            else:
+                                if eta > sweep:
+                                    u_up = float(np.clip((self.relay_pre_window - eta) / max(1e-4, self.relay_pre_window - sweep), 0.0, 1.0))
+                                    z_rel = self.relay_pre_lift * smoothstep(u_up)
+                                    vz_rel = self.relay_pre_lift * (30.0 * (u_up**2) * ((1.0 - u_up)**2) / max(1e-4, self.relay_pre_window - sweep))
+                                else:
+                                    u_dn = float(np.clip((sweep - eta) / max(1e-4, sweep), 0.0, 1.0))
+                                    s_dn = smoothstep(u_dn)
+                                    z_sink = -(self.pattern.catch_sink + self.relay_extra_sink)
+                                    z_rel = self.relay_pre_lift * (1.0 - s_dn) + z_sink * s_dn
+                                    vz_match = float(np.clip(self.relay_vm_gain_z * v[2], -self.relay_max_vz, 0.0))
+                                    vz_rel = float(np.clip(s_dn * vz_match, -self.relay_max_vz, 0.0))
+                                    if self.relay_vm_gain_xy > 0.0:
+                                        v_goal[:2] = w_rel * s_dn * np.clip(self.relay_vm_gain_xy * v[:2], -0.45, 0.45)
+                                goal[2] = (1.0 - w_rel) * goal[2] + w_rel * z_rel
+                                v_goal[2] = w_rel * vz_rel
+                            if hand.tactile_impact_time is not None:
+                                v_goal *= 0.25
+                    elif self.vm_window > 0.0 and eta <= self.vm_window:
                         u_vm = float(np.clip(1.0 - eta / self.vm_window, 0.0, 1.0))
                         w_vm = smoothstep(u_vm)
                         goal[2] -= self.vm_sink_extra * (u_vm ** 1.5)
@@ -996,9 +1101,9 @@ class CascadeController:
                 old_z = float(hand.catch_offset[2] - self.dt * hand.catch_offset_vel[2])
                 hand.catch_offset[2] = old_z + 0.13 * (goal[2] - old_z)
                 vz_raw = (hand.catch_offset[2] - old_z) / self.dt
-                if self.vm_window > 0.0 and abs(v_goal[2]) > 1e-6:
+                if (self.vm_window > 0.0 or self.relay_catch) and abs(v_goal[2]) > 1e-6:
                     vz_raw = 0.5 * vz_raw + 0.5 * v_goal[2]
-                hand.catch_offset_vel[2] = float(np.clip(vz_raw, -1.10, 1.10))
+                hand.catch_offset_vel[2] = float(np.clip(vz_raw, -1.20, 1.10))
                 acc_ref[2] = 0.0
             hand.catch_tilt += 0.10 * (tilt_goal - hand.catch_tilt)
             position += hand.catch_offset
@@ -1011,11 +1116,183 @@ class CascadeController:
             position += hand.catch_offset
             vel_add = np.clip((hand.catch_offset - old_offset) / self.dt, -0.85, 0.85)
             hand.catch_offset_vel[:] = vel_add
-            if self.vm_window > 0.0 and abs(v_goal[2]) > 1e-6:
-                vel_add[2] = float(np.clip(0.5 * vel_add[2] + 0.5 * v_goal[2], -1.10, 1.10))
+            if (self.vm_window > 0.0 or self.relay_catch) and abs(v_goal[2]) > 1e-6:
+                vel_add[2] = float(np.clip(0.5 * vel_add[2] + 0.5 * v_goal[2], -1.20, 1.10))
+            if self.relay_catch and np.linalg.norm(v_goal[:2]) > 1e-6:
+                vel_add[:2] = np.clip(0.5 * vel_add[:2] + 0.5 * v_goal[:2], -0.85, 0.85)
             velocity += vel_add
         tilt[:2] += hand.catch_tilt
         return position, velocity, acceleration, tilt, distance
+
+    def _plan_anticollision(self, side: int) -> None:
+        hand = self.hands[side]
+        if hand.ball is None or hand.phase != HandPhase.LOAD or hand.load is None or hand.throw is None:
+            return
+        now = self.data.time
+        if hand.anticoll_checked or now < hand.throw.start - self.anticoll_lead_s:
+            return
+        hand.anticoll_checked = True
+        if not self.anticoll_include_opening and hand.incoming_flight is None:
+            return
+        other_flights = [(b, fl) for b, fl in self.flights.items() if b not in self.dropped]
+        if not other_flights:
+            return
+
+        in_states: list[tuple[int, Flight, np.ndarray, np.ndarray]] = []
+        t_incoming_arrive = float("inf")
+        for b, fl in other_flights:
+            p_b = self.sensed_position(b)
+            v_b = self.sensed_velocity(b)
+            in_states.append((b, fl, p_b, v_b))
+            if fl.receiver == side:
+                pr = predict_landing(p_b, v_b, self.pattern.catch[side, 2]) if v_b[2] < -0.15 else None
+                arr = (now + pr[1]) if (pr is not None and 0.02 < pr[1] < 0.70) else fl.arrival
+                t_incoming_arrive = min(t_incoming_arrive, arr)
+
+        t_rel_0 = max(float(hand.release_time), now + THROW_STROKE + 0.004)
+        max_rel = t_incoming_arrive - self.anticoll_return_min_s if np.isfinite(t_incoming_arrive) else float("inf")
+        rel_pos_0 = hand.planned_release.copy()
+        aim_0 = hand.planned_aim.copy()
+        T_0 = float(hand.planned_flight_time)
+        bias_vel = hand.base_command_velocity - hand.desired_velocity
+        inward = -1.0 if side == 0 else 1.0
+        tau = np.linspace(0.02, self.anticoll_horizon_s, self.anticoll_samples)
+
+        def _eval_single(rel_pos: np.ndarray, v_launch: np.ndarray, t_rel: np.ndarray) -> np.ndarray:
+            pos_new = (
+                rel_pos[:, None, :]
+                + tau[None, :, None] * v_launch[:, None, :]
+                + 0.5 * (tau[None, :, None] ** 2) * DOWN[None, None, :]
+            )
+            min_d = np.full(len(t_rel), float("inf"), dtype=float)
+            for _, fl, p_b, v_b in in_states:
+                recv_z = float(self.pattern.catch[fl.receiver, 2])
+                t_abs = t_rel[:, None] + tau[None, :]
+                dt_now = t_abs - now
+                pos_b = (
+                    p_b[None, None, :]
+                    + dt_now[:, :, None] * v_b[None, None, :]
+                    + 0.5 * (dt_now[:, :, None] ** 2) * DOWN[None, None, :]
+                )
+                active = (
+                    (pos_b[:, :, 2] >= recv_z + 0.015)
+                    & (pos_new[:, :, 2] >= recv_z - 0.04)
+                    & (t_abs <= fl.arrival + 0.025)
+                )
+                dists = np.linalg.norm(pos_new - pos_b, axis=2)
+                dists = np.where(active, dists, float("inf"))
+                min_d = np.minimum(min_d, np.min(dists, axis=1))
+            return min_d
+
+        def eval_batch_min_dist(rel_pos: np.ndarray, v_launch: np.ndarray, t_rel: np.ndarray) -> np.ndarray:
+            md = _eval_single(rel_pos, v_launch, t_rel)
+            if self.anticoll_use_eff_model:
+                v_eff = v_launch + np.array([0.0, -0.18, -0.34])[None, :]
+                md = np.minimum(md, _eval_single(rel_pos, v_eff, t_rel + 0.022))
+            return md
+
+        v0_nom = launch_velocity(rel_pos_0, aim_0, T_0)
+        d_nom = float(eval_batch_min_dist(rel_pos_0[None, :], v0_nom[None, :], np.array([t_rel_0]))[0])
+        if d_nom >= self.anticoll_safe_trigger_m:
+            return
+
+        dt_raw = [self.anticoll_dt_rel_min_s, 0.0, 0.018, 0.036, self.anticoll_dt_rel_max_s]
+        dt_vals = sorted({
+            round(float(d), 4) for d in dt_raw
+            if (t_rel_0 + d - THROW_STROKE >= now + 0.002) and (d <= 0.0 or t_rel_0 + d <= max_rel)
+        })
+        if not dt_vals:
+            dt_vals = [0.0]
+
+        if self.anticoll_time_only:
+            dx_vals = [0.0]
+            dy_vals = [0.0]
+            dT_vals = [0.0]
+        else:
+            dx_vals = sorted({0.0, -self.anticoll_dx_m, self.anticoll_dx_m}) if self.anticoll_dx_m > 0.0 else [0.0]
+            dy_vals = (
+                sorted({0.0, 0.5 * self.anticoll_dy_inward_m, self.anticoll_dy_inward_m})
+                if self.anticoll_dy_inward_m > 0.0
+                else [0.0]
+            )
+            dT_raw = [self.anticoll_dt_flight_min_s, 0.5 * self.anticoll_dt_flight_min_s, 0.0, self.anticoll_dt_flight_max_s]
+            dT_vals = sorted({round(float(dT), 4) for dT in dT_raw if 0.56 <= T_0 + dT <= 0.74})
+            if 0.0 not in dT_vals:
+                dT_vals.append(0.0)
+
+        grid = np.array(
+            [(dx, dy, dT, dt) for dx in dx_vals for dy in dy_vals for dT in dT_vals for dt in dt_vals],
+            dtype=float,
+        )
+        dx_c, dy_c, dT_c, dt_c = grid[:, 0], grid[:, 1], grid[:, 2], grid[:, 3]
+        rel_c = np.repeat(rel_pos_0[None, :], len(grid), axis=0)
+        aim_c = np.repeat(aim_0[None, :], len(grid), axis=0)
+        rel_c[:, 0] = np.clip(rel_c[:, 0] + dx_c, 0.220, 0.305)
+        aim_c[:, 0] = np.clip(aim_c[:, 0] + dx_c, 0.185, 0.275)
+        rel_c[:, 1] = rel_c[:, 1] + inward * dy_c
+        if side == 0:
+            rel_c[:, 1] = np.maximum(rel_c[:, 1], 0.015)
+        else:
+            rel_c[:, 1] = np.minimum(rel_c[:, 1], -0.015)
+        T_c = T_0 + dT_c
+        t_rel_c = t_rel_0 + dt_c
+        v_launch_c = (aim_c - rel_c) / T_c[:, None] - 0.5 * DOWN[None, :] * T_c[:, None]
+
+        min_d = eval_batch_min_dist(rel_c, v_launch_c, t_rel_c)
+        clear_deficit = np.maximum(0.0, self.anticoll_target_clear_m - min_d)
+        reg = (
+            self.anticoll_dx_weight * (dx_c / 0.030) ** 2
+            + (dy_c / 0.030) ** 2
+            + 1.2 * (dT_c / 0.060) ** 2
+            + 0.8 * (dt_c / 0.045) ** 2
+        )
+        bonus = 0.08 * np.minimum(min_d, self.anticoll_target_clear_m + 0.025) / 0.025
+        score = 200.0 * (clear_deficit / 0.030) ** 2 + self.anticoll_reg_weight * reg - bonus
+        best = int(np.argmin(score))
+        if min_d[best] <= d_nom + 0.003:
+            return
+        self.anticoll_triggers += 1
+
+        new_rel = float(t_rel_c[best])
+        new_throw_start = new_rel - THROW_STROKE
+        new_rel_pos = rel_c[best]
+        new_aim = aim_c[best]
+        new_T = float(T_c[best])
+        new_v_desired = launch_velocity(new_rel_pos, new_aim, new_T)
+        new_v_cmd = new_v_desired + bias_vel
+
+        if new_throw_start < hand.load.end:
+            p0_t, v0_t, a0_t = hand.load.at(new_throw_start)
+        else:
+            p0_t, v0_t, a0_t = hand.scoop_low, ZERO, ZERO
+
+        if self.anticoll_replan_load and (abs(dx_c[best]) > 1e-6 or abs(dy_c[best]) > 1e-6) and new_throw_start > now + 0.020:
+            p_cur, v_cur, a_cur = hand.load.at(now) if now < hand.load.end else (hand.scoop_low, ZERO, ZERO)
+            new_low = hand.scoop_low + np.array([
+                SCOOP_FORE_AFT * (new_rel_pos[0] - rel_pos_0[0]),
+                0.5 * (new_rel_pos[1] - rel_pos_0[1]),
+                0.0,
+            ])
+            hand.scoop_low[:] = new_low
+            hand.load = Quintic.between(now, new_throw_start, p_cur, v_cur, a_cur, new_low, ZERO, ZERO)
+            p0_t, v0_t, a0_t = new_low, ZERO, ZERO
+
+        hand.release_time = new_rel
+        hand.base_release_time = new_rel
+        hand.planned_release[:] = new_rel_pos
+        hand.planned_aim[:] = new_aim
+        hand.planned_flight_time = new_T
+        hand.desired_velocity = new_v_desired
+        hand.base_command_velocity[:] = new_v_cmd
+        hand.throw = Quintic.between(
+            new_throw_start, new_rel, p0_t, v0_t, a0_t,
+            new_rel_pos, new_v_cmd, STOP_ACCELERATION,
+        )
+        hand.recover = Quintic.between(
+            new_rel, new_rel + self.pattern.recovery_time,
+            new_rel_pos, new_v_cmd, STOP_ACCELERATION,
+            self.pattern.catch[side], ZERO, ZERO,
+        )
 
     def _opening_right_release(self) -> float:
         nominal = self.pattern.first_release + self.pattern.opening_beat
@@ -1056,6 +1333,9 @@ class CascadeController:
         if self.feeder is not None:
             self.feeder.command()
         self.kin.qacc[:] = 0.0
+        if self.anticoll_enable:
+            for side in (0, 1):
+                self._plan_anticollision(side)
         references, targets = np.empty((2, 3)), np.empty((2, 3))
         for side, hand in enumerate(self.hands):
             target, velocity, acceleration, tilt, distance = self._target(side)
@@ -1119,7 +1399,16 @@ class CascadeController:
                 else:
                     soft_alpha = max(soft_alpha, 1.0)
             elif tactile_impact:
-                soft_alpha = max(soft_alpha, 1.0)
+                if self.tactile_compliant_catch:
+                    soft_alpha = max(soft_alpha, 1.0)
+            if (
+                self.relay_post_soft_alpha > 0.0
+                and hand.tactile_impact_time is not None
+                and in_catch_or_recover
+                and (self.data.time - hand.tactile_impact_time) < self.relay_post_window
+            ):
+                u_ps = (self.data.time - hand.tactile_impact_time) / max(1e-4, self.relay_post_window)
+                soft_alpha = max(soft_alpha, self.relay_post_soft_alpha * (1.0 - smoothstep(u_ps)))
             if hand.phase == HandPhase.THROW:
                 soft_alpha = 0.0
             self.kin.qacc[hand.palm.dofs] = self.kin.cartesian_acceleration(
