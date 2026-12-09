@@ -59,13 +59,21 @@ class G1Kinematics:
         self.integral_torque = np.zeros(model.nv)
         self.velocity_filter_tau = 0.0
         self.filtered_velocity = np.zeros(model.nv)
+        self.catch_vel_filter_tau = 0.0
+        self.catch_filtered_velocity = np.zeros(model.nv)
         self.throw_speed_filter_tau = 0.0
         self.filtered_speed_error = np.zeros(model.nv)
         self.lead_scale = 1.0
         self.wrist_lead_scale = None
         self.wrist_lead_mask = np.ones((2, 3), dtype=bool)  # per-arm active mask for wrist_lead_scale
+        self.arm_lead_scale = None
+        self.arm_lead_mask = np.zeros(2, dtype=bool)
         self.compliant_kp = 1050.0
         self.compliant_kv = 58.0
+        self.compliant_kp_z = None
+        self.compliant_kv_z = None
+        self.compliant_rot_kp_scale = 1.0
+        self.compliant_rot_kv_scale = 1.0
         self.wrist_kv_extra = 0.0
         self.model, self.data = model, data
         by_joint = {
@@ -186,14 +194,22 @@ class G1Kinematics:
         self, palm: Palm, target: np.ndarray, rotation: np.ndarray,
         velocity: np.ndarray, angular_velocity: np.ndarray,
         acceleration: np.ndarray, angular_acceleration: np.ndarray,
-        *, compliant: bool = False, orientation_relaxation: float = 0.,
+        *, compliant: bool = False, soft_alpha: float = 0.0,
+        orientation_relaxation: float = 0., filter_catch_vel: bool = False,
+        rot_kp_scale: float = 1.0, rot_kv_scale: float = 1.0,
     ) -> np.ndarray:
         jac = self.jacobian(palm)
         mujoco.mj_jacDot(self.model, self.data, self.dot_p, self.dot_r,
                          self.data.site_xpos[palm.site], palm.body)
         jdot = np.vstack((self.dot_p[:, palm.dofs], ROTATION_WEIGHT * self.dot_r[:, palm.dofs]))
         qvel = self.data.qvel[palm.dofs]
-        kp, kv = (self.compliant_kp, self.compliant_kv) if compliant else (1550.0, 70.0)
+        alpha_s = 1.0 if (compliant and soft_alpha <= 0.0) else float(np.clip(soft_alpha, 0.0, 1.0))
+        kp_xy = 1550.0 + alpha_s * (self.compliant_kp - 1550.0)
+        kv_xy = 70.0 + alpha_s * (self.compliant_kv - 70.0)
+        kp_z_tgt = self.compliant_kp if self.compliant_kp_z is None else self.compliant_kp_z
+        kv_z_tgt = self.compliant_kv if self.compliant_kv_z is None else self.compliant_kv_z
+        kp_z = 1550.0 + alpha_s * (kp_z_tgt - 1550.0)
+        kv_z = 70.0 + alpha_s * (kv_z_tgt - 70.0)
         pose_error = self.pose_error(palm, target, rotation)
         joint_position = self.data.qpos[palm.qpos]
         if self.sensor_angle_error is not None:
@@ -206,16 +222,27 @@ class G1Kinematics:
             pose_error -= jac @ angle_error
             joint_position = joint_position + angle_error
             qvel = qvel + self.disturbance.velocity_error[palm.dofs]
+        if self.catch_vel_filter_tau > 0.0:
+            dt = self.model.opt.timestep
+            w_c = -np.expm1(-dt / self.catch_vel_filter_tau)
+            self.catch_filtered_velocity[palm.dofs] += w_c * (qvel - self.catch_filtered_velocity[palm.dofs])
+            if filter_catch_vel:
+                qvel = self.catch_filtered_velocity[palm.dofs]
         if self.velocity_filter_tau > 0.0:
             dt = self.model.opt.timestep
             weight = -np.expm1(-dt / self.velocity_filter_tau)
             self.filtered_velocity[palm.dofs] += weight * (qvel - self.filtered_velocity[palm.dofs])
             qvel = self.filtered_velocity[palm.dofs]
-        kv *= self.feedback_damping_scale
+        kv_xy *= self.feedback_damping_scale
+        kv_z *= self.feedback_damping_scale
+        r_kp = rot_kp_scale * (1.0 + alpha_s * (self.compliant_rot_kp_scale - 1.0))
+        r_kv = rot_kv_scale * (1.0 + alpha_s * (self.compliant_rot_kv_scale - 1.0))
+        kp_vec = np.array([kp_xy, kp_xy, kp_z, kp_xy * r_kp, kp_xy * r_kp, kp_xy * r_kp])
+        kv_vec = np.array([kv_xy, kv_xy, kv_z, kv_xy * r_kv, kv_xy * r_kv, kv_xy * r_kv])
         desired = (
             np.r_[acceleration, ROTATION_WEIGHT * angular_acceleration]
-            + kp * pose_error
-            + kv * (np.r_[velocity, ROTATION_WEIGHT * angular_velocity] - jac @ qvel)
+            + kp_vec * pose_error
+            + kv_vec * (np.r_[velocity, ROTATION_WEIGHT * angular_velocity] - jac @ qvel)
             - jdot @ qvel
         )
         if orientation_relaxation:
@@ -233,7 +260,7 @@ class G1Kinematics:
                               joint_position - palm.limits[:, 0])
             weight = np.clip(margin / self.soft_limit_band, 0., 1.)
             weight = weight**2 * (3. - 2. * weight)
-            desired += kp * (jac @ ((weight - 1.) * error))
+            desired += kp_vec * (jac @ ((weight - 1.) * error))
         if self.throw_integral_gain:
             reference = inverse @ np.r_[velocity, ROTATION_WEIGHT * angular_velocity]
             raw_err = reference - qvel
@@ -276,13 +303,18 @@ class G1Kinematics:
                 # Predict the original short-lag motor response one substep ahead.
                 # The voltage envelope bounds this compensation during fast motion.
                 drive = self.data.act[self.model.actuator_actadr[palm.motors]]
+                arm_idx = 0 if palm is self.palms[0] else 1
+                base_scale = (
+                    self.arm_lead_scale
+                    if (self.arm_lead_scale is not None and self.arm_lead_mask[arm_idx])
+                    else self.lead_scale
+                )
                 if self.wrist_lead_scale is None:
-                    lead_gains = self.release_lead * self.lead_scale
+                    lead_gains = self.release_lead * base_scale
                 else:
-                    arm_idx = 0 if palm is self.palms[0] else 1
-                    w_scale = self.wrist_lead_scale if np.all(self.wrist_lead_mask[arm_idx]) else self.lead_scale
+                    w_scale = self.wrist_lead_scale if np.all(self.wrist_lead_mask[arm_idx]) else base_scale
                     lead_gains = self.release_lead * np.array(
-                        [self.lead_scale] * 4 + [w_scale] * 3
+                        [base_scale] * 4 + [w_scale] * 3
                     )
                 command += lead_gains * (command - drive)
                 capacity = np.clip(1.0 - np.abs(speed) / MOTOR_NO_LOAD_SPEED, 0.0, 1.0)
