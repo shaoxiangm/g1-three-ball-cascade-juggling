@@ -13,6 +13,7 @@ G1 上半身锁腰，双臂通过 Dex3-1 三指手与沙球的 MuJoCo 原生接�
 | [R016](docs/ai/rounds/R016_report.md) | Phase 3 零残差，`steady + ideal` | 10% | 9/10 局跑满，零空中碰撞，最长级联 449 步 |
 | [R018](docs/ai/rounds/R018_report.md) | Phase 3 零残差，`feeder + realistic` (`v1.0-showcase`) | 0% | 10/10 局跑满，零空中碰撞，每局连续级联 412 步 |
 | [R030](docs/ai/rounds/R030_report.md) | Phase 3 `hardened + selected_v2_unified.json` (`v2.0-sim2real`) | 0%–50% | 单一配置在正式 `100–109` 同时打通 `l1 10/10`、`l2_mild 2/10`、`l3_vision_mild 3/10`、`l3_vision_moderate 2/10` |
+| [`v3.0-centaur`](results/centaur_b2w/CENTAUR_RESULTS.md) | Unitree B2-W 轮足底盘 + G1 上半身半人马（44-DOF） | 0% (`L1`) | `l1_showcase` Mode A `9/10` 满 500 步；Mode B `60 N` 前推 `9/10`；`l3_vision_mild` 净级联 `54.4 -> 91.1` |
 
 Phase 3 使用种子 100–109，每局最多 500 步。R016 的初始 XY 扰动为逐轴 ±0.30 mm。R018 的掌中球初始 XY 扰动为 ±0.03 mm，第三球由喂球器托杯定位。[逐种子输出](results/g1_r018_showcase/feeder_realistic.md)
 
@@ -42,6 +43,38 @@ R030 为 v2.0 在 `L3 Vision Moderate` 下的单次成功回放，种子 100 跑
 | `l2_moderate` | 0/10 | 90% | 10% | 0 / 0.0 | 55.0 | 3/10 | 94.3% |
 
 完整逐种子数据与回归说明见 [R030 收官报告](docs/ai/rounds/R030_report.md) 与 [v2.0 正式验收表](results/g1_r030_v2_release/formal_acceptance.md)。
+
+## `v3.0-centaur`：Unitree B2-W 轮足底盘 + G1 上半身半人马杂耍系统
+
+在保留固定基座 `v2.0-sim2real` 全套代码与回归基线零改动的隔离目录（`centaur_b2w/`、`src/assets/b2w/`、`results/centaur_b2w/`）下，将 G1 上半身刚性搭载至官方 Unitree B2-W 四足轮式底盘（`x_mount = 0.0 m, z_mount = +0.405 m`，整机 `108.393 kg`，前后静载比 `49.6% : 50.4%`），形成 **44-DOF 半人马杂耍系统**：
+
+* **全经典下肢 + 零样本上肢适配（零 GPU、零 PPO 训练）**：B2-W 16-DOF 下肢（12 腿关节 + 4 轮毂，全部施加 `8.1 ms` 一阶滞后）采用重力补偿 + VMC 主动悬架 + 轮毂双模式控制（**Mode A** 驻车锁止 / **Mode B** 平滑 X 向追球与抗点头前馈）；上肢通过 [upper_body_adapter.py](centaur_b2w/upper_body_adapter.py) 在沉降泊车锚定、`0 Hz` 水平虚拟参考系、躯干牵连速度扣除及 `18 Hz` `M_ab*a_base` 耦合惯量滤波下，零样本复用 `v2.0-sim2real`（`selected_v2_unified.json`）14-DOF 双臂与 14-DOF Dex3-1 动态深碗手指控制器。
+
+### `v3.0-centaur` 核心实测成绩（正式未见种子 `100–109`）
+
+| 测试场景与模式 | 满步局数 | 掉球 / 碰撞 | 最长 / 平均净级联 | 中位步数 | 底盘 Roll / Pitch | 最大 X 位移 |
+|---|---:|---:|---:|---:|---:|---:|
+| `l1_showcase` · Mode A（500 步） | **9/10** | **0%** / 10% | **410 / 366.6** | 500.0 | **0.34° / 0.24°** | 0.49 cm |
+| `l2_mild` · Mode A（500 步） | **1/10** | 60% / 30% | 410 / 49.3 | 79.0 | 0.60° / 0.37° | 0.75 cm |
+| `l3_vision_mild` · Mode A（500 步） | **1/10** | 50% / 40% | 410 / 54.4 | 75.0 | 0.49° / 0.52° | 0.74 cm |
+| `l3_vision_mild` · **Mode B 追球**（500 步） | **1/10** | 50% / 40% | 408 / **91.1** | 74.5 | 0.50° / **0.88°** | **16.06 cm** |
+| **Mode B `60 N, 0.20 s` 躯干前推**（`t=3.5 s`, 500 步） | **9/10** | **0%** / 10% | **410 / 367.8** | 500.0 | 0.35° / **0.38°** | **9.80 cm** |
+| **Mode B 持续 `0.15 m/s²` X 漂移追球**（`15 s / 750` 步） | **2/10** *(vs A 1/10)* | 70% / 10% | **660 / 500.7** *(vs A 486.4)* | **626.5** *(vs A 615.0)* | 0.73° / **0.60°** | **13.10 cm** |
+
+详细分阶段验证、5 档横向对比与遥测数据见 [CENTAUR_RESULTS.md](results/centaur_b2w/CENTAUR_RESULTS.md) 与 [phase4_summary.md](results/centaur_b2w/phase4_summary.md)。
+
+| Mode A 静立级联遥测（`l1_showcase`, Seed 101） | Mode B `60 N` 前推恢复遥测（`t=3.5 s`, Seed 101） |
+| :---: | :---: |
+| <a href="results/centaur_b2w/telemetry_mode_a.png"><img src="results/centaur_b2w/telemetry_mode_a.png" alt="Mode A Telemetry" width="380"></a> | <a href="results/centaur_b2w/telemetry_mode_b.png"><img src="results/centaur_b2w/telemetry_mode_b.png" alt="Mode B Telemetry" width="380"></a> |
+
+### `v3.0-centaur` PowerShell 交互演示命令（均已 `--episodes 1` 验证通过）
+
+```powershell
+$env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+.\.venv\Scripts\python.exe -m centaur_b2w.eval_cli --realism-level l1_showcase --lower-mode A --episodes 1 --seed-start 101 --camera obs_lab_34 --render
+.\.venv\Scripts\python.exe -m centaur_b2w.eval_cli --realism-level l1_showcase --lower-mode B --episodes 1 --seed-start 109 --max-steps 750 --world-x-drift-accel 0.15 --camera obs_lab_34 --render
+.\.venv\Scripts\python.exe -m centaur_b2w.eval_cli --realism-level l1_showcase --lower-mode B --episodes 1 --seed-start 101 --push-force-x 60.0 --push-time-s 3.5 --camera obs_lab_34 --render
+```
 
 ## 安装与复现
 

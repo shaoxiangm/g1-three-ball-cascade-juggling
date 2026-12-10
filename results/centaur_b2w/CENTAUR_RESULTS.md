@@ -82,7 +82,7 @@
 
 ## 5. Phase 5：可视化交付物索引与本地复现命令
 
-- **演示动图（均通过 `GIF89a` 文件头校验，`results/centaur_b2w/media/`）**：
+- **本地演示动图（均通过 `GIF89a` 文件头校验；按 `.gitignore` 保留于本地 `results/centaur_b2w/media/` 不推送大文件，可用下方 `centaur_b2w.eval_cli --render` 或 `centaur_b2w.render_and_plot` 本地复现）**：
   - [mode_a_l1_overview.gif](media/mode_a_l1_overview.gif) (`4267.0 KB`, `l1_showcase`, Mode A, `seed=101`, `obs_lab_34`, `500/500`, `410` 净级联)
   - [mode_a_side_closeup.gif](media/mode_a_side_closeup.gif) (`3757.3 KB`, `l1_showcase`, Mode A, `seed=101`, `obs_side` 侧面近景展示零点头悬架)
   - [mode_a_noisy_best.gif](media/mode_a_noisy_best.gif) (`4270.4 KB`, `l3_vision_mild`, Mode A, `seed=101`, `obs_lab_34`, `500/500`, `410` 净级联)

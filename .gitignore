@@ -43,3 +43,6 @@ MUJOCO_LOG.TXT
 
 # R030 preview embedded in README.
 !/results/g1_r030_v2_release/gifs/v2_unified_l3_vision_moderate_s100_full500_step500.gif
+# v3.0-centaur telemetry plots referenced in README and CENTAUR_RESULTS.md.
+!/results/centaur_b2w/telemetry_mode_a.png
+!/results/centaur_b2w/telemetry_mode_b.png
